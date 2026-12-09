@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfeb8e94b2a204ed398447e19de687ba, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::MetroKapisi.AudioLibrary
+  ids:
+  - it
+  - it_bos
+  - tekme
+  - giris
+  - kusursuz
+  - kapi_ac
+  - kapi_kapan
+  - kapi_uyari
+  - duduk
+  - zil
+  - melodi
+  - tik
+  - sikisma
+  - pop
+  - para
+  - hata
+  - tren_gelis
+  - tren_kalkis
+  - ortam
+  clips:
+  - {fileID: 8300000, guid: 9ff5def22309d4f94ac4b894bf7d7517, type: 3}
+  - {fileID: 8300000, guid: 40b9607c14dc14e8abcd8c92d2921794, type: 3}
+  - {fileID: 8300000, guid: 186ec048d787a478684570761a8a1d39, type: 3}
+  - {fileID: 8300000, guid: 2cc0a7a23c1e0423187311bbe890d5fd, type: 3}
+  - {fileID: 8300000, guid: b17278d1f864340378737c46e111b096, type: 3}
+  - {fileID: 8300000, guid: de51c85a7f93c4dc19769b9a19c19903, type: 3}
+  - {fileID: 8300000, guid: e366ec9f26a8e4e5c9f9a7e6ef13348b, type: 3}
+  - {fileID: 8300000, guid: b64b1d5a96aa1440abb06463b8abc4e1, type: 3}
+  - {fileID: 8300000, guid: fc7aa238ce36543af9d7661a02a26db7, type: 3}
+  - {fileID: 8300000, guid: e2afe84087e41475db34ea165b9f8d3b, type: 3}
+  - {fileID: 8300000, guid: 1392bf3722ba6499da788a1e63c8aacb, type: 3}
+  - {fileID: 8300000, guid: cdff25b32a27e4d3eb5609d214a1da85, type: 3}
+  - {fileID: 8300000, guid: 3ec42b8b0277c41eda9f2ef35190302c, type: 3}
+  - {fileID: 8300000, guid: f48355ef583f340c995c2195c9cbe222, type: 3}
+  - {fileID: 8300000, guid: a59fb1e5df3ab4f57bff2494634cc78c, type: 3}
+  - {fileID: 8300000, guid: 95198459cd8f8459ab71dbfac8526735, type: 3}
+  - {fileID: 8300000, guid: d8a915ae33d1d4682b1042542c3c9c52, type: 3}
+  - {fileID: 8300000, guid: 277fa0aafd66048db80e23fbcaa93182, type: 3}
+  - {fileID: 8300000, guid: a62910d8ed3d64d7cabfc074c4a45595, type: 3}

@@ -70,8 +70,10 @@ namespace MetroKapisi
                 baslat = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) || (tik && G.mod == OyunModu.Menu);
                 cik = kb != null && kb.escapeKey.wasPressedThisFrame;
             }
+            bool menuTus = test == null && kb != null && kb.mKey.wasPressedThisFrame && (duraklat || G.mod == OyunModu.Sonuc);
+            if (menuTus) { Time.timeScale = 1f; Kilit(false); UnityEngine.SceneManagement.SceneManager.LoadScene(SceneFlow.MainMenu); return; }
             bool yutuldu = false;
-            if (G.mod == OyunModu.Menu) { if (baslat) { sim.SeviyeBaslat(0); Kilit(true); yutuldu = true; } }
+            if (G.mod == OyunModu.Menu) { if (baslat || SceneFlow.StartGameImmediately) { SceneFlow.StartGameImmediately = false; sim.SeviyeBaslat(0); Kilit(true); yutuldu = true; } }
             else if (G.mod == OyunModu.Ara || G.mod == OyunModu.Sonuc) { if (baslat) { sim.Devam(); his.SifirlaZaman(); Kilit(true); yutuldu = true; } else if (Cursor.lockState != CursorLockMode.None && test == null) Kilit(false); }
             else if (duraklat) { if (cik || tik) { duraklat = false; his.SifirlaZaman(); Kilit(true); yutuldu = true; } }
             else if (cik) { duraklat = true; Time.timeScale = 0f; Kilit(false); }

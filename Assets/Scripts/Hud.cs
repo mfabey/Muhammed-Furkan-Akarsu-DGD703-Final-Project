@@ -172,7 +172,7 @@ namespace MetroKapisi
             Yaz(W / 2 - 20, 678, 240, 22, o.dudukBekleme > 0 ? "Düdük " + o.dudukBekleme.ToString("0") + " sn" : "Düdük hazır [F]", 16, o.dudukBekleme > 0 ? new Color(1, 1, 1, 0.55f) : Yesil);
             Yaz(14, 690, 700, 22, "WASD yürü · Shift koş · Boşluk/sol tık it · C tekme · F düdük · E etkileşim · Q erken kalkış · Esc duraklat", 13, new Color(1, 1, 1, 0.7f));
 
-            if (duraklat) { Kutu(0, 0, W, 720, new Color(0, 0, 0, 0.55f)); Yaz(0, 300, W, 60, "DURAKLATILDI", 44, Color.white, TextAnchor.MiddleCenter, true); Yaz(0, 366, W, 30, "Devam etmek için tıkla ya da Esc", 20, Color.white, TextAnchor.MiddleCenter); }
+            if (duraklat) { Kutu(0, 0, W, 720, new Color(0, 0, 0, 0.55f)); Yaz(0, 300, W, 60, "DURAKLATILDI", 44, Color.white, TextAnchor.MiddleCenter, true); Yaz(0, 366, W, 30, "Devam etmek için tıkla ya da Esc  ·  M: ana menü", 20, Color.white, TextAnchor.MiddleCenter); }
             else if (G.mod == OyunModu.Ara) Ozet(sim, W, "VARDİYA BİTTİ", "ENTER: sonraki vardiya", false);
             else if (G.mod == OyunModu.Sonuc) Ozet(sim, W, G.basarisiz ? "SEVİYE BAŞARISIZ" : "SEVİYE TAMAM", G.basarisiz ? "ENTER: yeniden dene" : sim.G.seviye + 1 < A.seviyeler.Length ? "ENTER: sonraki seviye" : "ENTER: yeniden oyna", true);
         }

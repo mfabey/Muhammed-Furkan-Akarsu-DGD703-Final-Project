@@ -12,8 +12,7 @@ namespace MetroKapisi.EditorAraclari
     /// <summary>Projeyi sıfırdan kurar: model içe aktarma ayarı, malzemeler, karakter prefabları, ayar dosyaları, sahne.</summary>
     public static class Kurulum
     {
-        const string Kok = "Assets/MetroKapisi";
-        public const string Sahne = Kok + "/Sahne/Peron.unity";
+                public const string Sahne = "Assets/Scenes/Game.unity";
         static readonly string[] Modeller = { "IsAdami", "GundelikErkek", "Kapusonlu", "SapkaliAmca", "Tatilci", "SirtCantali", "ElbiseliKadin", "GundelikKadin", "GezginKadin" };
         static StringBuilder gunluk;
 
@@ -40,6 +39,24 @@ namespace MetroKapisi.EditorAraclari
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
 
+        /// <summary>Ses kimliklerini Assets/Audio altındaki dosyalara bağlar; oyun sesleri isimle değil bu listeden alır.</summary>
+        static int SesKutuphanesi()
+        {
+            string[,] es = {
+                { "it", "SFX_Push" }, { "it_bos", "SFX_PushMiss" }, { "tekme", "SFX_Kick" }, { "giris", "SFX_Board" }, { "kusursuz", "SFX_Perfect" },
+                { "kapi_ac", "SFX_DoorOpen" }, { "kapi_kapan", "SFX_DoorClose" }, { "kapi_uyari", "SFX_DoorWarning" }, { "duduk", "SFX_Whistle" }, { "zil", "SFX_Bell" },
+                { "melodi", "SFX_DepartureMelody" }, { "tik", "SFX_Tick" }, { "sikisma", "SFX_Jam" }, { "pop", "SFX_Pop" }, { "para", "SFX_Money" }, { "hata", "SFX_Error" },
+                { "tren_gelis", "SFX_TrainArrive" }, { "tren_kalkis", "SFX_TrainDepart" }, { "ortam", "SFX_StationAmbience" } };
+            var kut = Varlik("Assets/Resources/AudioLibrary.asset", () => ScriptableObject.CreateInstance<AudioLibrary>());
+            int n = es.GetLength(0); kut.ids = new string[n]; kut.clips = new AudioClip[n];
+            for (int i = 0; i < n; i++)
+            {
+                kut.ids[i] = es[i, 0]; kut.clips[i] = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/" + es[i, 1] + ".wav");
+                if (kut.clips[i] == null) throw new Exception("ses dosyasi yok: " + es[i, 1]);
+            }
+            EditorUtility.SetDirty(kut); AssetDatabase.SaveAssets(); return n;
+        }
+
         static void Klasor(string yol) { if (!AssetDatabase.IsValidFolder(yol)) { Klasor(Path.GetDirectoryName(yol)); AssetDatabase.CreateFolder(Path.GetDirectoryName(yol), Path.GetFileName(yol)); } }
 
         static T Varlik<T>(string yol, Func<T> yarat) where T : UnityEngine.Object
@@ -50,27 +67,27 @@ namespace MetroKapisi.EditorAraclari
 
         static void Kur()
         {
-            foreach (var k in new[] { Kok + "/Malzemeler", Kok + "/Prefablar", Kok + "/Resources", Kok + "/Sahne" }) Klasor(k);
+            foreach (var k in new[] { "Assets/Art/Materials", "Assets/Art/Animations", "Assets/Art/UI", "Assets/Prefabs/Characters", "Assets/Prefabs/UI", "Assets/Resources", "Assets/Scenes", "Assets/Fonts", "Assets/Audio" }) Klasor(k);
 
             // 1) modeller: eski tip (Legacy) animasyonla içe aktar; hızını kendimiz yönetiyoruz
             foreach (var ad in Modeller)
             {
-                string yol = Kok + "/Modeller/Karakterler/" + ad + ".glb"; var imp = AssetImporter.GetAtPath(yol);
+                string yol = "Assets/Art/Characters/" + ad + ".glb"; var imp = AssetImporter.GetAtPath(yol);
                 if (imp == null) throw new Exception("model yok: " + yol);
                 var so = new SerializedObject(imp); var p = so.FindProperty("importSettings.animationMethod");
                 if (p != null && p.enumValueIndex != 1) { p.enumValueIndex = 1; so.ApplyModifiedPropertiesWithoutUndo(); imp.SaveAndReimport(); gunluk.AppendLine("yeniden ice aktarildi: " + ad); }
             }
 
             // 2) temel malzemeler
-            Shader lit = Shader.Find("Universal Render Pipeline/Lit"), unlit = Shader.Find("Universal Render Pipeline/Unlit"), yazi = AssetDatabase.LoadAssetAtPath<Shader>(Kok + "/Resources/Yazi3B.shader");
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit"), unlit = Shader.Find("Universal Render Pipeline/Unlit"), yazi = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Art/Shaders/WorldText.shader");
             if (lit == null || unlit == null || yazi == null) throw new Exception("shader bulunamadi lit=" + lit + " unlit=" + unlit + " yazi=" + yazi);
-            var temel = Varlik(Kok + "/Malzemeler/Temel.mat", () => new Material(lit)); temel.shader = lit; temel.SetFloat("_Smoothness", 0.15f); temel.SetFloat("_Metallic", 0f); temel.enableInstancing = true;
-            var cam = Varlik(Kok + "/Malzemeler/Cam.mat", () => new Material(lit)); cam.shader = lit;
+            var temel = Varlik("Assets/Art/Materials/Temel.mat", () => new Material(lit)); temel.shader = lit; temel.SetFloat("_Smoothness", 0.15f); temel.SetFloat("_Metallic", 0f); temel.enableInstancing = true;
+            var cam = Varlik("Assets/Art/Materials/Cam.mat", () => new Material(lit)); cam.shader = lit;
             cam.SetFloat("_Surface", 1f); cam.SetFloat("_Blend", 0f); cam.SetFloat("_SrcBlend", 5f); cam.SetFloat("_DstBlend", 10f); cam.SetFloat("_SrcBlendAlpha", 1f); cam.SetFloat("_DstBlendAlpha", 10f); cam.SetFloat("_ZWrite", 0f);
             cam.SetFloat("_Smoothness", 0.9f); cam.SetColor("_BaseColor", new Color(0.6f, 0.75f, 0.85f, 0.25f));
             cam.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); cam.SetOverrideTag("RenderType", "Transparent"); cam.renderQueue = 3000; cam.SetShaderPassEnabled("ShadowCaster", false); cam.SetShaderPassEnabled("DepthOnly", false);
-            var isiksiz = Varlik(Kok + "/Malzemeler/Isiksiz.mat", () => new Material(unlit)); isiksiz.shader = unlit;
-            var yaziMat = Varlik(Kok + "/Malzemeler/Yazi.mat", () => new Material(yazi)); yaziMat.shader = yazi;
+            var isiksiz = Varlik("Assets/Art/Materials/Isiksiz.mat", () => new Material(unlit)); isiksiz.shader = unlit;
+            var yaziMat = Varlik("Assets/Art/Materials/Yazi.mat", () => new Material(yazi)); yaziMat.shader = yazi;
             foreach (var m in new[] { temel, cam, isiksiz, yaziMat }) EditorUtility.SetDirty(m);
 
             // 3) karakter prefabları ve ölçüler
@@ -78,19 +95,19 @@ namespace MetroKapisi.EditorAraclari
             foreach (var ad in Modeller) modeller.Add(KarakterKur(ad, temel));
 
             // 4) ayar dosyaları
-            var kat = Varlik(Kok + "/Resources/KarakterKatalogu.asset", () => ScriptableObject.CreateInstance<KarakterKatalogu>());
+            var kat = Varlik("Assets/Resources/KarakterKatalogu.asset", () => ScriptableObject.CreateInstance<KarakterKatalogu>());
             kat.modeller = modeller.ToArray(); kat.temelMat = temel; kat.camMat = cam; kat.isiksizMat = isiksiz; kat.yaziMat = yaziMat; kat.VarsayilanTipler(); EditorUtility.SetDirty(kat);
             foreach (var t in kat.tipler) foreach (var m in t.modeller) if (kat.Model(m) == null) throw new Exception("tip " + t.ad + " bilinmeyen model: " + m);
-            var denge = Varlik(Kok + "/Resources/Denge.asset", () => ScriptableObject.CreateInstance<DengeAyarlari>()); EditorUtility.SetDirty(denge);
+            var denge = Varlik("Assets/Resources/Denge.asset", () => ScriptableObject.CreateInstance<DengeAyarlari>()); EditorUtility.SetDirty(denge);
 
             // 5) sahne
             var sahne = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            new GameObject("Oyun").AddComponent<Oyun>();
+            new GameObject("GameManager").AddComponent<Oyun>();
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(0.05f, 0.06f, 0.08f); RenderSettings.fogStartDistance = 34f; RenderSettings.fogEndDistance = 120f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight; RenderSettings.skybox = null;
             RenderSettings.ambientSkyColor = new Color(0.60f, 0.62f, 0.66f); RenderSettings.ambientEquatorColor = new Color(0.50f, 0.50f, 0.53f); RenderSettings.ambientGroundColor = new Color(0.34f, 0.32f, 0.31f);
             EditorSceneManager.SaveScene(sahne, Sahne);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Sahne, true) };
+            MenuSceneBuilder.BuildAll();
 
             // 6) proje ayarları
             PlayerSettings.companyName = "Metro Kapisi Ekibi"; PlayerSettings.productName = "Metro Kapisi";
@@ -109,7 +126,7 @@ namespace MetroKapisi.EditorAraclari
             }
             if (Resources.Load<DengeAyarlari>("Denge") == null || Resources.Load<KarakterKatalogu>("KarakterKatalogu") == null) throw new Exception("ayar dosyalari yuklenemiyor");
             AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
-            gunluk.AppendLine("KURULUM_TAMAM modeller=" + modeller.Count + " sesler=" + Directory.GetFiles(Kok + "/Resources/Sesler", "*.wav").Length);
+            gunluk.AppendLine("KURULUM_TAMAM modeller=" + modeller.Count + " sesler=" + SesKutuphanesi());
         }
 
         static Color OzgunRenk(Material m)
@@ -129,7 +146,7 @@ namespace MetroKapisi.EditorAraclari
 
         static KarakterModeli KarakterKur(string ad, Material temel)
         {
-            string yol = Kok + "/Modeller/Karakterler/" + ad + ".glb";
+            string yol = "Assets/Art/Characters/" + ad + ".glb";
             var kaynak = AssetDatabase.LoadAssetAtPath<GameObject>(yol); var hepsi = AssetDatabase.LoadAllAssetsAtPath(yol);
             var go = UnityEngine.Object.Instantiate(kaynak); go.name = ad; go.transform.position = Vector3.zero; go.transform.rotation = Quaternion.identity;
             foreach (var a in go.GetComponentsInChildren<Animator>(true)) UnityEngine.Object.DestroyImmediate(a);
@@ -176,7 +193,7 @@ namespace MetroKapisi.EditorAraclari
             gunluk.AppendLine(ad + " boy=" + km.boy.ToString("0.000") + " kafaUcuY=" + (kafaUcu != null ? kafaUcu.position.y.ToString("0.000") : "yok") + " yuru=" + km.yuruyusHizi.ToString("0.00") + "(yon " + yon.ToString("0.00") + " yan " + yanY.ToString("0.00") + " sure " + yuru.length.ToString("0.00") + ") kos=" + km.kosuHizi.ToString("0.00") + "(yon " + yonK.ToString("0.00") + " sure " + kos.length.ToString("0.00") + ") modelYaw=" + km.modelYaw + " cizer=" + cizerler.Length);
             gunluk.AppendLine("   " + sbM);
 
-            string pyol = Kok + "/Prefablar/" + ad + ".prefab";
+            string pyol = "Assets/Prefabs/Characters/" + ad + ".prefab";
             km.prefab = PrefabUtility.SaveAsPrefabAsset(go, pyol); UnityEngine.Object.DestroyImmediate(go);
             return km;
         }
@@ -196,7 +213,7 @@ namespace MetroKapisi.EditorAraclari
                 if (!donus.Contains(yol)) { eklenen++; for (int i = 0; i < 4; i++) k.SetCurve(yol, typeof(Transform), "localRotation." + "xyzw"[i], AnimationCurve.Constant(0, sure, d.r[i])); }
             }
             k.EnsureQuaternionContinuity();
-            string klasor = Kok + "/Animasyonlar"; if (!AssetDatabase.IsValidFolder(klasor)) AssetDatabase.CreateFolder(Kok, "Animasyonlar");
+            string klasor = "Assets/Art/Animations";
             string yolA = klasor + "/" + model + "_" + ad + ".anim"; AssetDatabase.DeleteAsset(yolA); AssetDatabase.CreateAsset(k, yolA);
             gunluk.AppendLine("   klip " + k.name + " sure=" + k.length.ToString("0.00") + " doldurulan=" + eklenen);
             return k;
@@ -230,7 +247,7 @@ namespace MetroKapisi.EditorAraclari
     {
         public static void MacDerle()
         {
-            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Kurulum.Sahne }, locationPathName = "Builds/MetroKapisi.app", target = BuildTarget.StandaloneOSX, options = BuildOptions.None });
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { MenuSceneBuilder.SplashPath, MenuSceneBuilder.MenuPath, Kurulum.Sahne }, locationPathName = "Builds/MetroKapisi.app", target = BuildTarget.StandaloneOSX, options = BuildOptions.None });
             bool ok = r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded;
             File.WriteAllText("/tmp/mk_derleme.txt", "sonuc=" + r.summary.result + " hata=" + r.summary.totalErrors + " boyut_mb=" + (r.summary.totalSize / 1048576f).ToString("0.0") + " sure_sn=" + r.summary.totalTime.TotalSeconds.ToString("0"));
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);

@@ -12,7 +12,8 @@ namespace MetroKapisi
 
         public Sesler(Transform ebeveyn)
         {
-            foreach (var k in Resources.LoadAll<AudioClip>("Sesler")) klipler[k.name] = k;
+            var kut = Resources.Load<AudioLibrary>("AudioLibrary");
+            if (kut != null) for (int i = 0; i < kut.ids.Length && i < kut.clips.Length; i++) if (kut.clips[i] != null) klipler[kut.ids[i]] = kut.clips[i];
             var go = new GameObject("Sesler"); go.transform.SetParent(ebeveyn, false);
             kaynak = new AudioSource[14];
             for (int i = 0; i < kaynak.Length; i++) { kaynak[i] = go.AddComponent<AudioSource>(); kaynak[i].playOnAwake = false; kaynak[i].spatialBlend = 0f; }
