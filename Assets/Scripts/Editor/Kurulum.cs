@@ -111,7 +111,7 @@ namespace MetroKapisi.EditorAraclari
 
             // 6) proje ayarları
             PlayerSettings.companyName = "Metro Kapisi Ekibi"; PlayerSettings.productName = "Metro Kapisi";
-            PlayerSettings.runInBackground = true; PlayerSettings.resizableWindow = true; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.SplashScreen.show = false; PlayerSettings.runInBackground = true; PlayerSettings.resizableWindow = true; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720; PlayerSettings.colorSpace = ColorSpace.Linear;
             foreach (var g in AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset", new[] { "Assets/Settings" }))
             {
@@ -240,17 +240,6 @@ namespace MetroKapisi.EditorAraclari
             if (hizlar.Count == 0) return 1.5f;
             hizlar.Sort(); yon = zTop / hizlar.Count; yan = xTop / hizlar.Count;
             return Mathf.Max(0.3f, hizlar[hizlar.Count / 2]);
-        }
-    }
-
-    public static class Derleme
-    {
-        public static void MacDerle()
-        {
-            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { MenuSceneBuilder.SplashPath, MenuSceneBuilder.MenuPath, Kurulum.Sahne }, locationPathName = "Builds/MetroKapisi.app", target = BuildTarget.StandaloneOSX, options = BuildOptions.None });
-            bool ok = r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded;
-            File.WriteAllText("/tmp/mk_derleme.txt", "sonuc=" + r.summary.result + " hata=" + r.summary.totalErrors + " boyut_mb=" + (r.summary.totalSize / 1048576f).ToString("0.0") + " sure_sn=" + r.summary.totalTime.TotalSeconds.ToString("0"));
-            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
     }
 }

@@ -3,37 +3,6 @@ using UnityEngine;
 
 namespace MetroKapisi
 {
-    public enum RenkRolu { Sabit, Ust, Ust2, Alt, Ten, Sac, Kas, Aksesuar }
-
-    [Serializable] public class MalzemeYuvasi { public int renderer, yuva; public string ad; public RenkRolu rol; public Color renk; }
-
-    /// <summary>İçe aktarılan bir karakter modeli ve kurulumda ölçülen değerleri.</summary>
-    [Serializable]
-    public class KarakterModeli
-    {
-        public string ad;
-        public GameObject prefab;
-        public float boy = 1.7f;             // metre, ölçek 1 iken
-        public float yuruyusHizi = 1.5f;     // yürüme klibinin ayak kaydırmayan doğal hızı (m/sn)
-        public float kosuHizi = 4f;
-        public float yuruyusSapma, kosuSapma; // duruş fazında ayak hızının oransal sapması
-        public float modelYaw;               // modelin +Z'ye bakması için gereken dönüş
-        public Vector3 kafaMerkez;           // kök uzayında, boşta duruşta
-        public float kafaYaricap = 0.12f;
-        public MalzemeYuvasi[] yuvalar;
-        public string klipBos, klipYuru, klipKos;
-    }
-
-    [Serializable]
-    public class TipGorunumu
-    {
-        public string ad;
-        public string[] modeller;
-        public float boyCarpani = 1f;
-        public float egiklik;                // derece; yaşlılar için öne eğik duruş
-        public Color[] ust, alt, sac;
-    }
-
     /// <summary>Karakter modelleri ve tip başına görünüm kuralları. Denge sayıları burada değil, DengeAyarlari'ndadır.</summary>
     public class KarakterKatalogu : ScriptableObject
     {

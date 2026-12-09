@@ -3,36 +3,6 @@ using UnityEngine;
 
 namespace MetroKapisi
 {
-    public enum HedefTuru { Binen, Itilen, AzamiGecikme, DurdurulanKosucu, KusursuzItis }
-
-    [Serializable] public class Hedef { public HedefTuru tur; public float deger; }
-    [Serializable] public class Vardiya { public string ad; public int saat, dakika, trenSayisi; }
-
-    [Serializable]
-    public class Seviye
-    {
-        public string ad, gun;
-        public Vardiya[] vardiyalar;
-        public float dogma;            // saniyede merdivenden inen yolcu
-        public float bekleme;          // trenin kapıları açık kaldığı süre (dwell)
-        public int tasma;              // kapı başına kapasite üstü sıkıştırılabilen yolcu
-        public Vector2Int ilkDoluluk;  // tren geldiğinde kapı başına içerideki yolcu
-        public Vector2Int inen;        // kapı başına inen yolcu
-        public int onYolcu;            // vardiya başında perondaki yolcu
-        public float kosucuOrani;      // saniyede koşucu (kalkışa az kala)
-        public float esyaSansi;        // kapıya eşya sıkışma şansı
-        public Hedef[] hedefler;
-    }
-
-    [Serializable]
-    public class TipDengesi
-    {
-        public string ad;
-        public Vector2 hiz;      // m/sn aralığı
-        public float agirlik;    // itişe direnç
-        public float karisim;    // istasyon karışımındaki pay
-    }
-
     /// <summary>Oyunun tüm denge sayıları tek yerde. Değerler HTML prototipindekiyle aynıdır.</summary>
     [CreateAssetMenu(menuName = "Metro Kapısı/Denge Ayarları", fileName = "Denge")]
     public class DengeAyarlari : ScriptableObject
