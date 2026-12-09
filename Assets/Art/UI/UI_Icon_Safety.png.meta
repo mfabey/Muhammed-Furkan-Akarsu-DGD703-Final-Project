@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e23f2a7e751744c21b22728db7dfb806
+guid: 7ef019a57428749b9876ec98181f5b67
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3643253238730798265
-    second: UI_Button_Primary_0
+      213: -8410201398818158447
+    second: UI_Icon_Safety_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -48,11 +48,11 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
-  spriteBorder: {x: 44, y: 44, z: 44, w: 44}
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -74,7 +74,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 128
+    maxTextureSize: 256
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 0
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: UI_Button_Primary_0
+      name: UI_Icon_Safety_0
       rect:
         serializedVersion: 2
         x: 0
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9b43751948f6f8230800000000000000
-      internalID: 3643253238730798265
+      spriteID: 19843fd0366f84b80800000000000000
+      internalID: -8410201398818158447
       vertices: []
       indices: 
       edges: []

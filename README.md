@@ -47,9 +47,9 @@ A gamepad is also supported in the Game scene (left stick move, right stick look
 
 | Item | Choice |
 | --- | --- |
-| Font(s) | M PLUS Rounded 1c Bold for all menu text, as a TextMesh Pro font asset (`MPlusRounded1c_Bold_SDF`) that contains the Turkish letters (ç ğ ı İ ö ş ü) and every Japanese character the game shows. One rounded family covers Latin and Japanese, so mixed lines look consistent. |
-| Colours | Station night blue `#0E131C` (background) · Platform yellow `#F5C400` (buttons, accents) · Paper white `#F4F1E8` (text) · Muted grey-blue `#9AA3B2` (secondary text) |
-| Button style | Rounded yellow slab with a darker bottom lip, dark bold label, 9-sliced (`UI_Button_Primary.png`). Grows on hover, punches on click. |
+| Font(s) | Dela Gothic One for the title and button labels, BIZ UDPGothic Bold for body text. Both are TextMesh Pro font assets (`DelaGothicOne_Regular_SDF`, `BIZUDPGothic_Bold_SDF`) that contain the Turkish letters (ç ğ ı İ ö ş ü) and every Japanese character the game shows. |
+| Colours | Platform concrete `#B9B8B0` (background) · Tactile paving yellow `#F2C200` (accents, safety bar) · Yamanote green `#80C241` (hover, satisfaction bar) · Floor paint white `#F4F4EE` (title, numbers) · Ink `#1C1F1D` (text, number boxes) · Danger red `#E5402B` |
+| Button style | "Platform Floor" style: a white arrow-shaped floor marking with a black number box on the left (1, 2, 3 like door numbers), dark heavy label. Sprite swap: white normal, light green hover, dark green pressed (`UI_Button_Normal / Hover / Pressed / Disabled.png`, 9-sliced). Grows on hover, punches on click. |
 | Reference resolution | 1920 × 1080, Match 0.5 |
 
 ## 6. Project Structure
@@ -134,4 +134,20 @@ This project was made with heavy AI help, and I want to be clear about it.
 - **Unity packages:** Universal Render Pipeline, Input System, Unity UI with TextMesh Pro, glTFast (Unity Companion Licence; glTFast is Apache 2.0).
 - **Sound effects:** synthesized for this project with `Tools/generate_sounds.py`; no third-party recordings.
 - **Station environment and UI images:** made for this project.
-- **Font:** M PLUS Rounded 1c Bold, Copyright 2016 The Rounded M+ Project Authors, [SIL Open Font License 1.1](http://scripts.sil.org/OFL), from [Google Fonts](https://fonts.google.com/specimen/M+PLUS+Rounded+1c). Liberation Sans (SIL OFL 1.1) comes with the TextMesh Pro essential resources.
+- **Fonts:** Dela Gothic One, Copyright 2020 The Dela Gothic Project Authors, and BIZ UDPGothic, Copyright 2022 The BIZ UDGothic Project Authors, both under the [SIL Open Font License 1.1](http://scripts.sil.org/OFL), from Google Fonts (licence texts in `Assets/Fonts`). Liberation Sans (SIL OFL 1.1) comes with the TextMesh Pro essential resources.
+- **UI art:** the menu images in `Assets/Art/UI` (style "Platform Floor") were made for this project with an AI design assistant; the measurements are in `Docs/UiStyle.json`.
+
+### Moodboard references (Figma board only, not in the build)
+
+| Image | Author | Licence | Link |
+|---|---|---|---|
+| Oshiya at a Tokyo station | SnippyHolloW from Paris, France | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Oshiya_in_Tokyo_(3437349302).jpg) |
+| Meiji-jingumae platform with tactile paving | Higa4 | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Platforms_of_Meiji-jingumae_Station_with_Tactile_paving_01.jpg) |
+| Shinjuku station platform 6 | シーオー2 | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shinjuku_sta_platform6_saikyo_line.jpg) |
+| Tokyo Station digital signage | MaedaAkihiko | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:JR-East-Tokyo-STA_Digital-Signage.jpg) |
+| E235 Yamanote Line train | aqz-tmin | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:JRE_E235_Yamanote_Line_04_set_Tokyo_Station_2017-07-09_(35765917051).jpg) |
+| Shinagawa station, crowded platform at rush hour | Nesnad | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shinagawa_station_-_crowded_platform_-_rush_hour_2022_Oct_24_07-06PM.jpeg) |
+| Overcooked! 2 (store screenshot) | Team17 | © publisher, reference only | [Steam](https://store.steampowered.com/app/728880/) |
+| Mini Metro (store screenshot) | Dinosaur Polo Club | © publisher, reference only | [Steam](https://store.steampowered.com/app/287980/) |
+
+Fonts on the board: Dela Gothic One and BIZ UDPGothic, both SIL Open Font License 1.1.

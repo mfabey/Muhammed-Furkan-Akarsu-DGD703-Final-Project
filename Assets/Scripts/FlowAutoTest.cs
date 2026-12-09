@@ -160,7 +160,7 @@ namespace MetroKapisi
                 yield return null;
             }
             Shot("MainMenu");
-            Check("title breathes", titleMax - titleMin > 0.03f, "scale " + F(titleMin) + " .. " + F(titleMax));
+            Check("title breathes", titleMax - titleMin > 0.02f, "scale " + F(titleMin) + " .. " + F(titleMax));
             Check("buttons enter one after another", firstAlpha < 0.05f && appear[0] >= 0f && appear[0] < appear[1] && appear[1] < appear[2] && intro.IsComplete,
                 "visible at " + F(appear[0]) + " / " + F(appear[1]) + " / " + F(appear[2]) + " s");
 

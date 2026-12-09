@@ -1,0 +1,290 @@
+{
+  "direction": "B · Peron Zemini (乗車位置)",
+  "referenceResolution": [
+    1920,
+    1080
+  ],
+  "canvasScalerMatch": 0.5,
+  "colors": {
+    "concrete": "#B9B8B0",
+    "tenjiYellow": "#F2C200",
+    "yamanoteGreen": "#80C241",
+    "floorPaint": "#F4F4EE",
+    "ink": "#1C1F1D",
+    "pressedGreen": "#5E9A2A",
+    "barSatisfaction": "#80C241",
+    "barSafety": "#F2C200",
+    "danger": "#E5402B"
+  },
+  "fonts": {
+    "title": {
+      "file": "DelaGothicOne-Regular.ttf",
+      "family": "Dela Gothic One",
+      "licence": "OFL_DelaGothicOne.txt",
+      "use": "başlık, düğme yazısı, büyük sayılar, Japonca pop-up (ギュッ!, ドーン!)"
+    },
+    "body": {
+      "file": "BIZUDPGothic-Bold.ttf",
+      "family": "BIZ UDPGothic Bold",
+      "licence": "OFL_BIZUDPGothic.txt",
+      "use": "gövde, etiketler, HUD küçük yazılar"
+    },
+    "bodyRegular": {
+      "file": "BIZUDPGothic-Regular.ttf"
+    },
+    "tmpCharacterSet": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;!?¥%+-×/()'\"·–→←↑↓▶ÇĞİÖŞÜçğıöşü押し屋号車番ドア白線の内側までお下がりくださいギュッドーン発車新宿渋谷池袋品川東京上野秋葉原",
+    "glyphCheck": "fontTools: çÇğĞıİöÖşŞüÜ + Japonca karakterler her iki fontta tam"
+  },
+  "button": {
+    "sprite": "UI_Button_*.png",
+    "size": [
+      560,
+      132
+    ],
+    "states": {
+      "normal": "UI_Button_Normal",
+      "highlighted": "UI_Button_Hover",
+      "pressed": "UI_Button_Pressed",
+      "selected": "UI_Button_Hover",
+      "disabled": "UI_Button_Disabled"
+    },
+    "label": {
+      "font": "title",
+      "size": 66,
+      "color": "#1C1F1D",
+      "left": 164,
+      "letterSpacing": 3,
+      "note": "ikonsuz, yalnız yazı"
+    },
+    "number": {
+      "font": "title",
+      "size": 62,
+      "color": "#F4F4EE",
+      "boxWidth": 136,
+      "note": "sol siyah kutudaki 1/2/3 numarası TMP ile"
+    },
+    "spacing": 38,
+    "mainMenuPosition": {
+      "x": 1180,
+      "yFirst": 420,
+      "step": 170
+    }
+  },
+  "title": {
+    "sprite": "UI_Title_MainMenu.png",
+    "size": [
+      900,
+      560
+    ],
+    "position": [
+      150,
+      300
+    ],
+    "anim": "yavaş nefes: DOScale 1→1.03, 1.6 sn, Yoyo"
+  },
+  "nineSliceBorders_LRTB_px": {
+    "UI_Button_Normal": {
+      "left": 140,
+      "right": 76,
+      "top": 8,
+      "bottom": 8
+    },
+    "UI_Button_Hover": {
+      "left": 140,
+      "right": 76,
+      "top": 8,
+      "bottom": 8
+    },
+    "UI_Button_Pressed": {
+      "left": 140,
+      "right": 76,
+      "top": 8,
+      "bottom": 8
+    },
+    "UI_Button_Disabled": {
+      "left": 140,
+      "right": 76,
+      "top": 8,
+      "bottom": 8
+    },
+    "UI_Panel_Settings": {
+      "left": 28,
+      "right": 28,
+      "top": 92,
+      "bottom": 28
+    },
+    "UI_Panel_Pause": {
+      "left": 28,
+      "right": 28,
+      "top": 92,
+      "bottom": 28
+    },
+    "UI_Panel_GameOver": {
+      "left": 28,
+      "right": 28,
+      "top": 92,
+      "bottom": 28
+    },
+    "UI_Panel_HudChip": {
+      "left": 14,
+      "right": 14,
+      "top": 14,
+      "bottom": 14
+    },
+    "UI_Bar_Frame": {
+      "left": 12,
+      "right": 12,
+      "top": 12,
+      "bottom": 12
+    },
+    "UI_Bar_Fill": {
+      "left": 12,
+      "right": 12,
+      "top": 10,
+      "bottom": 10
+    },
+    "UI_Slider_Track": {
+      "left": 12,
+      "right": 12,
+      "top": 10,
+      "bottom": 10
+    },
+    "UI_Slider_Fill": {
+      "left": 12,
+      "right": 12,
+      "top": 10,
+      "bottom": 10
+    },
+    "UI_Dropdown_Box": {
+      "left": 16,
+      "right": 76,
+      "top": 12,
+      "bottom": 12
+    }
+  },
+  "spriteSizes": {
+    "UI_Background_MainMenu": [
+      1920,
+      1080
+    ],
+    "UI_Background_Splash": [
+      1920,
+      1080
+    ],
+    "UI_Title_MainMenu": [
+      900,
+      560
+    ],
+    "UI_Button_Normal": [
+      560,
+      132
+    ],
+    "UI_Button_Hover": [
+      560,
+      132
+    ],
+    "UI_Button_Pressed": [
+      560,
+      132
+    ],
+    "UI_Button_Disabled": [
+      560,
+      132
+    ],
+    "UI_Panel_Settings": [
+      800,
+      600
+    ],
+    "UI_Panel_Pause": [
+      800,
+      600
+    ],
+    "UI_Panel_GameOver": [
+      800,
+      600
+    ],
+    "UI_Panel_HudChip": [
+      240,
+      72
+    ],
+    "UI_Bar_Frame": [
+      420,
+      40
+    ],
+    "UI_Bar_Fill": [
+      420,
+      40
+    ],
+    "UI_Slider_Track": [
+      600,
+      24
+    ],
+    "UI_Slider_Fill": [
+      600,
+      24
+    ],
+    "UI_Slider_Handle": [
+      56,
+      56
+    ],
+    "UI_Toggle_Off": [
+      72,
+      72
+    ],
+    "UI_Toggle_On": [
+      72,
+      72
+    ],
+    "UI_Dropdown_Box": [
+      420,
+      72
+    ],
+    "UI_Icon_Pause": [
+      128,
+      128
+    ],
+    "UI_Icon_Yen": [
+      128,
+      128
+    ],
+    "UI_Icon_Clock": [
+      128,
+      128
+    ],
+    "UI_Icon_Delay": [
+      128,
+      128
+    ],
+    "UI_Icon_Combo": [
+      128,
+      128
+    ],
+    "UI_Icon_Energy": [
+      128,
+      128
+    ],
+    "UI_Icon_Safety": [
+      128,
+      128
+    ],
+    "UI_Icon_Satisfaction": [
+      128,
+      128
+    ],
+    "UI_Icon_Push": [
+      128,
+      128
+    ],
+    "UI_Icon_Kick": [
+      128,
+      128
+    ]
+  },
+  "importNotes": "Texture Type: Sprite (2D and UI), Pixels Per Unit 100, Mesh Type Full Rect (9-slice için), Filter Bilinear. Max Size: arka planlar 2048, paneller/düğmeler 1024, ikonlar 256. Sliced olanlarda Image Type: Sliced, Fill Center açık. UI_Bar_Fill / UI_Slider_Fill beyaz-yeşil, rengini Image.color ile ver (memnuniyet yeşil, güvenlik sarı).",
+  "panelTitle": {
+    "font": "title",
+    "size": 40,
+    "color": "#1C1F1D (Settings/Pause bandında), #F4F4EE (GameOver bandında)",
+    "bandHeight": 78
+  }
+}

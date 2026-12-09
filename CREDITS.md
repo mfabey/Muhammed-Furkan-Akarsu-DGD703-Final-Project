@@ -36,9 +36,12 @@ Colours are reassigned in the game (suit, shirt, school uniform, hair, skin).
 
 ## Font
 
-- M PLUS Rounded 1c Bold, Copyright 2016 The Rounded M+ Project Authors, SIL Open Font License 1.1
-  (http://scripts.sil.org/OFL). Source: https://fonts.google.com/specimen/M+PLUS+Rounded+1c.
-  Files: `Assets/Fonts/MPlusRounded1c_Bold.ttf` and the TextMesh Pro font asset generated from it.
+- Dela Gothic One, Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic),
+  and BIZ UDPGothic Bold, Copyright 2022 The BIZ UDGothic Project Authors
+  (https://github.com/googlefonts/morisawa-biz-ud-mincho), both SIL Open Font License 1.1 (http://scripts.sil.org/OFL).
+  Files: `Assets/Fonts/DelaGothicOne_Regular.ttf`, `Assets/Fonts/BIZUDPGothic_Bold.ttf`, the licence texts beside them
+  and the TextMesh Pro font assets generated from them.
+- UI images in `Assets/Art/UI` (style "Platform Floor"): made for this project with an AI design assistant.
 - The in-game HUD still uses the operating system fonts at run time (temporary text HUD).
 
 ## Made for this project (no third-party source)

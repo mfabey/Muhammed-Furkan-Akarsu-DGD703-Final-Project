@@ -6,7 +6,7 @@ namespace MetroKapisi.UI
     /// <summary>Juice: the title slowly breathes in and out (scale loop with Yoyo).</summary>
     public class TitleBreathing : MonoBehaviour
     {
-        [SerializeField] float maxScale = 1.05f;
+        [SerializeField] float maxScale = 1.03f;
         [SerializeField] float halfPeriod = 1.6f;
 
         void OnEnable()

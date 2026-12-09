@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: c22b47efc24c144a39e371c44d5b509a
+guid: fcf4f4eedee2c4337aa3e61a48155f9e
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Rounded Mplus 1c
+  - BIZ UDPGothic
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
