@@ -126,6 +126,7 @@ namespace MetroKapisi.EditorAraclari
             }
             if (Resources.Load<DengeAyarlari>("Denge") == null || Resources.Load<KarakterKatalogu>("KarakterKatalogu") == null) throw new Exception("ayar dosyalari yuklenemiyor");
             AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
+            gunluk.AppendLine(FontAssetBuilder.Summary);
             gunluk.AppendLine("KURULUM_TAMAM modeller=" + modeller.Count + " sesler=" + SesKutuphanesi());
         }
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using MetroKapisi.UI;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -23,12 +24,12 @@ namespace MetroKapisi.EditorAraclari
         static readonly Color Paper = new Color32(0xF4, 0xF1, 0xE8, 0xFF);
         static readonly Color Muted = new Color32(0x9A, 0xA3, 0xB2, 0xFF);
 
-        static Font font;
+        static TMP_FontAsset font;
 
         public static void BuildAll()
         {
             ImportSprites();
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = FontAssetBuilder.Build();
             GameObject buttonPrefab = BuildButtonPrefab();
             BuildSplash();
             BuildMainMenu(buttonPrefab);
@@ -114,17 +115,16 @@ namespace MetroKapisi.EditorAraclari
             return image;
         }
 
-        static Text AddText(RectTransform rect, string content, int size, Color color, FontStyle style = FontStyle.Normal, TextAnchor anchor = TextAnchor.MiddleCenter)
+        static TextMeshProUGUI AddText(RectTransform rect, string content, int size, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.Center)
         {
-            var text = rect.gameObject.AddComponent<Text>();
+            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
             text.font = font;
             text.text = content;
             text.fontSize = size;
-            text.fontStyle = style;
             text.color = color;
-            text.alignment = anchor;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.alignment = alignment;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
             text.raycastTarget = false;
             return text;
         }
@@ -200,7 +200,7 @@ namespace MetroKapisi.EditorAraclari
 
             RectTransform label = Node("ButtonText", root);
             Stretch(label, 0f, 10f, 0f, 0f);
-            AddText(label, "BUTTON", 46, Ink, FontStyle.Bold);
+            AddText(label, "BUTTON", 44, Ink);
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, ButtonPrefabPath);
             Object.DestroyImmediate(root.gameObject);
@@ -214,7 +214,7 @@ namespace MetroKapisi.EditorAraclari
             Place((RectTransform)instance.transform, x, y, width, height);
             Transform text = instance.transform.GetChild(0);
             text.name = name + "Text";
-            text.GetComponent<Text>().text = label;
+            text.GetComponent<TextMeshProUGUI>().text = label;
             return instance.GetComponent<Button>();
         }
 
@@ -229,7 +229,7 @@ namespace MetroKapisi.EditorAraclari
             var logoGroup = logo.gameObject.AddComponent<CanvasGroup>();
             RectTransform title = Node("LogoTitleText", logo);
             Place(title, 0f, 50f, 1500f, 130f);
-            AddText(title, "METRO KAPISI İTTİRİCİLERİ", 96, Paper, FontStyle.Bold);
+            AddText(title, "METRO KAPISI İTTİRİCİLERİ", 96, Paper);
             RectTransform subtitle = Node("LogoSubtitleText", logo);
             Place(subtitle, 0f, -70f, 1500f, 70f);
             AddText(subtitle, "押し屋  ·  Shinjuku sabah vardiyası", 44, Accent);
@@ -251,7 +251,7 @@ namespace MetroKapisi.EditorAraclari
 
             RectTransform loading = Node("LoadingText", canvas);
             Place(loading, 0f, -320f, 820f, 50f);
-            Text loadingText = AddText(loading, "Yükleniyor  %0", 30, Muted);
+            TextMeshProUGUI loadingText = AddText(loading, "Yükleniyor  %0", 30, Muted);
 
             var controller = new GameObject("SplashController").AddComponent<SplashController>();
             SetField(controller, "logoGroup", logoGroup);
@@ -272,7 +272,7 @@ namespace MetroKapisi.EditorAraclari
             titleGroup.gameObject.AddComponent<TitleBreathing>();
             RectTransform title = Node("TitleText", titleGroup);
             Place(title, 0f, 40f, 1500f, 130f);
-            AddText(title, "METRO KAPISI İTTİRİCİLERİ", 100, Paper, FontStyle.Bold);
+            AddText(title, "METRO KAPISI İTTİRİCİLERİ", 100, Paper);
             RectTransform subtitle = Node("SubtitleText", titleGroup);
             Place(subtitle, 0f, -75f, 1500f, 70f);
             AddText(subtitle, "押し屋  ·  Kapılar kapanmadan herkesi bindir", 42, Accent);
@@ -287,7 +287,7 @@ namespace MetroKapisi.EditorAraclari
             version.anchorMin = version.anchorMax = version.pivot = new Vector2(1f, 0f);
             version.anchoredPosition = new Vector2(-36f, 20f);
             version.sizeDelta = new Vector2(600f, 40f);
-            AddText(version, "DGD703 Final  ·  v0.1", 24, Muted, FontStyle.Normal, TextAnchor.LowerRight);
+            AddText(version, "DGD703 Final  ·  v0.1", 24, Muted, TextAlignmentOptions.BottomRight);
 
             // Settings panel (starts closed)
             RectTransform panel = Node("SettingsPanel", canvas);
@@ -305,13 +305,13 @@ namespace MetroKapisi.EditorAraclari
 
             RectTransform panelTitle = Node("SettingsTitleText", window);
             Place(panelTitle, 0f, 180f, 700f, 80f);
-            AddText(panelTitle, "AYARLAR", 60, Paper, FontStyle.Bold);
+            AddText(panelTitle, "AYARLAR", 60, Paper);
             RectTransform volumeLabel = Node("VolumeLabelText", window);
             Place(volumeLabel, -150f, 70f, 380f, 50f);
-            AddText(volumeLabel, "Ses düzeyi", 34, Paper, FontStyle.Normal, TextAnchor.MiddleLeft);
+            AddText(volumeLabel, "Ses düzeyi", 34, Paper, TextAlignmentOptions.Left);
             RectTransform volumeValue = Node("VolumeValueText", window);
             Place(volumeValue, 190f, 70f, 300f, 50f);
-            Text volumeValueText = AddText(volumeValue, "%80", 34, Accent, FontStyle.Bold, TextAnchor.MiddleRight);
+            TextMeshProUGUI volumeValueText = AddText(volumeValue, "%80", 34, Accent, TextAlignmentOptions.Right);
 
             Slider slider = BuildSlider(window);
             Button back = AddButton(buttonPrefab, window, "BackButton", "GERİ", 0f, -160f, 320f, 96f);

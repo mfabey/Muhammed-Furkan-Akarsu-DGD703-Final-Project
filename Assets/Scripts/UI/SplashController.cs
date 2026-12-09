@@ -1,5 +1,6 @@
 using System.Collections;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -13,7 +14,7 @@ namespace MetroKapisi.UI
         [SerializeField] RectTransform logo;
         [SerializeField] Image fillImage;
         [SerializeField] RectTransform loadingBar;
-        [SerializeField] Text loadingText;
+        [SerializeField] TMP_Text loadingText;
         [SerializeField] float fillDuration = 2.2f;
 
         IEnumerator Start()

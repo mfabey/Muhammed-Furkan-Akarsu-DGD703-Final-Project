@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using MetroKapisi.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -199,7 +200,7 @@ namespace MetroKapisi
 
             // ---------- volume slider ----------
             Slider slider = Find<Slider>("VolumeSlider");
-            Text volumeText = Find<Text>("VolumeValueText");
+            TMP_Text volumeText = Find<TMP_Text>("VolumeValueText");
             yield return Click((RectTransform)slider.transform, 0.3f);
             yield return WaitRealtime(0.2f);
             bool sliderByMouse = Mathf.Abs(slider.value - 0.3f) < 0.1f;

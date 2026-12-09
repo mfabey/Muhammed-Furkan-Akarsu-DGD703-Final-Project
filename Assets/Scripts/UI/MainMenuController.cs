@@ -1,4 +1,5 @@
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -15,7 +16,7 @@ namespace MetroKapisi.UI
         [SerializeField] Button backButton;
         [SerializeField] PanelTransition settingsPanel;
         [SerializeField] Slider volumeSlider;
-        [SerializeField] Text volumeValueText;
+        [SerializeField] TMP_Text volumeValueText;
         [SerializeField] float leaveDelay = 0.35f;
 
         bool leaving;

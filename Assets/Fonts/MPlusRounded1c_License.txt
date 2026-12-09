@@ -1,0 +1,9 @@
+M PLUS Rounded 1c (Rounded Mplus 1c Bold)
+Copyright 2016 The Rounded M+ Project Authors.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: http://scripts.sil.org/OFL
+
+Source: https://fonts.google.com/specimen/M+PLUS+Rounded+1c
+File in this project: MPlusRounded1c_Bold.ttf (renamed from MPLUSRounded1c-Bold.ttf to follow the project naming rules).
+MPlusRounded1c_Bold_SDF.asset is a TextMesh Pro font asset generated from that file.
