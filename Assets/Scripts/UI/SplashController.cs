@@ -1,3 +1,4 @@
+using System.Collections;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -15,7 +16,7 @@ namespace MetroKapisi.UI
         [SerializeField] Text loadingText;
         [SerializeField] float fillDuration = 2.2f;
 
-        void Start()
+        IEnumerator Start()
         {
             Time.timeScale = 1f;
             GameSettings.Apply();
@@ -23,7 +24,11 @@ namespace MetroKapisi.UI
             logoGroup.alpha = 0f;
             logo.localScale = Vector3.one * 0.85f;
 
-            var sequence = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
+            // The first frames of the application can be very long; wait for them so the animation is not skipped.
+            yield return null;
+            yield return null;
+
+            var sequence = DOTween.Sequence().SetLink(gameObject);
             sequence.Append(logoGroup.DOFade(1f, 0.6f));
             sequence.Join(logo.DOScale(1f, 0.6f).SetEase(Ease.OutBack));
             sequence.Append(fillImage.DOFillAmount(1f, fillDuration).SetEase(Ease.InOutQuad).OnUpdate(ShowProgress));

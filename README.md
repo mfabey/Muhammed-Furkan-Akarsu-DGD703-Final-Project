@@ -99,13 +99,13 @@ At least 5 different effects across the project.
 
 | # | Where | Effect | Trigger | DOTween | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Every menu button (`ButtonPunch.cs`) | Punch scale | Click | `DOPunchScale` | In Unity |
-| 2 | Main menu title (`TitleBreathing.cs`) | Slow breathing | Always, loops | `DOScale` + `SetLoops(-1, LoopType.Yoyo)` | In Unity |
-| 3 | Splash loading bar (`SplashController.cs`) | Bar fills, then punches when full | Scene start | `DOFillAmount` then `DOPunchScale` in a `Sequence` | In Unity |
-| 4 | Main menu buttons (`MenuIntroSequence.cs`) | Slide up and fade in one after another | Menu opens | `Sequence` with `DOAnchorPos` + `DOFade` | In Unity |
-| 5 | Every menu button (`ButtonHoverScale.cs`) | Grows slightly | Pointer enter / exit | `DOScale` | In Unity |
-| 6 | Settings panel (`PanelTransition.cs`) | Opens with a scale pop and fade, closes the same way | Settings / Back | `DOScale` (OutBack) + `DOFade` | In Unity |
-| 7 | Splash logo (`SplashController.cs`) | Fades and scales in | Scene start | `DOFade` + `DOScale` | In Unity |
+| 1 | Every menu button (`ButtonPunch.cs`) | Punch scale | Click | `DOPunchScale` | Done |
+| 2 | Main menu title (`TitleBreathing.cs`) | Slow breathing | Always, loops | `DOScale` + `SetLoops(-1, LoopType.Yoyo)` | Done |
+| 3 | Splash loading bar (`SplashController.cs`) | Bar fills, then punches when full | Scene start | `DOFillAmount` then `DOPunchScale` in a `Sequence` | Done |
+| 4 | Main menu buttons (`MenuIntroSequence.cs`) | Slide up and fade in one after another | Menu opens | `Sequence` with `DOAnchorPos` + `DOFade` | Done |
+| 5 | Every menu button (`ButtonHoverScale.cs`) | Grows slightly | Pointer enter / exit | `DOScale` | Done |
+| 6 | Settings panel (`PanelTransition.cs`) | Opens with a scale pop and fade, closes the same way | Settings / Back | `DOScale` (OutBack) + `DOFade` | Done |
+| 7 | Splash logo (`SplashController.cs`) | Fades and scales in | Scene start | `DOFade` + `DOScale` | Done |
 | 8 | Game: push and kick | Hit-stop, camera shake, Japanese pop-up words | Push / kick lands | Custom code (not DOTween) | In Unity |
 
 ## 9. Playtest
