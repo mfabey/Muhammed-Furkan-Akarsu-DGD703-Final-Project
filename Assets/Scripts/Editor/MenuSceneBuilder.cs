@@ -29,6 +29,7 @@ namespace MetroKapisi.EditorAraclari
         public static void BuildAll()
         {
             ImportSprites();
+            EnsureDoTweenSettings();
             font = FontAssetBuilder.Build();
             GameObject buttonPrefab = BuildButtonPrefab();
             BuildSplash();
@@ -40,6 +41,29 @@ namespace MetroKapisi.EditorAraclari
                 new EditorBuildSettingsScene(Kurulum.Sahne, true),
             };
             AssetDatabase.SaveAssets();
+        }
+
+        // ---------- DOTween setup ----------
+
+        /// <summary>Same result as pressing "Setup DOTween" in its utility panel: a settings asset with the modules this project uses.</summary>
+        static void EnsureDoTweenSettings()
+        {
+            const string path = "Assets/Resources/DOTweenSettings.asset";
+            var settings = AssetDatabase.LoadAssetAtPath<DG.Tweening.Core.DOTweenSettings>(path);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<DG.Tweening.Core.DOTweenSettings>();
+                AssetDatabase.CreateAsset(settings, path);
+            }
+            var serialized = new SerializedObject(settings);
+            foreach (string module in new[] { "uiEnabled", "audioEnabled", "physicsEnabled", "physics2DEnabled", "spriteEnabled" })
+            {
+                var property = serialized.FindProperty("modules." + module);
+                if (property == null) throw new System.Exception("DOTween module switch not found: " + module);
+                property.boolValue = true;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(settings);
         }
 
         // ---------- import settings ----------

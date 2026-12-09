@@ -174,7 +174,7 @@ namespace MetroKapisi
 
             if (duraklat) { Kutu(0, 0, W, 720, new Color(0, 0, 0, 0.55f)); Yaz(0, 300, W, 60, "DURAKLATILDI", 44, Color.white, TextAnchor.MiddleCenter, true); Yaz(0, 366, W, 30, "Devam etmek için tıkla ya da Esc  ·  M: ana menü", 20, Color.white, TextAnchor.MiddleCenter); }
             else if (G.mod == OyunModu.Ara) Ozet(sim, W, "VARDİYA BİTTİ", "ENTER: sonraki vardiya", false);
-            else if (G.mod == OyunModu.Sonuc) Ozet(sim, W, G.basarisiz ? "SEVİYE BAŞARISIZ" : "SEVİYE TAMAM", G.basarisiz ? "ENTER: yeniden dene" : sim.G.seviye + 1 < A.seviyeler.Length ? "ENTER: sonraki seviye" : "ENTER: yeniden oyna", true);
+            else if (G.mod == OyunModu.Sonuc) Ozet(sim, W, G.basarisiz ? "SEVİYE BAŞARISIZ" : "SEVİYE TAMAM", G.basarisiz ? "ENTER: yeniden dene  ·  M: ana menü" : sim.G.seviye + 1 < A.seviyeler.Length ? "ENTER: sonraki seviye  ·  M: ana menü" : "ENTER: yeniden oyna  ·  M: ana menü", true);
         }
 
         void Menu(float W)
