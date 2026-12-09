@@ -206,6 +206,12 @@ SESLER = {'it': it, 'it_bos': it_bos, 'tekme': tekme, 'giris': giris_, 'kusursuz
 # algisal denge: cok tiz ya da cok kisa olanlar bir miktar asagi, agir vuruslar bir miktar yukari
 FARK = {'tekme': 1.5, 'duduk': -2.0, 'tik': -3.0, 'pop': -1.5, 'giris': -1.5, 'it_bos': -2.5, 'ortam': -6.0, 'kapi_uyari': -2.0}
 
+# oyundaki ses kimligi -> Assets/Audio altindaki dosya adi (AudioLibrary ayni eslemeyi kullanir)
+DOSYA = {'it': 'SFX_Push', 'it_bos': 'SFX_PushMiss', 'tekme': 'SFX_Kick', 'giris': 'SFX_Board', 'kusursuz': 'SFX_Perfect',
+         'kapi_ac': 'SFX_DoorOpen', 'kapi_kapan': 'SFX_DoorClose', 'kapi_uyari': 'SFX_DoorWarning', 'duduk': 'SFX_Whistle', 'zil': 'SFX_Bell',
+         'melodi': 'SFX_DepartureMelody', 'tik': 'SFX_Tick', 'sikisma': 'SFX_Jam', 'pop': 'SFX_Pop', 'para': 'SFX_Money', 'hata': 'SFX_Error',
+         'tren_gelis': 'SFX_TrainArrive', 'tren_kalkis': 'SFX_TrainDepart', 'ortam': 'SFX_StationAmbience'}
+
 if __name__ == '__main__':
     cikti = sys.argv[1]; os.makedirs(cikti, exist_ok=True); satirlar = []
     for ad, f in SESLER.items():
@@ -216,6 +222,6 @@ if __name__ == '__main__':
         x *= 10 ** ((hedef - duzey(x)) / 20)
         tepe = np.abs(x).max()
         if tepe > TEPE: x = np.tanh(x / TEPE * 1.0) * TEPE if tepe < TEPE * 1.6 else x * (TEPE / tepe)
-        yaz(os.path.join(cikti, ad + '.wav'), x)
+        yaz(os.path.join(cikti, DOSYA.get(ad, ad) + '.wav'), x)
         satirlar.append('%-12s sure=%.2f sn  duzey=%6.1f  hedef=%6.1f  tepe=%5.1f dBFS' % (ad, len(x) / SR, duzey(x), hedef, 20 * math.log10(np.abs(x).max())))
     print('\n'.join(satirlar))

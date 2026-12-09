@@ -1,44 +1,58 @@
-# Metro Kapısı İttiricileri: içerik kaynakları ve lisanslar
+# Metro Kapısı İttiricileri: content sources and licences
 
-Projedeki dış içeriğin tamamı CC0 1.0 (kamu malı) lisanslıdır. Ücretli ya da kaynağı belirsiz içerik yoktur.
+No paid content and no content of unknown origin is used in this project.
 
-## Karakter modelleri ve animasyonları (dış kaynak, CC0 1.0)
+## Character models and animations (third party, CC0 1.0)
 
-Yapan: Quaternius (https://quaternius.com). Lisans: CC0 1.0 Universal
-(https://creativecommons.org/publicdomain/zero/1.0/). İndirme yeri: poly.pizza.
+Author: Quaternius (https://quaternius.com). Licence: CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/). Downloaded from poly.pizza.
 
 - Ultimate Modular Men Pack: https://poly.pizza/bundle/Ultimate-Modular-Men-Pack-ZiH8muWqwQ
 - Ultimate Modular Women Pack: https://poly.pizza/bundle/Ultimate-Modular-Women-Pack-aCBDXDdTNN
 
-| Projedeki dosya (`Assets/MetroKapisi/Modeller/Karakterler/`) | Kaynak model | poly.pizza sayfası |
+| File in `Assets/Art/Characters/` | Source model | poly.pizza page |
 |---|---|---|
 | `IsAdami.glb` | Business Man | https://poly.pizza/m/JFrLIKqvCH |
 | `GundelikErkek.glb` | Casual Character | https://poly.pizza/m/kZ3DmIoGip |
 | `Kapusonlu.glb` | Hoodie Character | https://poly.pizza/m/gKLBoRsyKe |
 | `SapkaliAmca.glb` | Farmer | https://poly.pizza/m/7pn3R6hPvE |
-| `SirtCantali.glb` | Adventurer (erkek) | https://poly.pizza/m/5EGWBMpuXq |
+| `SirtCantali.glb` | Adventurer (male) | https://poly.pizza/m/5EGWBMpuXq |
 | `Tatilci.glb` | Beach Character | https://poly.pizza/m/DojKLcO34E |
 | `ElbiseliKadin.glb` | Animated Woman | https://poly.pizza/m/nIItLV9nxS |
 | `GundelikKadin.glb` | Animated Woman | https://poly.pizza/m/qJ2gsTUBHL |
-| `GezginKadin.glb` | Adventurer (kadın) | https://poly.pizza/m/ZwF0K7WBmu |
+| `GezginKadin.glb` | Adventurer (female) | https://poly.pizza/m/ZwF0K7WBmu |
 
-Dosyalar değiştirilmeden kullanılır. Modellerdeki Idle, Walk ve Run klipleri kurulum sırasında
-`Assets/MetroKapisi/Animasyonlar/` altına kopyalanır (eksik kemik eğrileri dinlenme duruşuyla doldurulur).
-Renkler oyun içinde yeniden atanır (takım, gömlek, okul üniforması, saç, ten).
+The model files are used unchanged. Their Idle, Walk and Run clips are copied into
+`Assets/Art/Animations/` by the setup script (missing bone curves are filled with the rest pose).
+Colours are reassigned in the game (suit, shirt, school uniform, hair, skin).
 
-## Bu proje için üretilenler (dış kaynak yok)
+## Plugins and packages
 
-- Tren, peron, merdiven, tabelalar, afişler, tutamaklar, sarı kabartmalı şerit, kapı işaretleri:
-  kodla üretilen geometri ve dokular (`Assets/MetroKapisi/Kod/Cevre.cs`, `Yapici.cs`).
-  Tren gerçek bir trenin kopyası değildir; yeşil şeritli genel bir banliyö treni görünümüdür.
-- Eklentiler (evrak çantası, omuz çantası, sırt çantası, valiz, kulaklık, baston) ve eldivenli
-  birinci şahıs kollar: kodla üretilen geometri (`YolcuGorunum.cs`, `His.cs`).
-- Sesler (19 adet, `Assets/MetroKapisi/Resources/Sesler/`): `Araclar/ses_uret.py` ile sentezlendi
-  (numpy ve scipy). Kayıt ya da örnek kullanılmadı. Kalkış melodisi özgün bir ezgidir.
-- Yazı tipi: pakete dahil değildir; çalışma anında işletim sisteminin yazı tipleri kullanılır
-  (Helvetica Neue, Hiragino Sans).
+- DOTween (free version) 1.3.045 by Demigiant (Daniele Giardini): https://dotween.demigiant.com,
+  licence: https://dotween.demigiant.com/license.php. Lives in `Assets/Plugins/Demigiant/DOTween`.
+- TextMesh Pro essential resources (part of the Unity UI package, Unity Companion Licence), in
+  `Assets/TextMesh Pro`. It includes the Liberation Sans font (SIL Open Font License 1.1).
+- Unity packages: Universal Render Pipeline, Input System, Unity UI, glTFast.
 
-## Paketler
+## Font
 
-Unity 6000.6.7f1, Universal Render Pipeline, Input System, glTFast (Unity Companion License ve
-Apache 2.0; Unity ile gelen paketler).
+- M PLUS Rounded 1c Bold, Copyright 2016 The Rounded M+ Project Authors, SIL Open Font License 1.1
+  (http://scripts.sil.org/OFL). Source: https://fonts.google.com/specimen/M+PLUS+Rounded+1c.
+  Files: `Assets/Fonts/MPlusRounded1c_Bold.ttf` and the TextMesh Pro font asset generated from it.
+- The in-game HUD still uses the operating system fonts at run time (temporary text HUD).
+
+## Made for this project (no third-party source)
+
+- Train, platform, stairs, signs, posters, handles, yellow tactile strip, door markings:
+  geometry and textures generated in code (`Assets/Scripts/Cevre.cs`, `Yapici.cs`).
+  The train is not a copy of a real train; it is a generic commuter train with a green stripe.
+- Accessories (briefcase, shoulder bag, backpack, suitcase, headphones, cane) and the gloved
+  first-person arms: geometry generated in code (`YolcuGorunum.cs`, `Kollar.cs`).
+- Sounds (19 files, `Assets/Audio/`): synthesized with `Tools/generate_sounds.py` (numpy and scipy).
+  No recordings or samples. The departure melody is an original tune.
+- UI images (`Assets/Art/UI/`): made for this project.
+
+## AI use
+
+The game code, the 3D scene, the synthesized sounds and the UI design were prepared with OpenBot AI
+agents (Claude, Gemini and GPT models). See the README, section 10.

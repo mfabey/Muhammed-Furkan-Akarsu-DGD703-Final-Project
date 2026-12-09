@@ -10,7 +10,8 @@ import os
 import re
 import sys
 
-ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Assets")
+# Usage: python3 Tools/check_naming.py [path to an Assets folder]
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Assets")
 SKIP_FOLDERS = ("Plugins", "TextMesh Pro")
 NAME_PART = re.compile(r"^[A-Z0-9][A-Za-z0-9]*$")
 TYPE_DECLARATION = re.compile(r"^    (?:\[[^\]]*\]\s*)*(?:(?:public|internal|static|abstract|sealed|partial)\s+)*(class|struct|enum|interface)\s+([A-Za-z_]\w*)", re.M)
@@ -64,7 +65,7 @@ def main():
         subfolders[:] = [sub for sub in subfolders if not (folder == ROOT and sub in SKIP_FOLDERS)]
         relative = os.path.relpath(folder, os.path.dirname(ROOT))
         for name in subfolders + files:
-            if name == ".DS_Store":
+            if name == ".DS_Store" or (folder == ROOT and name[:-5] in SKIP_FOLDERS):
                 continue
             path = os.path.join(relative, name)
             counts["names"] += 1

@@ -47,7 +47,7 @@ A gamepad is also supported in the Game scene (left stick move, right stick look
 
 | Item | Choice |
 | --- | --- |
-| Font(s) | Placeholder: Unity built-in sans (LegacyRuntime) for menus. A TextMesh Pro font asset with Turkish and Japanese characters is the next step (see Screen List). |
+| Font(s) | M PLUS Rounded 1c Bold for all menu text, as a TextMesh Pro font asset (`MPlusRounded1c_Bold_SDF`) that contains the Turkish letters (ç ğ ı İ ö ş ü) and every Japanese character the game shows. One rounded family covers Latin and Japanese, so mixed lines look consistent. |
 | Colours | Station night blue `#0E131C` (background) · Platform yellow `#F5C400` (buttons, accents) · Paper white `#F4F1E8` (text) · Muted grey-blue `#9AA3B2` (secondary text) |
 | Button style | Rounded yellow slab with a darker bottom lip, dark bold label, 9-sliced (`UI_Button_Primary.png`). Grows on hover, punches on click. |
 | Reference resolution | 1920 × 1080, Match 0.5 |
@@ -66,14 +66,15 @@ Assets/
 │   ├── Animations/  idle, walk and run clips
 │   ├── Materials/
 │   └── Shaders/
-├── Fonts/         font files and TMP font assets
+├── Fonts/         font file, its licence and the TMP font asset
 ├── Prefabs/
 │   ├── UI/        MenuButton (styled, reusable button)
 │   └── Characters/  passenger prefabs
 ├── Audio/         sound effects (SFX_*.wav)
 ├── Resources/     balance settings, character catalogue, audio library
 ├── Settings/      URP render settings
-└── Plugins/       DOTween (stays where it installs itself)
+├── Plugins/       DOTween (stays where it installs itself)
+└── TextMesh Pro/  TMP essential resources (stays where it installs itself)
 ```
 
 Scenes in Build order: 0 Splash/Loading · 1 MainMenu · 2 Game
@@ -130,7 +131,7 @@ This project was made with heavy AI help, and I want to be clear about it.
 
 - **Character models and animations:** Quaternius, *Ultimate Modular Men* and *Ultimate Modular Women* packs, CC0 1.0. Downloaded from Poly Pizza: [Men pack](https://poly.pizza/bundle/Ultimate-Modular-Men-Pack-ZiH8muWqwQ), [Women pack](https://poly.pizza/bundle/Ultimate-Modular-Women-Pack-aCBDXDdTNN). Per-model links are in [CREDITS.md](CREDITS.md).
 - **DOTween (free version) 1.3.045:** Demigiant (Daniele Giardini), [dotween.demigiant.com](https://dotween.demigiant.com), used under the [DOTween licence](https://dotween.demigiant.com/license.php).
-- **Unity packages:** Universal Render Pipeline, Input System, Unity UI, glTFast (Unity Companion Licence / Apache 2.0 for glTFast).
-- **Sound effects:** synthesized for this project with `Tools/ses_uret.py`; no third-party recordings.
+- **Unity packages:** Universal Render Pipeline, Input System, Unity UI with TextMesh Pro, glTFast (Unity Companion Licence; glTFast is Apache 2.0).
+- **Sound effects:** synthesized for this project with `Tools/generate_sounds.py`; no third-party recordings.
 - **Station environment and UI images:** made for this project.
-- **Font:** Unity built-in font for now; the final font and its licence will be listed here when it is added.
+- **Font:** M PLUS Rounded 1c Bold, Copyright 2016 The Rounded M+ Project Authors, [SIL Open Font License 1.1](http://scripts.sil.org/OFL), from [Google Fonts](https://fonts.google.com/specimen/M+PLUS+Rounded+1c). Liberation Sans (SIL OFL 1.1) comes with the TextMesh Pro essential resources.
