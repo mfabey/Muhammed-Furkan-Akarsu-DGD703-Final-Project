@@ -6,7 +6,7 @@ Name: Muhammed Furkan Akarsu · Student No: 240404025 · GitHub: mfabey
 
 Unity version: 6000.6.7f1
 
-Figma board: FIGMA_LINK
+Figma board: https://www.figma.com/design/Bu2VCPGgWviD2elskXDp9A/MetroKapisi_UI_Board_DGD703
 
 ## 1. Concept
 
