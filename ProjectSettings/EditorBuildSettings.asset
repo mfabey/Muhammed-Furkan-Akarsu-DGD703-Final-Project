@@ -6,6 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/MetroKapisi/Sahne/Peron.unity
+    path: Assets/Scenes/Splash.unity
+    guid: ca851e883d30c429d91fadc98966469a
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 2d1565c4dd30f4410b8a1fc1eafb3098
+  - enabled: 1
+    path: Assets/Scenes/Game.unity
     guid: 86a5bb53d4cb445539cad5383934ecc9
   m_configObjects: {}
