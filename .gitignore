@@ -107,3 +107,11 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Project specific
+/TestOutput/
+/TestCikti/
+.DS_Store
+*.csproj
+*.sln
+*.slnx

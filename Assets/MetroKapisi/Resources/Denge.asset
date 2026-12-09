@@ -1,0 +1,251 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 692d94ee1ef024ab0a8cd01752a74d93, type: 3}
+  m_Name: Denge
+  m_EditorClassIdentifier: Assembly-CSharp::MetroKapisi.DengeAyarlari
+  rayZ: -3.7
+  vagonGenislik: 2.9
+  vagonBoy: 11
+  vagonAralik: 0.6
+  zeminY: 0.12
+  vagonUst: 3.05
+  kapiGenislik: 1.3
+  kapiYukseklik: 2.2
+  kapiYerelX: 2.75
+  vagonSayisi: 4
+  vagonBasinaKapi: 2
+  merdivenX:
+  - -15
+  - 0
+  - 15
+  merdivenZ0: 4.6
+  merdivenZ1: 8.1
+  merdivenYukseklik: 3
+  hatRengi: {r: 0.5019608, g: 0.7607843, b: 0.25490198, a: 1}
+  sariCizgiZ: -1.35
+  oyuncuZMin: -1.72
+  oyuncuZMax: 4.15
+  kapiKapasite: 8
+  azamiKuyruk: 14
+  kapiAcmaHizi: 2.2
+  kapiKapamaHizi: 1.4
+  kanatKayma: 0.62
+  inisAraligi: 0.42
+  ilkInisGecikme: {x: 0.2, y: 0.6}
+  binisTaban: 0.5
+  binisDolulukEk: 0.7
+  binisHizCarpani: 1.15
+  giristeHiz: 4.5
+  sikismaAciklik: 0.48
+  sikismaTitreme: 0.06
+  sikismaFrekans: 14
+  sikisanVazgecme: 4.5
+  esyaAciklik: 0.12
+  esyaTitreme: 0.02
+  esyaFrekans: 16
+  esyaOtoKurtarma: 9
+  ezilmeX: 0.07
+  ezilmeZ: 0.04
+  icTekmeSonum: 2.5
+  icTekmeMesafe: 0.12
+  icYerler:
+  - {x: -0.62, y: -3.95}
+  - {x: 0.02, y: -4}
+  - {x: 0.64, y: -3.93}
+  - {x: -0.6, y: -3.45}
+  - {x: 0.03, y: -3.48}
+  - {x: 0.62, y: -3.42}
+  - {x: -0.36, y: -2.98}
+  - {x: 0.38, y: -2.95}
+  - {x: -0.05, y: -2.7}
+  - {x: 0.45, y: -2.6}
+  - {x: -0.48, y: -2.58}
+  - {x: 0.12, y: -2.48}
+  - {x: -0.25, y: -2.44}
+  - {x: 0.5, y: -2.42}
+  - {x: -0.55, y: -2.4}
+  - {x: 0.25, y: -2.38}
+  ilkTrenBekleme: 3.5
+  trenArasi: 3
+  gelisSuresi: 3.6
+  gelisMesafe: 75
+  gelisUs: 2.2
+  inisAzami: 9
+  kalkisSuresi: 5
+  kalkisMesafe: 95
+  melodiEsigi: 7
+  tikEsigi: 10
+  erkenKalkisEnAz: 5
+  gecikmeMemnuniyetCeza: 0.7
+  sariCizgiCeza: 4
+  dakikGecikme: 1.5
+  kusursuzGecikme: 0.8
+  kusursuzGuvenlik: 50
+  dakikOdul: 300
+  kusursuzOdul: 500
+  dakikMemnuniyet: 3
+  tasmaGuvenlikCeza: 0.8
+  kilitGuvenlik: 25
+  saatHizi: 6
+  itisSuresi: 0.26
+  itisDayaniklilik: 6
+  itisDinlenme: 0.5
+  itisGucu: 0.4
+  itisEnAzAgirlik: 0.6
+  itisEzilme: 0.22
+  itisYatisDurtusu: 4.5
+  yatisYay: 28
+  yatisSonum: 5.5
+  itisSikismaAzalt: 0.7
+  itisSarsinti: 0.16
+  itisMenzil: 2.6
+  itisAci: 0.45
+  itisMemnuniyet: 0.5
+  komboSuresi: 8
+  komboCarpanArtis: 0.25
+  komboAzamiCarpan: 3.5
+  itisOdul: 40
+  binisOdul: 10
+  sonSaniyeOdul: 200
+  sonSaniyeEsik: 1.5
+  sonSaniyeAgirCekim: 0.55
+  kusursuzAgirCekim: 0.7
+  agirCekimOlcek: 0.35
+  tekmeBekleme: 16
+  tekmeDayaniklilikOran: 0.5
+  tekmeSonraDayaniklilikOran: 0.06
+  tekmeDinlenme: 1.2
+  tekmeEkYer: 4
+  tekmeSarsinti: 0.7
+  tekmeSalinim: 1.6
+  tekmeAciklik: 0.6
+  tekmeIcTekme: 1.5
+  tekmeItisSuresi: 0.34
+  tekmeYatis: 6
+  tekmeEzilme: 0.3
+  tekmeGuvenlikBirim: 1.5
+  tekmeGuvenlikAzami: 10
+  tekmeOdulBirim: 25
+  dudukBekleme: 4
+  dudukMenzil: 11
+  kosucuDurdurmaMesafe: 1.05
+  kosucuKulaklikOrani: 0.25
+  kosucuHiz: {x: 5.6, y: 6.4}
+  kosucuOdul: 80
+  esyaOdul: 100
+  kosucuSikismaCeza: 3
+  vazgecmeCeza: 4
+  esyaCeza: 6
+  oyuncuHiz: 5.2
+  kosuCarpani: 1.55
+  kosuDayaniklilik: 16
+  dayaniklilik: 100
+  yenilenmeTaban: 12
+  yenilenmeOran: 0.06
+  goz: 1.62
+  basSallanma: 0.045
+  gorusAcisi: 74
+  fareHassasiyet: 0.0022
+  bakisSinir: {x: -1.2, y: 1}
+  yolcudanItilme: 0.48
+  peronKapasiteTaban: 84
+  peronKapasiteKapiBasi: 12
+  kalabalikMemnuniyet: 2
+  kalabalikGuvenlik: 1.5
+  kalabalikBasarisizlik: 12
+  tasmaGuvenlikHiz: 0.12
+  tasmaGuvenlikAzami: 2.5
+  sakinMemnuniyet: 0.35
+  sakinGuvenlik: 0.6
+  ikinciVardiyaDogma: 1.08
+  tipler:
+  - ad: Salaryman
+    hiz: {x: 2.3, y: 2.8}
+    agirlik: 1
+    karisim: 6
+  - ad: "Ofis \xE7al\u0131\u015Fan\u0131"
+    hiz: {x: 2.2, y: 2.7}
+    agirlik: 0.9
+    karisim: 3
+  - ad: "\xD6\u011Frenci"
+    hiz: {x: 2.5, y: 3}
+    agirlik: 0.9
+    karisim: 1
+  - ad: "Ya\u015Fl\u0131"
+    hiz: {x: 1.3, y: 1.7}
+    agirlik: 0.85
+    karisim: 1
+  - ad: Turist
+    hiz: {x: 1.8, y: 2.3}
+    agirlik: 1.1
+    karisim: 1
+  valizAgirlik: 1.8
+  valizBoyut: 2
+  turistValizOrani: 0.5
+  yolcuYaricap: 0.23
+  carpismaSertlik: 0.6
+  yuruyusIvme: 7
+  kosucuIvme: 5
+  itisDalgaGecikme: 0.045
+  seviyeler:
+  - ad: "\u0130lk Mesai"
+    gun: Pazartesi
+    vardiyalar:
+    - ad: "Sabah Yo\u011Funlu\u011Fu"
+      saat: 7
+      dakika: 30
+      trenSayisi: 2
+    - ad: "Ak\u015Fam Yo\u011Funlu\u011Fu"
+      saat: 17
+      dakika: 40
+      trenSayisi: 2
+    dogma: 0.85
+    bekleme: 22
+    tasma: 2
+    ilkDoluluk: {x: 4, y: 6}
+    inen: {x: 1, y: 2}
+    onYolcu: 12
+    kosucuOrani: 0
+    esyaSansi: 0
+    hedefler:
+    - tur: 0
+      deger: 35
+    - tur: 1
+      deger: 5
+    - tur: 2
+      deger: 12
+  - ad: "Son Saniye Ko\u015Fucular\u0131"
+    gun: "Sal\u0131"
+    vardiyalar:
+    - ad: "Sabah Yo\u011Funlu\u011Fu"
+      saat: 7
+      dakika: 45
+      trenSayisi: 2
+    - ad: "Ak\u015Fam Yo\u011Funlu\u011Fu"
+      saat: 18
+      dakika: 0
+      trenSayisi: 2
+    dogma: 1
+    bekleme: 20
+    tasma: 3
+    ilkDoluluk: {x: 4, y: 6}
+    inen: {x: 1, y: 3}
+    onYolcu: 14
+    kosucuOrani: 0.25
+    esyaSansi: 0.15
+    hedefler:
+    - tur: 0
+      deger: 50
+    - tur: 3
+      deger: 3
+    - tur: 4
+      deger: 3
