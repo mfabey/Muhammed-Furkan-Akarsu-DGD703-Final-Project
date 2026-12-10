@@ -1,32 +1,38 @@
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MetroKapisi.UI
 {
-    /// <summary>Juice: the button punches its scale every time it is clicked.</summary>
-    [RequireComponent(typeof(Button))]
+    /// <summary>Juice: the button punches its scale on every click and its label flickers once, like a lightbox tube.</summary>
     public class ButtonPunch : MonoBehaviour
     {
-        [SerializeField] float strength = 0.18f;
-        [SerializeField] float duration = 0.3f;
-        [SerializeField] int vibrato = 8;
+        [SerializeField] TMP_Text label;
+        [SerializeField] float strength = 0.06f;
+        [SerializeField] float duration = 0.22f;
 
-        /// <summary>How many punches were played (read by the automatic flow test).</summary>
+        Tween punch, flicker;
+
+        /// <summary>How many times the punch has played. The flow test reads it.</summary>
         public int PunchCount { get; private set; }
 
         void Awake()
         {
-            GetComponent<Button>().onClick.AddListener(Punch);
+            var button = GetComponent<Button>();
+            if (button != null) button.onClick.AddListener(Play);
         }
 
-        public void Punch()
+        public void Play()
         {
-            // Finish any running scale tween on this button first so punches never stack up.
-            DOTween.Kill(gameObject, true);
-            transform.DOPunchScale(Vector3.one * strength, duration, vibrato, 0.6f)
-                .SetId(gameObject).SetUpdate(true).SetLink(gameObject);
             PunchCount++;
+            if (punch != null && punch.IsActive()) punch.Kill();
+            transform.localScale = Vector3.one;
+            // SetUpdate(true): the pause menu runs with Time.timeScale 0.
+            punch = transform.DOPunchScale(Vector3.one * strength, duration, 8, 0.6f).SetUpdate(true).SetLink(gameObject);
+            if (label == null) return;
+            if (flicker != null && flicker.IsActive()) flicker.Kill(true);
+            flicker = label.DOFade(0.3f, 0.033f).SetLoops(2, LoopType.Yoyo).SetUpdate(true).SetLink(gameObject);
         }
     }
 }

@@ -101,8 +101,10 @@ namespace MetroKapisi.EditorAraclari
             var denge = Varlik("Assets/Resources/Denge.asset", () => ScriptableObject.CreateInstance<DengeAyarlari>()); EditorUtility.SetDirty(denge);
 
             // 5) sahne
+            UiStyleBuilder.Prepare();   // arayüz stili: sprite ayarları, yazı tipleri, düğme prefabı
             var sahne = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            new GameObject("GameManager").AddComponent<Oyun>();
+            var oyun = new GameObject("GameManager").AddComponent<Oyun>();
+            GameHudBuilder.Build(oyun);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(0.05f, 0.06f, 0.08f); RenderSettings.fogStartDistance = 34f; RenderSettings.fogEndDistance = 120f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight; RenderSettings.skybox = null;
             RenderSettings.ambientSkyColor = new Color(0.60f, 0.62f, 0.66f); RenderSettings.ambientEquatorColor = new Color(0.50f, 0.50f, 0.53f); RenderSettings.ambientGroundColor = new Color(0.34f, 0.32f, 0.31f);

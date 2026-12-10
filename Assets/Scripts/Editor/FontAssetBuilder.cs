@@ -1,4 +1,4 @@
-using System.Text;
+using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -6,42 +6,68 @@ using UnityEngine.TextCore.LowLevel;
 
 namespace MetroKapisi.EditorAraclari
 {
-    /// <summary>Creates the TextMesh Pro font asset used by the menus, with the Turkish and Japanese characters the game needs.</summary>
+    /// <summary>Creates the four TextMesh Pro font assets of the "Tabela" style, with the Turkish and Japanese characters the game needs.</summary>
     public static class FontAssetBuilder
     {
-        public const string TitleFontPath = "Assets/Fonts/DelaGothicOne_Regular.ttf";
-        public const string TitleAssetPath = "Assets/Fonts/DelaGothicOne_Regular_SDF.asset";
-        public const string BodyFontPath = "Assets/Fonts/BIZUDPGothic_Bold.ttf";
-        public const string BodyAssetPath = "Assets/Fonts/BIZUDPGothic_Bold_SDF.asset";
+        const string FontFolder = "Assets/Fonts/";
 
-        const string Turkish = "ÇĞİÖŞÜçğıöşü";
-        const string Symbols = "¥·…↑→←↓▶×♪✓✗’“”–";
-        // Extra characters from the style guide (Docs/UiStyle.json, tmpCharacterSet).
-        const string StyleGuide = "号番白線内側までお下さギ渋谷池袋品川東京上野秋葉原";
-        // Every Japanese character used in the menus and in the in-game pop-ups and signs.
-        const string Japanese = "いうがくけしじすせただでなのまみもゅりるんアィイギグッデドピムメュリロンー乗先出口完定宿屋延押新方時次混璧発秒車込遅閉降電駆";
-
-        /// <summary>Text of the last build: how many characters went in and which ones the font does not have.</summary>
+        /// <summary>Text of the last build: how many characters went in and which ones a font does not have.</summary>
         public static string Summary = "";
 
-        public static string Characters()
+        /// <summary>Builds every font listed in the style guide. Key of the result: font asset name, such as Murecho_ExtraBold_SDF.</summary>
+        public static Dictionary<string, TMP_FontAsset> BuildAll(Dictionary<string, object> style)
         {
-            var builder = new StringBuilder();
-            for (char c = ' '; c <= '~'; c++) builder.Append(c);
-            foreach (char c in Turkish + Symbols + Japanese + StyleGuide)
-                if (builder.ToString().IndexOf(c) < 0) builder.Append(c);
-            return builder.ToString();
+            Summary = "";
+            inkMaterials.Clear();
+            string characters = (string)style["tmpCharacterSet"];
+            string murechoExtra = (string)style["tmpCharacterSetMurechoExtra"];
+            var result = new Dictionary<string, TMP_FontAsset>();
+            foreach (var pair in (Dictionary<string, object>)style["fonts"])
+            {
+                var entry = pair.Value as Dictionary<string, object>;
+                if (entry == null || !entry.ContainsKey("file") || !entry.ContainsKey("tmpAsset")) continue;
+                string file = (string)entry["file"];
+                string assetName = (string)entry["tmpAsset"];
+                // Arrows and check marks exist only in Murecho; the number font (M PLUS 2) never gets them.
+                string set = file.StartsWith("Murecho") ? characters + murechoExtra : characters;
+                result[assetName] = Build(FontFolder + file, FontFolder + assetName + ".asset", assetName, set);
+            }
+            return result;
         }
 
-        public static TMP_FontAsset BuildTitle() { return Build(TitleFontPath, TitleAssetPath, "DelaGothicOne_Regular_SDF"); }
+        static readonly Dictionary<string, Material> inkMaterials = new Dictionary<string, Material>();
 
-        public static TMP_FontAsset BuildBody() { return Build(BodyFontPath, BodyAssetPath, "BIZUDPGothic_Bold_SDF"); }
-
-        static TMP_FontAsset Build(string fontPath, string assetPath, string assetName)
+        /// <summary>
+        /// Material for dark text on a light plate. The project blends in linear colour space, which eats about half a
+        /// pixel from each side of a dark stroke, so the face is widened: more for small text, less for large text.
+        /// </summary>
+        public static Material Ink(TMP_FontAsset font, float fontSize)
         {
-            string characters = Characters();
+            bool small = fontSize <= 40f;
+            string path = FontFolder + font.name + (small ? "_InkSmall" : "_InkLarge") + ".mat";
+            if (inkMaterials.TryGetValue(path, out Material ready) && ready != null) return ready;
+
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(font.material);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            else
+            {
+                material.shader = font.material.shader;
+                material.CopyPropertiesFromMaterial(font.material);
+            }
+            material.SetFloat(ShaderUtilities.ID_FaceDilate, small ? 0.22f : 0.09f);
+            EditorUtility.SetDirty(material);
+            inkMaterials[path] = material;
+            return material;
+        }
+
+        static TMP_FontAsset Build(string fontPath, string assetPath, string assetName, string characters)
+        {
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
-            if (existing != null && existing.characterTable.Count >= characters.Length - 8)
+            if (existing != null && existing.HasCharacters(characters))
             {
                 Summary += assetName + " kept, characters=" + existing.characterTable.Count + "; ";
                 return existing;

@@ -3,44 +3,70 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace MetroKapisi.UI
 {
-    /// <summary>Splash screen: the logo fades in, the loading bar fills, punches, then the main menu loads.</summary>
+    /// <summary>
+    /// Splash screen: the line band runs from the last station to this one while the main menu loads in the background.
+    /// The band grows by its width (not fillAmount) so its pointed tip stays whole; at the end the track punches.
+    /// </summary>
     public class SplashController : MonoBehaviour
     {
-        [SerializeField] CanvasGroup logoGroup;
-        [SerializeField] RectTransform logo;
-        [SerializeField] Image fillImage;
-        [SerializeField] RectTransform loadingBar;
-        [SerializeField] TMP_Text loadingText;
-        [SerializeField] float fillDuration = 2.2f;
+        [SerializeField] RectTransform bandTrack;
+        [SerializeField] RectTransform bandFill;
+        [SerializeField] TMP_Text percentText;
+        [SerializeField] int steps = 5;
+        [SerializeField] float stepHold = 0.42f;
+
+        float shownPercent;
+
+        /// <summary>0..1, how far the band has been asked to go. The flow test reads it.</summary>
+        public float Progress { get; private set; }
 
         IEnumerator Start()
         {
             Time.timeScale = 1f;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
             GameSettings.Apply();
-            fillImage.fillAmount = 0f;
-            logoGroup.alpha = 0f;
-            logo.localScale = Vector3.one * 0.85f;
+            float bandHeight = bandFill.sizeDelta.y;
+            bandFill.sizeDelta = new Vector2(bandHeight, bandHeight);
+            ShowPercent(0f);
 
             // The first frames of the application can be very long; wait for them so the animation is not skipped.
             yield return null;
             yield return null;
+            yield return new WaitForSecondsRealtime(0.45f);   // the boards drop first
 
-            var sequence = DOTween.Sequence().SetLink(gameObject);
-            sequence.Append(logoGroup.DOFade(1f, 0.6f));
-            sequence.Join(logo.DOScale(1f, 0.6f).SetEase(Ease.OutBack));
-            sequence.Append(fillImage.DOFillAmount(1f, fillDuration).SetEase(Ease.InOutQuad).OnUpdate(ShowProgress));
-            sequence.Append(loadingBar.DOPunchScale(Vector3.one * 0.12f, 0.35f, 8, 0.7f));
-            sequence.AppendInterval(0.25f);
-            sequence.OnComplete(() => SceneManager.LoadScene(SceneFlow.MainMenu));
+            AsyncOperation loading = SceneManager.LoadSceneAsync(SceneFlow.MainMenu);
+            loading.allowSceneActivation = false;
+            for (int step = 1; step <= steps; step++)
+            {
+                float target = step / (float)steps;
+                // Unity reports 0.9 when a scene is loaded and waits for activation.
+                while (loading.progress / 0.9f < target - 0.001f) yield return null;
+                SetProgress(target);
+                yield return new WaitForSecondsRealtime(stepHold);
+            }
+            bandTrack.DOPunchScale(Vector3.one * 0.12f, 0.3f, 6, 0.5f).SetUpdate(true).SetLink(gameObject);
+            yield return new WaitForSecondsRealtime(0.5f);
+            loading.allowSceneActivation = true;
         }
 
-        void ShowProgress()
+        void SetProgress(float progress)
         {
-            if (loadingText != null) loadingText.text = "Yükleniyor  %" + Mathf.RoundToInt(fillImage.fillAmount * 100f);
+            Progress = progress;
+            float height = bandFill.sizeDelta.y;
+            float trackWidth = bandTrack.rect.width;
+            bandFill.DOSizeDelta(new Vector2(height + (trackWidth - height) * progress, height), 0.25f)
+                .SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
+            DOTween.To(() => shownPercent, ShowPercent, progress, 0.25f).SetUpdate(true).SetLink(gameObject);
+        }
+
+        void ShowPercent(float value)
+        {
+            shownPercent = value;
+            if (percentText != null) percentText.text = UiFormat.Percent(value);
         }
     }
 }
