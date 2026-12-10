@@ -36,13 +36,15 @@ Colours are reassigned in the game (suit, shirt, school uniform, hair, skin).
 
 ## Font
 
-- Dela Gothic One, Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic),
-  and BIZ UDPGothic Bold, Copyright 2022 The BIZ UDGothic Project Authors
-  (https://github.com/googlefonts/morisawa-biz-ud-mincho), both SIL Open Font License 1.1 (http://scripts.sil.org/OFL).
-  Files: `Assets/Fonts/DelaGothicOne_Regular.ttf`, `Assets/Fonts/BIZUDPGothic_Bold.ttf`, the licence texts beside them
-  and the TextMesh Pro font assets generated from them.
-- UI images in `Assets/Art/UI` (style "Platform Floor"): made for this project with an AI design assistant.
-- The in-game HUD still uses the operating system fonts at run time (temporary text HUD).
+- Murecho (ExtraBold, SemiBold), Copyright 2021 The Murecho Project Authors (https://github.com/positype/Murecho-Project),
+  and M PLUS 2 (ExtraBold, Bold), Copyright 2021 The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS),
+  both SIL Open Font License 1.1 (https://openfontlicense.org), from Google Fonts.
+  Files: `Assets/Fonts/Murecho_ExtraBold.ttf`, `Murecho_SemiBold.ttf`, `MPLUS2_ExtraBold.ttf`, `MPLUS2_Bold.ttf`
+  (static weights cut from the variable fonts), the licence texts beside them (`Murecho_License.txt`, `MPLUS2_License.txt`),
+  and the TextMesh Pro font assets and ink materials generated from them (`*_SDF.asset`, `*_SDF_Ink*.mat`).
+- UI images in `Assets/Art/UI` (style "Tabela", station signage): drawn with code for this project by an AI design
+  assistant; flat shapes and real fonts, no generated images.
+- Every screen, the in-game HUD included, uses these fonts through TextMesh Pro.
 
 ## Made for this project (no third-party source)
 

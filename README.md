@@ -30,27 +30,26 @@ Metro Kapısı İttiricileri is a first-person arcade game about the morning rus
 | F | Blow the whistle (stops runners) |
 | E | Interact (free a stuck bag, stop a runner by hand) |
 | Q | Send the train off early |
-| Esc | Pause / resume |
-| M | Back to the main menu (while paused or on the result screen) |
-| Enter | Continue after a shift / retry |
+| Esc | Pause / resume (closes the settings box first) |
+| Arrow keys, Enter (menus) | Move between buttons and press the selected one; left and right change the volume |
 | Mouse (menus) | Hover and click buttons, drag the volume slider |
 
 A gamepad is also supported in the Game scene (left stick move, right stick look).
 
 ## 4. UI Vision
 
-- Feel: a busy Japanese railway station early in the morning. Clear, bold, a little cheeky. Big readable signs like platform boards, with bouncy feedback on everything the player touches.
-- Inspirations: Tokyo metro signage and the yellow tactile strip on platform edges; arcade score screens; the punchy menus of small Japanese party games.
-- How UI helps: the HUD shows only what the attendant needs in the moment (time to departure, satisfaction, safety, goals), and Japanese pop-up words confirm good pushes without making the player read during action. Menus are three large buttons so a new player is in the game within two clicks.
+- Feel: a Yamanote Line platform at rush hour. The interface is the station's own signage: the white enamel station-name sign, the black departure lightbox, the green line band. Every board hangs from the ceiling on rods and drops in with a small swing.
+- Inspirations: JR East station-name signs (station number badge, line band with a "you are here" block), departure boards with time and delay, the yellow 出口 exit sign. Game references by name only: Mini Metro (line colour carries information), Overcooked! 2 (information in the corners, chaos in the middle), Densha de GO!! (real line identity).
+- How UI helps: the HUD has three pieces in the corners (departure lightbox, shift plate, ability stand) so the centre of the screen and the doors stay clear. The departure timer is the largest element. Menus are lightbox compartments: the main action is the biggest one, so a new player is in the game with one click. Pause and the result screen are boards that drop from the ceiling; the screen behind them is not dimmed.
 
 ## 5. Style Guide
 
 | Item | Choice |
 | --- | --- |
-| Font(s) | Dela Gothic One for the title and button labels, BIZ UDPGothic Bold for body text. Both are TextMesh Pro font assets (`DelaGothicOne_Regular_SDF`, `BIZUDPGothic_Bold_SDF`) that contain the Turkish letters (ç ğ ı İ ö ş ü) and every Japanese character the game shows. |
-| Colours | Platform concrete `#B9B8B0` (background) · Tactile paving yellow `#F2C200` (accents, safety bar) · Yamanote green `#80C241` (hover, satisfaction bar) · Floor paint white `#F4F4EE` (title, numbers) · Ink `#1C1F1D` (text, number boxes) · Danger red `#E5402B` |
-| Button style | "Platform Floor" style: a white arrow-shaped floor marking with a black number box on the left (1, 2, 3 like door numbers), dark heavy label. Sprite swap: white normal, light green hover, dark green pressed (`UI_Button_Normal / Hover / Pressed / Disabled.png`, 9-sliced). Grows on hover, punches on click. |
-| Reference resolution | 1920 × 1080, Match 0.5 |
+| Font(s) | Murecho ExtraBold (Turkish titles, button labels, sign labels) and Murecho SemiBold (Japanese second lines, small labels); M PLUS 2 ExtraBold and Bold for all numbers and romaji. Static TTFs in `Assets/Fonts`, TextMesh Pro assets `Murecho_ExtraBold_SDF`, `Murecho_SemiBold_SDF`, `MPLUS2_ExtraBold_SDF`, `MPLUS2_Bold_SDF`. The setup script builds them with the Turkish letters (ç ğ ı İ ö ş ü) and every Japanese character the game shows, and reports no missing character. Dark text on light plates uses a slightly widened material (`*_InkSmall`, `*_InkLarge`), because the project renders in linear colour space and dark strokes would look thinner than in the design. |
+| Colours | Sign black `#1C1E18` (lightboxes, frames, text), enamel white `#F7F6FB` (sign face, text on black), Yamanote green `#9ACD32` (line band, main button, done), warning red `#F62E36` (delay, last 3 seconds, failed), exit yellow `#F2D01F` (only the 出口 block on the Quit button). Not equal: black and white cover most of the screen, green is the accent, red and yellow are rare. |
+| Button style | "Lightbox compartment": a black compartment of the departure lightbox with a white label and a Japanese second line, no icons. The main action (Play, Resume, Next level) is 220 px tall with the green line band always lit. Hover and selected: the green band lights up with a white "you are here" block. Pressed: the compartment turns green with a black band and the label turns black. Sprite swap with 9-sliced sprites (`UI_Button_Play_Normal`, `UI_Button_Sign_Normal`, `UI_Button_Sign_Hover`, `UI_Button_Sign_Pressed`); one prefab, `Assets/Prefabs/UI/SignButton.prefab`. Every button punches on click. |
+| Reference resolution | 1920 × 1080, Match 0.5. Boards are anchored to the screen corners; checked at 16:10 (1920 × 1200) and 21:9 (2520 × 1080). |
 
 ## 6. Project Structure
 
@@ -58,17 +57,17 @@ A gamepad is also supported in the Game scene (left stick move, right stick look
 Assets/
 ├── Scenes/        Splash, MainMenu, Game
 ├── Scripts/       one script per class
-│   ├── UI/        menu and juice scripts (ButtonPunch, TitleBreathing, ...)
+│   ├── UI/        menu, HUD and juice scripts (ButtonPunch, TitleBreathing, BoardDrop, GameHud, ...)
 │   └── Editor/    setup scripts that build the scenes and prefabs
 ├── Art/
-│   ├── UI/        buttons, panels, bars, backgrounds (UI_*.png)
+│   ├── UI/        sign sprites: buttons, line band, station badge, white plate (UI_*.png)
 │   ├── Characters/  passenger models (.glb)
 │   ├── Animations/  idle, walk and run clips
 │   ├── Materials/
 │   └── Shaders/
-├── Fonts/         font file, its licence and the TMP font asset
+├── Fonts/         font files, their licences and the TMP font assets
 ├── Prefabs/
-│   ├── UI/        MenuButton (styled, reusable button)
+│   ├── UI/        SignButton (reusable sign button), WorldLabel (small pop-up plate)
 │   └── Characters/  passenger prefabs
 ├── Audio/         sound effects (SFX_*.wav)
 ├── Resources/     balance settings, character catalogue, audio library
@@ -85,12 +84,12 @@ Naming: PascalCase, no spaces, no Turkish characters (e.g. `UI_Button_Play.png`,
 
 | # | Screen | What's on it | Goes to | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Splash / Loading | Game logo, subtitle, loading bar that fills, loading percentage | Main Menu (automatic) | In Unity |
-| 2 | Main Menu | Title, Play, Settings, Quit buttons, version label | Game, Settings, Quit | In Unity |
-| 3 | Settings | Volume slider with percentage, Back button (panel over the menu) | Main Menu | In Unity |
-| 4 | Game HUD | Departure timer, satisfaction and safety bars, shift goals, money, pop-up words. Temporary text HUD for now | Pause, Game Over / Win | In Unity |
-| 5 | Pause | "Paused" overlay, resume and back-to-menu hints. Temporary look, buttons planned | Game, Main Menu | In Unity |
-| 6 | Game Over / Win | Shift summary: boarded, pushed, delay, earnings; retry or next level. Temporary look | Game (retry / next level), Main Menu | In Unity |
+| 1 | Splash / Loading | Station-name sign with the game title; loading board with a status line, the green line band that fills and the percentage | Main Menu (automatic) | Done |
+| 2 | Main Menu | Live platform scene behind; station-name sign with the title; lightbox with Oyna (Play), Ayarlar (Settings), Çıkış (Quit); version plate | Game, Settings, Quit | Done |
+| 3 | Settings | Lightbox that drops in place of the menu box: volume slider with percentage, Geri (Back). The same box opens from Pause | Main Menu, Pause | Done |
+| 4 | Game HUD | Three boards in the corners: departure lightbox (time to departure, clock, train count, delay, combo), shift plate (level, earnings, satisfaction, safety, goals, pause row), ability stand (energy, push, kick, whistle). A banner sign for events and small plates over passengers | Pause, Game Over / Win | Done |
+| 5 | Pause | Board that drops from the ceiling, the screen is not dimmed: "Sefer bekletiliyor" header, Devam et (Resume), Ayarlar (Settings), Ana menü (Main menu) | Game, Settings, Main Menu | Done |
+| 6 | Game Over / Win | Result board: green "Seviye tamam" or red "Seviye başarısız" header, goals, statistics, earnings; Sonraki bölüm (Next level, after a win), Tekrar oyna (Retry), Ana menü (Main menu). The same board shows the break between two shifts | Game (next level / retry), Main Menu | Done |
 
 Status: Planned / Wireframed / In Unity / Done
 
@@ -100,14 +99,19 @@ At least 5 different effects across the project.
 
 | # | Where | Effect | Trigger | DOTween | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Every menu button (`ButtonPunch.cs`) | Punch scale | Click | `DOPunchScale` | Done |
-| 2 | Main menu title (`TitleBreathing.cs`) | Slow breathing | Always, loops | `DOScale` + `SetLoops(-1, LoopType.Yoyo)` | Done |
-| 3 | Splash loading bar (`SplashController.cs`) | Bar fills, then punches when full | Scene start | `DOFillAmount` then `DOPunchScale` in a `Sequence` | Done |
-| 4 | Main menu buttons (`MenuIntroSequence.cs`) | Slide up and fade in one after another | Menu opens | `Sequence` with `DOAnchorPos` + `DOFade` | Done |
-| 5 | Every menu button (`ButtonHoverScale.cs`) | Grows slightly | Pointer enter / exit | `DOScale` | Done |
-| 6 | Settings panel (`PanelTransition.cs`) | Opens with a scale pop and fade, closes the same way | Settings / Back | `DOScale` (OutBack) + `DOFade` | Done |
-| 7 | Splash logo (`SplashController.cs`) | Fades and scales in | Scene start | `DOFade` + `DOScale` | Done |
-| 8 | Game: push and kick | Hit-stop, camera shake, Japanese pop-up words | Push / kick lands | Custom code (not DOTween) | In Unity |
+| 1 | Every button (`ButtonPunch.cs`) | Punch scale and a short lamp flicker on the label | Click | `DOPunchScale(0.06, 0.22, 8, 0.6)` + `DOFade` | Done |
+| 2 | Title board (`TitleBreathing.cs`) | Slow breathing of the station-name sign, 1 to 1.03 | Always, loops | `DOScale(1.03, 1.6)` + `SetLoops(-1, LoopType.Yoyo)` | Done |
+| 3 | Splash line band (`SplashController.cs`) | The green line band grows with the real loading progress, the percentage counts, then the band punches when full | Scene start | `DOSizeDelta` + `DOTween.To`, then `DOPunchScale(0.12)` | Done |
+| 4 | Hanging boards (`BoardDrop.cs`) | Boards drop from the ceiling and swing to rest, and rise again when they close: menu, settings, HUD, pause, result | Screen or board opens | `Sequence` with `DOAnchorPosY` (OutBack) + `DOLocalRotate` (OutElastic) | Done |
+| 5 | Departure timer (`DepartureBoardView.cs`) | Turns red and pulses on every full second | Time to departure ≤ 3 s | `DOScale(1.12, 0.125)` + `SetLoops(2, LoopType.Yoyo)` | Done |
+| 6 | Earnings (`ShiftPlateView.cs`, `ResultBoardView.cs`) | Counts up and punches | Money changes, result board opens | `DOTween.To` + `DOPunchScale(0.18)` | Done |
+| 7 | Result board rows (`ResultBoardView.cs`) | Rows open one after another, values count from zero | Level or shift ends | `Sequence` of `DOScaleY` + `DOTween.To` | Done |
+| 8 | Combo block, goal marks, delay bar (`DepartureBoardView.cs`, `ShiftPlateView.cs`) | Combo block punches; a goal square turns green with a punch; the red delay bar slides in from the left | Combo goes up, goal done, train is late | `DOPunchScale`, `DOSizeDelta` | Done |
+| 9 | Banner sign (`BannerSign.cs`) | A Japanese line with its Turkish meaning drops from the top, holds, rises | Game event (melody, doors closing, perfect departure, ...) | `Sequence` of `DOAnchorPosY` (OutBack, InQuad) | Done |
+| 10 | Menu and splash background (`PlatformBackdrop.cs`) | The camera drifts slowly along the live platform | Always, loops | `DOMoveX` (InOutSine) + `SetLoops(-1, LoopType.Yoyo)` | Done |
+| 11 | Game: push and kick | Hit-stop, camera shake | Push / kick lands | Custom code (not DOTween) | In Unity |
+
+All UI tweens use `SetUpdate(true)` and `SetLink`, so they also run while the game is paused and stop with their object.
 
 ## 9. Playtest
 
@@ -133,21 +137,23 @@ This project was made with heavy AI help, and I want to be clear about it.
 - **DOTween (free version) 1.3.045:** Demigiant (Daniele Giardini), [dotween.demigiant.com](https://dotween.demigiant.com), used under the [DOTween licence](https://dotween.demigiant.com/license.php).
 - **Unity packages:** Universal Render Pipeline, Input System, Unity UI with TextMesh Pro, glTFast (Unity Companion Licence; glTFast is Apache 2.0).
 - **Sound effects:** synthesized for this project with `Tools/generate_sounds.py`; no third-party recordings.
-- **Station environment and UI images:** made for this project.
-- **Fonts:** Dela Gothic One, Copyright 2020 The Dela Gothic Project Authors, and BIZ UDPGothic, Copyright 2022 The BIZ UDGothic Project Authors, both under the [SIL Open Font License 1.1](http://scripts.sil.org/OFL), from Google Fonts (licence texts in `Assets/Fonts`). Liberation Sans (SIL OFL 1.1) comes with the TextMesh Pro essential resources.
-- **UI art:** the menu images in `Assets/Art/UI` (style "Platform Floor") were made for this project with an AI design assistant; the measurements are in `Docs/UiStyle.json`.
+- **Station environment:** made for this project.
+- **Fonts:** Murecho, Copyright 2021 The Murecho Project Authors (designer Neil Summerour), and M PLUS 2, Copyright 2021 The M+ FONTS Project Authors (Coji Morishita), both under the [SIL Open Font License 1.1](https://openfontlicense.org), from Google Fonts. Static weights were cut from the variable fonts; licence texts in `Assets/Fonts`. Liberation Sans (SIL OFL 1.1) comes with the TextMesh Pro essential resources.
+- **UI art:** the sprites in `Assets/Art/UI` (style "Tabela", station signage) were drawn with code for this project: flat shapes and real fonts, no generated images. The menu and splash background is the live 3D platform scene of the game, not an image. Measurements are in `Docs/UiStyle.json`.
 
 ### Moodboard references (Figma board only, not in the build)
 
 | Image | Author | Licence | Link |
 |---|---|---|---|
-| Oshiya at a Tokyo station | SnippyHolloW from Paris, France | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Oshiya_in_Tokyo_(3437349302).jpg) |
-| Meiji-jingumae platform with tactile paving | Higa4 | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Platforms_of_Meiji-jingumae_Station_with_Tactile_paving_01.jpg) |
-| Shinjuku station platform 6 | シーオー2 | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shinjuku_sta_platform6_saikyo_line.jpg) |
+| Harajuku station-name sign, JY19 | LERK | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:JREast-Yamanote-line-JY19-Harajuku-station-sign-20170907-150512.jpg) |
+| Shinjuku station sign, Yamanote Line | そらみみ (Soramimi) | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shinjuku_Station_Sign_(Yamanote_Line).jpg) |
 | Tokyo Station digital signage | MaedaAkihiko | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:JR-East-Tokyo-STA_Digital-Signage.jpg) |
+| JNR Nagao station sign, 1986 | Suikotei | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:JNR_Nagao_Station_Sign_19861229.jpg) |
+| Subway platform lightbox | 16:9clue | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Subway_(4920904305).jpg) |
+| Shinjuku hanging signs, Yamanote Line | Tanenhaus | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shinjuku_station_signs_at_yamanote_line.jpg) |
+| Oshiya at a Tokyo station | SnippyHolloW from Paris, France | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Oshiya_in_Tokyo_(3437349302).jpg) |
 | E235 Yamanote Line train | aqz-tmin | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:JRE_E235_Yamanote_Line_04_set_Tokyo_Station_2017-07-09_(35765917051).jpg) |
-| Shinagawa station, crowded platform at rush hour | Nesnad | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shinagawa_station_-_crowded_platform_-_rush_hour_2022_Oct_24_07-06PM.jpeg) |
-| Overcooked! 2 (store screenshot) | Team17 | © publisher, reference only | [Steam](https://store.steampowered.com/app/728880/) |
-| Mini Metro (store screenshot) | Dinosaur Polo Club | © publisher, reference only | [Steam](https://store.steampowered.com/app/287980/) |
 
-Fonts on the board: Dela Gothic One and BIZ UDPGothic, both SIL Open Font License 1.1.
+Game references named on the board without images (copyrighted): Mini Metro (Dinosaur Polo Club), Overcooked! 2 (Ghost Town Games / Team17), Densha de GO!! (Taito).
+
+Fonts on the board: Murecho and M PLUS 2, both SIL Open Font License 1.1.
