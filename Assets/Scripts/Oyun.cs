@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using MetroKapisi.UI;
 using UnityEngine.InputSystem;
 
 namespace MetroKapisi
@@ -12,7 +13,8 @@ namespace MetroKapisi
     {
         public static Oyun I;
         public DengeAyarlari A; public KarakterKatalogu kat;
-        public Simulasyon sim; public Cevre cevre; public YolcuGorunumleri gorunumler; public His his; public Kollar kollar; public Sesler ses; public Hud hud;
+        public Simulasyon sim; public Cevre cevre; public YolcuGorunumleri gorunumler; public His his; public Kollar kollar; public Sesler ses;
+        public GameHud hud;                     // sahnedeki HudCanvas; Kurulum bağlar
         public Camera kam; public YerelGirdi girdi; public IKomutKaynagi kaynak; public OtoTest test;
         public int yerel;                       // bu ekranın izlediği oyuncu; oyuncu sayısı sabit değil
         public bool duraklat, serbestKamera; public Vector3 serbestKonum; public Quaternion serbestRot = Quaternion.identity; public float serbestFov = 60f;
@@ -48,37 +50,43 @@ namespace MetroKapisi
             RenderSettings.ambientSkyColor = new Color(0.60f, 0.62f, 0.66f); RenderSettings.ambientEquatorColor = new Color(0.50f, 0.50f, 0.53f); RenderSettings.ambientGroundColor = new Color(0.34f, 0.32f, 0.31f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(0.05f, 0.06f, 0.08f); RenderSettings.fogStartDistance = 34f; RenderSettings.fogEndDistance = 120f;
 
-            his = new His(A); kollar = new Kollar(kam.transform); ses = new Sesler(transform); hud = new Hud(A);
+            his = new His(A); kollar = new Kollar(kam.transform); ses = new Sesler(transform);
             girdi = new YerelGirdi(A); kaynak = girdi;
             string[] arg = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < arg.Length; i++) if (arg[i] == "-otomatikTest") { test = new OtoTest(this, i + 1 < arg.Length ? arg[i + 1] : "/tmp/metro-kapisi-test"); kaynak = test; }
             KameraYerlestir(0f);
+
+            // arayüzdeki düğmeler: karar burada verilir, HUD yalnızca isteği iletir
+            hud.PauseRequested += Duraklat; hud.ResumeRequested += DevamEt;
+            hud.RetryRequested += () => { sim.SeviyeBaslat(sim.G.seviye); his.SifirlaZaman(); Kilit(true); };
+            hud.NextRequested += () => { sim.Devam(); his.SifirlaZaman(); Kilit(true); };
+            hud.MainMenuRequested += () => { Time.timeScale = 1f; Kilit(false); UnityEngine.SceneManagement.SceneManager.LoadScene(SceneFlow.MainMenu); };
         }
+
+        void Duraklat() { if (duraklat || sim.G.mod != OyunModu.Oynaniyor) return; duraklat = true; Time.timeScale = 0f; Kilit(false); }
+        void DevamEt() { if (!duraklat) return; duraklat = false; his.SifirlaZaman(); Kilit(true); }
 
         void OnDestroy() { Time.timeScale = 1f; }
 
         void Update()
         {
             his.KareBasi(duraklat);
-            hud.Guncelle(Time.unscaledDeltaTime);
+            hud.Tick(Time.unscaledDeltaTime);
             var G = sim.G; var kb = Keyboard.current; var fare = Mouse.current;
-            bool baslat, cik = false, tik = false;
+            bool baslat = false, cik = false, tik = false;
             if (test != null) { baslat = test.KareBasi(); }
             else
             {
                 tik = fare != null && fare.leftButton.wasPressedThisFrame;
-                baslat = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) || (tik && G.mod == OyunModu.Menu);
                 cik = kb != null && kb.escapeKey.wasPressedThisFrame;
             }
-            bool menuTus = test == null && kb != null && kb.mKey.wasPressedThisFrame && (duraklat || G.mod == OyunModu.Sonuc);
-            if (menuTus) { Time.timeScale = 1f; Kilit(false); UnityEngine.SceneManagement.SceneManager.LoadScene(SceneFlow.MainMenu); return; }
             bool yutuldu = false;
-            if (G.mod == OyunModu.Menu) { if (baslat || SceneFlow.StartGameImmediately) { SceneFlow.StartGameImmediately = false; sim.SeviyeBaslat(0); Kilit(true); yutuldu = true; } }
-            else if (G.mod == OyunModu.Ara || G.mod == OyunModu.Sonuc) { if (baslat) { sim.Devam(); his.SifirlaZaman(); Kilit(true); yutuldu = true; } else if (Cursor.lockState != CursorLockMode.None && test == null) Kilit(false); }
-            else if (duraklat) { if (cik || tik) { duraklat = false; his.SifirlaZaman(); Kilit(true); yutuldu = true; } }
-            else if (cik) { duraklat = true; Time.timeScale = 0f; Kilit(false); }
-            else if (tik && Cursor.lockState != CursorLockMode.Locked && test == null) { Kilit(true); yutuldu = true; }
-            hud.duraklat = duraklat;
+            // ana menüden gelindi: vardiya hemen başlar. Otomatik test başlangıcı kendi verir.
+            if (G.mod == OyunModu.Menu) { if (baslat || test == null) { sim.SeviyeBaslat(0); Kilit(true); yutuldu = true; } }
+            // ara ve sonuç: tabeladaki düğmeler karar verir, fare serbest kalır
+            else if (G.mod == OyunModu.Ara || G.mod == OyunModu.Sonuc) { if (baslat) { sim.Devam(); his.SifirlaZaman(); Kilit(true); yutuldu = true; } else if (Cursor.lockState != CursorLockMode.None) Kilit(false); }
+            else if (cik) { if (!hud.Back()) { hud.PunchPauseRow(); if (duraklat) DevamEt(); else Duraklat(); } yutuldu = true; }
+            else if (!duraklat && tik && Cursor.lockState != CursorLockMode.Locked && test == null) { Kilit(true); yutuldu = true; }
 
             // komutlar: her oyuncu için bir tane. Şimdilik yalnızca yerel kaynak var.
             komutlar.Clear();
@@ -122,7 +130,7 @@ namespace MetroKapisi
                     case OlayTuru.Ses: ses.CalKonum(e.metin, e.konum.x, e.konum.z, o, e.deger <= 0f ? 1f : e.deger, 0.02f); break;
                     case OlayTuru.AgirCekim: his.AgirCekim(e.deger); break;
                 }
-                hud.Olay(e);
+                hud.OnEvent(e);
                 if (test != null) test.Olay(e);
             }
             ol.Clear();
@@ -154,13 +162,12 @@ namespace MetroKapisi
                 var g = gorunumler.Bul(vurulanId); if (g != null) { sonEzAyniKare = g.ez; enAzEzAyniKare = Mathf.Min(enAzEzAyniKare, g.ez); }
                 enAzKolAyniKare = Mathf.Min(enAzKolAyniKare, kollar.sonUzanma);
             }
-            bool sb = serbestKamera; kollar.Goster(!sb && sim.G.mod != OyunModu.Menu); hud.gizle = sb;
+            bool sb = serbestKamera; kollar.Goster(!sb && sim.G.mod != OyunModu.Menu); hud.Hidden = sb;
             if (sb) { kam.transform.localPosition = serbestKonum; kam.transform.localRotation = serbestRot; kam.fieldOfView = serbestFov; }
             else if (sim.G.mod == OyunModu.Menu) { float t = Time.unscaledTime * 0.12f; kam.transform.localPosition = new Vector3(Mathf.Sin(t) * 6f, 2.3f, 3.2f); kam.transform.localRotation = Quaternion.Euler(8f, 180f + Mathf.Sin(t) * 14f, 0f); }
             gorunumler.KemikDuzelt(sim);
+            hud.Refresh(sim, kam, gorunumler, yerel, duraklat);   // kamera yerine oturduktan sonra: dünya etiketleri doğru yere düşer
             if (test != null) test.KareSonu(dt);
         }
-
-        void OnGUI() { hud.Ciz(sim, kam, gorunumler, yerel); }
     }
 }

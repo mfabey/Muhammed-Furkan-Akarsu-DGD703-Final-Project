@@ -200,11 +200,11 @@ MonoBehaviour:
   - ad: "\u0130lk Mesai"
     gun: Pazartesi
     vardiyalar:
-    - ad: "Sabah Yo\u011Funlu\u011Fu"
+    - ad: "Sabah yo\u011Funlu\u011Fu"
       saat: 7
       dakika: 30
       trenSayisi: 2
-    - ad: "Ak\u015Fam Yo\u011Funlu\u011Fu"
+    - ad: "Ak\u015Fam yo\u011Funlu\u011Fu"
       saat: 17
       dakika: 40
       trenSayisi: 2
@@ -226,11 +226,11 @@ MonoBehaviour:
   - ad: "Son Saniye Ko\u015Fucular\u0131"
     gun: "Sal\u0131"
     vardiyalar:
-    - ad: "Sabah Yo\u011Funlu\u011Fu"
+    - ad: "Sabah yo\u011Funlu\u011Fu"
       saat: 7
       dakika: 45
       trenSayisi: 2
-    - ad: "Ak\u015Fam Yo\u011Funlu\u011Fu"
+    - ad: "Ak\u015Fam yo\u011Funlu\u011Fu"
       saat: 18
       dakika: 0
       trenSayisi: 2
