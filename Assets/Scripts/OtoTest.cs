@@ -316,7 +316,7 @@ namespace MetroKapisi
             sb.Append("yolcu_tipleri:"); for (int i = 0; i < oy.kat.tipler.Length && i < tipGorulen.Length; i++) sb.Append(" " + oy.kat.tipler[i].ad + "=" + tipGorulen[i]); sb.AppendLine();
             sb.Append("modeller(" + modelGorulen.Count + "):"); foreach (var m in modelGorulen) sb.Append(" " + m); sb.AppendLine();
             sb.AppendLine("gorulen_yolcu=" + sayilan.Count + " iskeletsiz_ya_da_animasyonsuz=" + iskeletsiz + " eklentili=" + ekliGorulen);
-            sb.AppendLine("yazi: japonca_popup=" + popJp + " toplam_popup=" + oy.hud.popSayisi + " pankart=" + oy.hud.pankartSayisi + " en_yuksek_kombo=" + oy.hud.komboAzami + " son_jp=" + oy.hud.sonJp);
+            sb.AppendLine("yazi: japonca_popup=" + popJp + " toplam_popup=" + oy.hud.PopupCount + " pankart=" + oy.hud.BannerCount + " en_yuksek_kombo=" + oy.hud.MaxCombo + " son_jp=" + oy.hud.LastJapanesePopup);
             sb.AppendLine("ses: klip=" + oy.ses.KlipSayisi + " calinan=" + oy.ses.calinan);
             sb.AppendLine("seviye2_istatistik: binen=" + ist.binen + " itilen=" + ist.itilen + " kusursuz=" + ist.kusursuzItis + " para=" + sim.G.para + " memnuniyet=" + sim.G.memnuniyet.ToString("0") + " guvenlik=" + sim.G.guvenlik.ToString("0"));
             sb.AppendLine("HATA_SAYISI=" + hata + " ekran_goruntusu=" + cekimNo);
