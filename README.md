@@ -1,4 +1,6 @@
-# Metro Kapısı İttiricileri (Metro Door Pushers)
+# Passenger Pusher
+
+*(formerly Metro Kapısı İttiricileri)*
 
 > You are an *oshiya*, a white-gloved platform attendant at Shinjuku station, and your job is to pack every passenger into the rush-hour train before the doors close.
 
@@ -10,7 +12,7 @@ Figma board: https://www.figma.com/design/Bu2VCPGgWviD2elskXDp9A/MetroKapisi_UI_
 
 ## 1. Concept
 
-Metro Kapısı İttiricileri is a first-person arcade game about the morning rush hour in Tokyo. Trains arrive one after another, the platform fills with commuters, and the player pushes, kicks and whistles the crowd into the carriages before the departure melody ends. It is for players who like short, physical, slightly silly action games where every hit feels heavy. A shift lasts a few minutes and the game has two levels with different goals.
+Passenger Pusher is a first-person arcade game about the morning rush hour in Tokyo. Trains arrive one after another, the platform fills with commuters, and the player pushes, kicks and whistles the crowd into the carriages before the departure melody ends. It is for players who like short, physical, slightly silly action games where every hit feels heavy. A shift lasts a few minutes and the game has two levels with different goals.
 
 ## 2. Core Mechanic
 

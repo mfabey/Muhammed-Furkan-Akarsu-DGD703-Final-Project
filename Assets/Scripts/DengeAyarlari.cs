@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MetroKapisi
 {
     /// <summary>Oyunun tüm denge sayıları tek yerde. Değerler HTML prototipindekiyle aynıdır.</summary>
-    [CreateAssetMenu(menuName = "Metro Kapısı/Denge Ayarları", fileName = "Denge")]
+    [CreateAssetMenu(menuName = "Passenger Pusher/Balance", fileName = "Denge")]
     public class DengeAyarlari : ScriptableObject
     {
         [Header("Yerleşim (metre)")]

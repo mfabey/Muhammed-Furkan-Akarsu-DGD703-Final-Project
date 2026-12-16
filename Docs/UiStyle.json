@@ -393,9 +393,9 @@
  },
  "importNotes": "Texture Type: Sprite (2D and UI), PPU 100, Mesh Type Full Rect. Max Size: sprites içinde her biri için yazılı (32-256), arka planlar 2048. Sliced olanlar Image Type Sliced + Fill Center.",
  "title": {
-  "metin": "Metro Kapısı İttiricileri",
+  "metin": "Passenger Pusher",
   "japonca": "押し屋",
-  "font": "Murecho_ExtraBold_SDF 84",
+  "font": "Murecho_ExtraBold_SDF 104",
   "levha": "TitleBoard, ekranlar.Screen_MainMenu içinde",
   "nefes": "TitleBreathing: DOScale 1 -> 1.03, 1.6 sn, InOutSine, Yoyo (flow testindeki 1.000..1.030 korunur)"
  },
@@ -929,15 +929,15 @@
        ],
        "anchoredPosition": [
         206,
-        -38
+        -40
        ],
        "size": [
-        888,
-        84
+        960,
+        104
        ],
-       "metin": "Metro Kapısı İttiricileri",
+       "metin": "Passenger Pusher",
        "font": "Murecho_ExtraBold_SDF",
-       "punto": 84,
+       "punto": 104,
        "renk": "#1C1E18",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -1663,15 +1663,15 @@
        ],
        "anchoredPosition": [
         206,
-        -38
+        -40
        ],
        "size": [
-        888,
-        84
+        960,
+        104
        ],
-       "metin": "Metro Kapısı İttiricileri",
+       "metin": "Passenger Pusher",
        "font": "Murecho_ExtraBold_SDF",
-       "punto": 84,
+       "punto": 104,
        "renk": "#1C1E18",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -3296,15 +3296,15 @@
        ],
        "anchoredPosition": [
         206,
-        -38
+        -40
        ],
        "size": [
-        888,
-        84
+        960,
+        104
        ],
-       "metin": "Metro Kapısı İttiricileri",
+       "metin": "Passenger Pusher",
        "font": "Murecho_ExtraBold_SDF",
-       "punto": 84,
+       "punto": 104,
        "renk": "#1C1E18",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"

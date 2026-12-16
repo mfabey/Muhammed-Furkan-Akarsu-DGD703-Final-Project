@@ -112,7 +112,7 @@ namespace MetroKapisi.EditorAraclari
             MenuSceneBuilder.BuildAll();
 
             // 6) proje ayarları
-            PlayerSettings.companyName = "Metro Kapisi Ekibi"; PlayerSettings.productName = "Metro Kapisi";
+            PlayerSettings.companyName = "Metro Kapisi Ekibi"; PlayerSettings.productName = "Passenger Pusher";
             PlayerSettings.SplashScreen.show = false; PlayerSettings.runInBackground = true; PlayerSettings.resizableWindow = true; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720; PlayerSettings.colorSpace = ColorSpace.Linear;
             QualitySetup.Apply();   // Low / Medium / High for the settings drop-down
