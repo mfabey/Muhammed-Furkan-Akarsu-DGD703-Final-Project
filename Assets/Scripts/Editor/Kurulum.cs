@@ -115,11 +115,7 @@ namespace MetroKapisi.EditorAraclari
             PlayerSettings.companyName = "Metro Kapisi Ekibi"; PlayerSettings.productName = "Metro Kapisi";
             PlayerSettings.SplashScreen.show = false; PlayerSettings.runInBackground = true; PlayerSettings.resizableWindow = true; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720; PlayerSettings.colorSpace = ColorSpace.Linear;
-            foreach (var g in AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset", new[] { "Assets/Settings" }))
-            {
-                var urp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AssetDatabase.GUIDToAssetPath(g)); if (urp == null) continue;
-                urp.shadowDistance = 30f; urp.msaaSampleCount = 4; EditorUtility.SetDirty(urp);
-            }
+            QualitySetup.Apply();   // Low / Medium / High for the settings drop-down
             // ekran sonrası efekt kullanılmıyor; boşuna shader aramasın
             foreach (var g in AssetDatabase.FindAssets("t:UniversalRendererData", new[] { "Assets/Settings" }))
             {
