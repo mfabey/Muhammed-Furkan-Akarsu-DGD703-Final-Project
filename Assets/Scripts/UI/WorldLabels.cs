@@ -20,9 +20,6 @@ namespace MetroKapisi.UI
         [SerializeField] float behindY = 270f;
 
         const float BalloonLife = 1.9f;
-        const string RunnerText = "Koşucu: F düdük ya da önüne geç";
-        const string HeadphoneRunnerText = "Koşucu (kulaklıklı): önüne geç, E";
-        const string BehindText = "Koşan yolcu var, arkana bak";
 
         readonly List<Popup> popups = new List<Popup>();
         readonly List<Balloon> balloons = new List<Balloon>();
@@ -128,20 +125,20 @@ namespace MetroKapisi.UI
                 if (used == runnerLabels.Count) runnerLabels.Add(Instantiate(labelPrefab, layer));
                 WorldLabel label = runnerLabels[used++];
                 label.SetVisible(true);
-                label.Set(p.ozellik == Ozellik.Kulaklik ? HeadphoneRunnerText : RunnerText, UiPalette.Red, UiPalette.White, 22f);
+                label.Set(Loc.T(p.ozellik == Ozellik.Kulaklik ? "label.headphones" : "label.runner"), UiPalette.Red, UiPalette.White, 22f);
                 label.Place(point, 1f, 1f);
             }
             HideRunners(used);
 
-            if (behind && behindLabel == null)
-            {
-                behindLabel = Instantiate(labelPrefab, layer);
-                behindLabel.Set(BehindText, UiPalette.Red, UiPalette.White, 24f);
-            }
+            if (behind && behindLabel == null) behindLabel = Instantiate(labelPrefab, layer);
             if (behindLabel != null)
             {
                 behindLabel.SetVisible(behind);
-                if (behind) behindLabel.Place(new Vector2(layer.rect.width * 0.5f, behindY), 1f, 1f);
+                if (behind)
+                {
+                    behindLabel.Set(Loc.T("label.behind"), UiPalette.Red, UiPalette.White, 24f);
+                    behindLabel.Place(new Vector2(layer.rect.width * 0.5f, behindY), 1f, 1f);
+                }
             }
         }
 

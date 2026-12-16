@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace MetroKapisi.UI
 {
     /// <summary>
-    /// The five controls of the settings box, used by the main menu and by the pause board.
+    /// The six controls of the settings box, used by the main menu and by the pause board.
     /// Every change is stored and applied at once through GameSettings.
     /// </summary>
     public class SettingsPanel : MonoBehaviour
@@ -19,6 +19,10 @@ namespace MetroKapisi.UI
         [SerializeField] Slider sensitivitySlider;
         [SerializeField] TMP_Text sensitivityValue;
         [SerializeField] SwitchPlate fullscreenSwitch;
+        [Tooltip("Left window English, right window Turkish.")]
+        [SerializeField] SwitchPlate languageSwitch;
+
+        static readonly string[] QualityKeys = { "quality.low", "quality.medium", "quality.high" };
 
         int lastExpandedFrame = -10;
 
@@ -38,8 +42,12 @@ namespace MetroKapisi.UI
                 rect.DOComplete();
                 rect.DOPunchScale(Vector3.one * 0.08f, 0.2f, 8, 0.5f).SetUpdate(true).SetLink(gameObject);
             });
+            languageSwitch.Toggle.onValueChanged.AddListener(turkish => GameSettings.Language = turkish ? Language.Turkish : Language.English);
+            Loc.Changed += Refresh;
             Refresh();
         }
+
+        void OnDestroy() { Loc.Changed -= Refresh; }
 
         /// <summary>Reads the stored settings into the controls. Call it every time the box opens.</summary>
         public void Refresh()
@@ -52,6 +60,9 @@ namespace MetroKapisi.UI
             ambienceSwitch.Set(GameSettings.Ambience);
             // The window can also be switched by the system, so this one shows what is on the screen now.
             fullscreenSwitch.Set(Screen.fullScreen);
+            // Only when it differs: after a click the block is still sliding.
+            if (languageSwitch.Toggle.isOn != Loc.Turkish) languageSwitch.Set(Loc.Turkish);
+            for (int i = 0; i < qualityDropdown.options.Count; i++) qualityDropdown.options[i].text = Loc.T(QualityKeys[i]);
             qualityDropdown.SetValueWithoutNotify(GameSettings.Quality);
             qualityDropdown.RefreshShownValue();
         }
@@ -77,6 +88,6 @@ namespace MetroKapisi.UI
 
         void ShowVolume(float value) { volumeValue.text = UiFormat.Percent(value); }
 
-        void ShowSensitivity(float steps) { sensitivityValue.text = "%" + Mathf.RoundToInt(steps * 10f); }
+        void ShowSensitivity(float steps) { sensitivityValue.text = UiFormat.PercentOf(Mathf.RoundToInt(steps * 10f)); }
     }
 }

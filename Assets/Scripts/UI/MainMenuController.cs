@@ -25,6 +25,7 @@ namespace MetroKapisi.UI
         [SerializeField] float leaveDelay = 0.3f;
 
         bool leaving, settingsOpen;
+        float versionWidth;
 
         /// <summary>True once the boards have dropped and the menu can be used. The flow test waits for it.</summary>
         public bool IsIntroComplete { get; private set; }
@@ -38,12 +39,9 @@ namespace MetroKapisi.UI
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             GameSettings.Apply();
-            versionText.text = "Sürüm " + Application.version;
-            // The plate was drawn for a short number; a longer one widens it towards the left.
-            var versionTag = (RectTransform)versionText.transform.parent;
-            float inset = versionText.rectTransform.anchoredPosition.x;
-            float needed = versionText.GetPreferredValues(versionText.text).x + inset * 2f;
-            if (needed > versionTag.sizeDelta.x) versionTag.sizeDelta = new Vector2(needed, versionTag.sizeDelta.y);
+            versionWidth = ((RectTransform)versionText.transform.parent).sizeDelta.x;
+            ShowVersion();
+            Loc.Changed += ShowVersion;
 
             playButton.onClick.AddListener(Play);
             settingsButton.onClick.AddListener(OpenSettings);
@@ -59,6 +57,17 @@ namespace MetroKapisi.UI
             yield return new WaitForSecondsRealtime(0.5f);
             Select(playButton);
             IsIntroComplete = true;
+        }
+
+        void OnDestroy() { Loc.Changed -= ShowVersion; }
+
+        /// <summary>The plate was drawn for a short number; a longer line widens it towards the left.</summary>
+        void ShowVersion()
+        {
+            versionText.text = Loc.F("menu.version", Application.version);
+            var versionTag = (RectTransform)versionText.transform.parent;
+            float needed = versionText.GetPreferredValues(versionText.text).x + versionText.rectTransform.anchoredPosition.x * 2f;
+            versionTag.sizeDelta = new Vector2(Mathf.Max(versionWidth, needed), versionTag.sizeDelta.y);
         }
 
         void Update()

@@ -161,7 +161,7 @@ namespace MetroKapisi
             foreach (float sx in A.merdivenX)
             {
                 t.Aralik(cikis, sx - 1.1f, sx + 1.1f, 3.5f, 3.92f, 4.38f, 4.44f);
-                Yazilar.Dunya(kok, "出口  Çıkış ↑", new Vector3(sx, 3.71f, 4.37f), yuz, 0.22f, H(0x101114));
+                Yazilar.Dunya(kok, "出口", new Vector3(sx, 3.71f, 4.37f), yuz, 0.22f, H(0x101114)).gameObject.AddComponent<UI.LocalizedSign>().Set("sign.exit", "出口  ", " ↑");
             }
             for (int i = 0; i < A.KapiSayisi; i++)
                 Yazilar.Dunya(kok, (i + 1).ToString(), new Vector3(A.KapiX(i), 0.006f, 3.5f), Quaternion.LookRotation(Vector3.down, Vector3.back), 0.42f, hat);
@@ -324,12 +324,12 @@ namespace MetroKapisi
             string s;
             switch (T.durum)
             {
-                case TrenDurum.Uzakta: s = "次の電車  Sonraki tren yolda"; break;
-                case TrenDurum.Geliyor: s = "電車がまいります  Tren geliyor"; break;
-                case TrenDurum.Indirme: s = "降りる方が先  Önce inenler"; break;
-                case TrenDurum.Bindirme: s = "発車まで " + Mathf.Max(0, Mathf.CeilToInt(T.kalkisSayaci)) + " 秒  Kalkışa " + Mathf.Max(0, Mathf.CeilToInt(T.kalkisSayaci)) + " sn"; break;
-                case TrenDurum.Kapaniyor: s = "ドアが閉まります  Kapılar kapanıyor"; break;
-                case TrenDurum.Kalkiyor: s = "発車しました  Tren kalktı"; break;
+                case TrenDurum.Uzakta: s = "次の電車  " + Loc.T("led.next"); break;
+                case TrenDurum.Geliyor: s = "電車がまいります  " + Loc.T("led.arriving"); break;
+                case TrenDurum.Indirme: s = "降りる方が先  " + Loc.T("led.unloading"); break;
+                case TrenDurum.Bindirme: s = "発車まで " + Mathf.Max(0, Mathf.CeilToInt(T.kalkisSayaci)) + " 秒  " + Loc.F("led.departsIn", Mathf.Max(0, Mathf.CeilToInt(T.kalkisSayaci))); break;
+                case TrenDurum.Kapaniyor: s = "ドアが閉まります  " + Loc.T("led.closing"); break;
+                case TrenDurum.Kalkiyor: s = "発車しました  " + Loc.T("led.departed"); break;
                 default: s = "新宿  Shinjuku"; break;
             }
             if (s != panoYazi) { panoYazi = s; foreach (var p in pano) p.text = s; }

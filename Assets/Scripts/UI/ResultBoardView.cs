@@ -71,16 +71,16 @@ namespace MetroKapisi.UI
             bool red = !shiftBreak && !won;
             Color ink = red ? UiPalette.White : UiPalette.Black;
             header.color = red ? UiPalette.Red : UiPalette.Green;
-            result.text = shiftBreak ? "Vardiya bitti" : won ? "Seviye tamam" : "Seviye başarısız";
-            level.text = sim.Sv.ad;
-            day.text = sim.Sv.gun;
+            result.text = Loc.T(shiftBreak ? "result.shiftOver" : won ? "result.won" : "result.lost");
+            level.text = Loc.T(sim.Sv.ad);
+            day.text = Loc.T(sim.Sv.gun);
             result.color = level.color = day.color = ink;
             if (shiftBreak)
             {
                 Vardiya[] shifts = sim.Sv.vardiyalar;
-                reason.text = "Sıradaki vardiya: " + shifts[Mathf.Min(state.vardiya + 1, shifts.Length - 1)].ad;
+                reason.text = Loc.F("result.nextShift", Loc.T(shifts[Mathf.Min(state.vardiya + 1, shifts.Length - 1)].ad));
             }
-            else reason.text = state.sonucMetni;
+            else reason.text = Loc.T(state.sonucMetni);
 
             Hedef[] goals = sim.Sv.hedefler;
             for (int i = 0; i < goalStates.Length; i++)
@@ -93,7 +93,7 @@ namespace MetroKapisi.UI
                 bool complete = sim.HedefTamam(goals[i]);
                 bool open = shiftBreak && !complete;
                 goalStates[i].color = complete ? UiPalette.Green : open ? UiPalette.White : UiPalette.Red;
-                goalStateTexts[i].text = complete ? "Tamam" : open ? "Sürüyor" : "Eksik";
+                goalStateTexts[i].text = Loc.T(complete ? "goalState.done" : open ? "goalState.open" : "goalState.missed");
                 goalStateTexts[i].color = complete || open ? UiPalette.Black : UiPalette.White;
                 goalTexts[i].text = GoalText.Describe(goals[i]);
                 goalValues[i].text = GoalText.Value(sim, goals[i]);
@@ -103,7 +103,7 @@ namespace MetroKapisi.UI
             nextActions.SetActive(next);
             retryActions.SetActive(!next);
             MainContinues = shiftBreak;
-            mainLabel.text = shiftBreak ? "Devam et" : "Tekrar oyna";
+            mainLabel.text = Loc.T(shiftBreak ? "result.continue" : "result.retry");
 
             Reveal(stats, state.para);
         }

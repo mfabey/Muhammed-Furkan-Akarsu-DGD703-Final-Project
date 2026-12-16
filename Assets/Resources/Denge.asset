@@ -197,14 +197,14 @@ MonoBehaviour:
   kosucuIvme: 5
   itisDalgaGecikme: 0.045
   seviyeler:
-  - ad: "\u0130lk Mesai"
-    gun: Pazartesi
+  - ad: level.first
+    gun: day.monday
     vardiyalar:
-    - ad: "Sabah yo\u011Funlu\u011Fu"
+    - ad: shift.morning
       saat: 7
       dakika: 30
       trenSayisi: 2
-    - ad: "Ak\u015Fam yo\u011Funlu\u011Fu"
+    - ad: shift.evening
       saat: 17
       dakika: 40
       trenSayisi: 2
@@ -223,14 +223,14 @@ MonoBehaviour:
       deger: 5
     - tur: 2
       deger: 12
-  - ad: "Son Saniye Ko\u015Fucular\u0131"
-    gun: "Sal\u0131"
+  - ad: level.runners
+    gun: day.tuesday
     vardiyalar:
-    - ad: "Sabah yo\u011Funlu\u011Fu"
+    - ad: shift.morning
       saat: 7
       dakika: 45
       trenSayisi: 2
-    - ad: "Ak\u015Fam yo\u011Funlu\u011Fu"
+    - ad: shift.evening
       saat: 18
       dakika: 0
       trenSayisi: 2

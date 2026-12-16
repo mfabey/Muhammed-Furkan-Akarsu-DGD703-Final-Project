@@ -7,7 +7,8 @@ namespace MetroKapisi.UI
 {
     /// <summary>
     /// The look of an on/off switch: a sign plate with two windows. The block slides under the chosen word,
-    /// white under "Kapalı" and line green under "Açık".
+    /// white under "Off" and line green under "On".
+    /// A choice between two equals (the language) keeps the green block on both sides.
     /// </summary>
     [RequireComponent(typeof(Toggle))]
     public class SwitchPlate : MonoBehaviour
@@ -20,6 +21,7 @@ namespace MetroKapisi.UI
         [SerializeField] AudioClip clickSound;
         [SerializeField] float offX = 4f;
         [SerializeField] float onX = 110f;
+        [SerializeField] bool alwaysLit;
 
         Toggle toggle;
         AudioSource source;
@@ -50,7 +52,7 @@ namespace MetroKapisi.UI
             block.DOKill();
             if (animate) block.DOAnchorPosX(x, 0.12f).SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
             else block.anchoredPosition = new Vector2(x, block.anchoredPosition.y);
-            block.GetComponent<Image>().color = on ? UiPalette.Green : UiPalette.White;
+            block.GetComponent<Image>().color = on || alwaysLit ? UiPalette.Green : UiPalette.White;
             Ink(onText, on);
             Ink(offText, !on);
         }

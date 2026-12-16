@@ -104,12 +104,12 @@ namespace MetroKapisi
 
         [Header("Seviyeler")]
         public Seviye[] seviyeler = {
-            new Seviye { ad = "İlk Mesai", gun = "Pazartesi",
-                vardiyalar = new[] { new Vardiya { ad = "Sabah yoğunluğu", saat = 7, dakika = 30, trenSayisi = 2 }, new Vardiya { ad = "Akşam yoğunluğu", saat = 17, dakika = 40, trenSayisi = 2 } },
+            new Seviye { ad = "level.first", gun = "day.monday",
+                vardiyalar = new[] { new Vardiya { ad = "shift.morning", saat = 7, dakika = 30, trenSayisi = 2 }, new Vardiya { ad = "shift.evening", saat = 17, dakika = 40, trenSayisi = 2 } },
                 dogma = 0.85f, bekleme = 22f, tasma = 2, ilkDoluluk = new Vector2Int(4, 6), inen = new Vector2Int(1, 2), onYolcu = 12,
                 hedefler = new[] { new Hedef { tur = HedefTuru.Binen, deger = 35 }, new Hedef { tur = HedefTuru.Itilen, deger = 5 }, new Hedef { tur = HedefTuru.AzamiGecikme, deger = 12 } } },
-            new Seviye { ad = "Son Saniye Koşucuları", gun = "Salı",
-                vardiyalar = new[] { new Vardiya { ad = "Sabah yoğunluğu", saat = 7, dakika = 45, trenSayisi = 2 }, new Vardiya { ad = "Akşam yoğunluğu", saat = 18, dakika = 0, trenSayisi = 2 } },
+            new Seviye { ad = "level.runners", gun = "day.tuesday",
+                vardiyalar = new[] { new Vardiya { ad = "shift.morning", saat = 7, dakika = 45, trenSayisi = 2 }, new Vardiya { ad = "shift.evening", saat = 18, dakika = 0, trenSayisi = 2 } },
                 dogma = 1.0f, bekleme = 20f, tasma = 3, ilkDoluluk = new Vector2Int(4, 6), inen = new Vector2Int(1, 3), onYolcu = 14,
                 kosucuOrani = 0.25f, esyaSansi = 0.15f,
                 hedefler = new[] { new Hedef { tur = HedefTuru.Binen, deger = 50 }, new Hedef { tur = HedefTuru.DurdurulanKosucu, deger = 3 }, new Hedef { tur = HedefTuru.KusursuzItis, deger = 3 } } } };

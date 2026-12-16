@@ -5,7 +5,7 @@ namespace MetroKapisi
 {
     /// <summary>
     /// Player settings, stored in PlayerPrefs and shared by the menu and the game: volume, station ambience,
-    /// picture quality, mouse sensitivity and full screen. Apply() is called when a scene starts.
+    /// picture quality, mouse sensitivity, full screen and language. Apply() is called when a scene starts.
     /// </summary>
     public static class GameSettings
     {
@@ -14,6 +14,7 @@ namespace MetroKapisi
         public const string QualityKey = "QualityChoice";
         public const string SensitivityKey = "MouseSensitivity";
         public const string FullscreenKey = "Fullscreen";
+        public const string LanguageKey = "Language";
 
         /// <summary>Names of the project quality levels behind the three choices of the drop-down, lowest first.</summary>
         public static readonly string[] QualityLevelNames = { "Low", "Medium", "High" };
@@ -65,6 +66,18 @@ namespace MetroKapisi
             {
                 PlayerPrefs.SetInt(FullscreenKey, value ? 1 : 0);
                 ApplyFullscreen();
+            }
+        }
+
+        /// <summary>English until the player picks Turkish. Open screens change at once.</summary>
+        public static Language Language
+        {
+            get { return PlayerPrefs.GetInt(LanguageKey, 0) == 1 ? Language.Turkish : Language.English; }
+            set
+            {
+                if (value == Language) return;
+                PlayerPrefs.SetInt(LanguageKey, (int)value);
+                Loc.Raise();
             }
         }
 

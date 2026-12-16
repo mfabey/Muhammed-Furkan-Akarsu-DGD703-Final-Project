@@ -34,7 +34,9 @@ namespace MetroKapisi.UI
         [SerializeField] TMP_Text comboValue;
 
         const float LabelGap = 20f;
-        float labelSize, labelWidth, barFullWidth, barValueGap;
+        // Space between the red bar's label and its number; the label's length depends on the language.
+        const float BarValueGap = 20f;
+        float labelSize, labelWidth, barFullWidth;
         string labelText, timerText;
         int lastWhole = -1, lastCombo;
         bool barShown, warning;
@@ -49,8 +51,6 @@ namespace MetroKapisi.UI
             labelSize = departLabel.fontSize;
             labelWidth = departLabel.rectTransform.sizeDelta.x;
             barFullWidth = delayBar.sizeDelta.x;
-            // Distances between the three texts of the delay bar, taken from the layout as it was built.
-            barValueGap = delayBarValue.rectTransform.anchoredPosition.x - delayBarLabel.rectTransform.anchoredPosition.x - delayBarLabel.GetPreferredValues(delayBarLabel.text).x;
             delayBar.gameObject.SetActive(false);
             comboBlock.gameObject.SetActive(false);
         }
@@ -66,26 +66,26 @@ namespace MetroKapisi.UI
             switch (train.durum)
             {
                 case TrenDurum.Uzakta:
-                    label = "Sonraki tren";
+                    label = Loc.T("train.next");
                     remaining = Mathf.Max(0f, train.t);
                     ratio = remaining / Mathf.Max(sim.A.trenArasi, sim.A.ilkTrenBekleme);
                     break;
-                case TrenDurum.Geliyor: label = "Tren geliyor"; break;
-                case TrenDurum.Indirme: label = "Yolcular iniyor"; break;
+                case TrenDurum.Geliyor: label = Loc.T("train.arriving"); break;
+                case TrenDurum.Indirme: label = Loc.T("train.unloading"); break;
                 case TrenDurum.Bindirme:
-                    label = "Kalkışa";
+                    label = Loc.T("train.departsIn");
                     remaining = Mathf.Max(0f, train.kalkisSayaci);
                     ratio = remaining / total;
                     counting = true;
                     break;
                 case TrenDurum.Kapaniyor:
-                    label = "Kapılar kapanıyor";
+                    label = Loc.T("train.closing");
                     remaining = Mathf.Max(0f, train.kalkisSayaci);
                     ratio = remaining / total;
                     late = true;
                     break;
-                case TrenDurum.Kalkiyor: label = "Tren kalkıyor"; remaining = 0f; ratio = 0f; break;
-                default: label = "Sonraki tren"; remaining = 0f; ratio = 0f; break;
+                case TrenDurum.Kalkiyor: label = Loc.T("train.departing"); remaining = 0f; ratio = 0f; break;
+                default: label = Loc.T("train.next"); remaining = 0f; ratio = 0f; break;
             }
 
             // Last seconds: red, and the big number jumps on every full second (TimerPulse).
@@ -109,7 +109,7 @@ namespace MetroKapisi.UI
             band.sizeDelta = new Vector2(Mathf.Max(bandMinWidth, bandWidth * Mathf.Clamp01(ratio)), band.sizeDelta.y);
 
             clock.text = UiFormat.Clock(state.saat);
-            trainCount.text = "Tren " + Mathf.Min(state.trenSayaci + 1, sim.Vd.trenSayisi) + "/" + sim.Vd.trenSayisi;
+            trainCount.text = Loc.F("train.count", Mathf.Min(state.trenSayaci + 1, sim.Vd.trenSayisi), sim.Vd.trenSayisi);
 
             RefreshDelay(sim);
             OyuncuDurumu player = sim.oyuncular[localPlayer];
@@ -160,13 +160,13 @@ namespace MetroKapisi.UI
 
             if (late)
             {
-                SetBar("Gecikme", "+" + UiFormat.Seconds(delay));
+                SetBar(Loc.T("hud.delay"), "+" + UiFormat.Seconds(delay));
             }
             else
             {
                 // The platform is over its capacity; this is the time left before the level is lost.
                 float left = Mathf.Max(0f, sim.A.kalabalikBasarisizlik - sim.G.kalabalikT);
-                SetBar("Peron çok kalabalık", UiFormat.Seconds(left));
+                SetBar(Loc.T("hud.crowded"), UiFormat.Seconds(left));
             }
         }
 
@@ -176,7 +176,7 @@ namespace MetroKapisi.UI
             delayBarValue.text = value;
             if (sameLayout) return;
             delayBarLabel.text = label;
-            float x = delayBarLabel.rectTransform.anchoredPosition.x + delayBarLabel.GetPreferredValues(label).x + barValueGap;
+            float x = delayBarLabel.rectTransform.anchoredPosition.x + delayBarLabel.GetPreferredValues(label).x + BarValueGap;
             delayBarValue.rectTransform.anchoredPosition = new Vector2(x, delayBarValue.rectTransform.anchoredPosition.y);
         }
 

@@ -317,6 +317,15 @@ namespace MetroKapisi.EditorAraclari
             text.overflowMode = TextOverflowModes.Overflow;
             text.extraPadding = true;
             text.raycastTarget = false;
+
+            // A fixed label carries the key of its line, so it follows the chosen language.
+            string key = Text(element, "anahtar");
+            if (key == null) return;
+            text.text = Loc.En(key);
+            var localized = text.gameObject.GetComponent<LocalizedText>() ?? text.gameObject.AddComponent<LocalizedText>();
+            var serialized = new SerializedObject(localized);
+            serialized.FindProperty("key").stringValue = key;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // ---------- button prefab ----------
@@ -351,6 +360,9 @@ namespace MetroKapisi.EditorAraclari
             var tint = root.gameObject.AddComponent<ButtonLabelTint>();
             SetReferences(tint, "labels", new Object[] { label });
             root.gameObject.AddComponent<ButtonHoverSelect>();
+            // Each button gets its own key when it is placed.
+            var localized = label.GetComponent<LocalizedText>();
+            if (localized != null) Object.DestroyImmediate(localized);
             var click = root.gameObject.AddComponent<ButtonClickSound>();
             SetReference(click, "clip", LoadClickSound());
 
@@ -537,7 +549,7 @@ namespace MetroKapisi.EditorAraclari
         /// <summary>Builds the working controls of a settings box and the panel script that connects them.</summary>
         public static SettingsPanel MakeSettingsPanel(RectTransform box)
         {
-            foreach (string cell in new[] { "VolumeCell", "AmbienceCell", "QualityCell", "SensitivityCell", "FullscreenCell" })
+            foreach (string cell in new[] { "VolumeCell", "AmbienceCell", "QualityCell", "SensitivityCell", "FullscreenCell", "LanguageCell" })
                 MakeFocusBand((RectTransform)box.Find(cell));
 
             var volumeRect = (RectTransform)box.Find("VolumeCell/Slider");
@@ -556,7 +568,8 @@ namespace MetroKapisi.EditorAraclari
 
             SwitchPlate ambience = MakeSwitch((RectTransform)box.Find("AmbienceCell/Switch"));
             SwitchPlate fullscreen = MakeSwitch((RectTransform)box.Find("FullscreenCell/Switch"));
-            TMP_Dropdown quality = MakeDropdown((RectTransform)box.Find("QualityCell/Dropdown"), new[] { "Düşük", "Orta", "Yüksek" });
+            SwitchPlate language = MakeSwitch((RectTransform)box.Find("LanguageCell/Switch"), true);
+            TMP_Dropdown quality = MakeDropdown((RectTransform)box.Find("QualityCell/Dropdown"), new[] { Loc.En("quality.low"), Loc.En("quality.medium"), Loc.En("quality.high") });
 
             var panel = box.gameObject.AddComponent<SettingsPanel>();
             SetReference(panel, "volumeSlider", volume);
@@ -566,20 +579,22 @@ namespace MetroKapisi.EditorAraclari
             SetReference(panel, "sensitivitySlider", sensitivity);
             SetReference(panel, "sensitivityValue", box.Find("SensitivityCell/Value").GetComponent<TMP_Text>());
             SetReference(panel, "fullscreenSwitch", fullscreen);
+            SetReference(panel, "languageSwitch", language);
 
             // Up and down walk through all rows; left and right change columns, except on the sliders (their value).
             var back = box.Find("BtnBack").GetComponent<Button>();
-            Toggle sound = ambience.Toggle, screen = fullscreen.Toggle;
+            Toggle sound = ambience.Toggle, screen = fullscreen.Toggle, tongue = language.Toggle;
             Navigate(volume, back, sound, null, null);
             Navigate(sound, volume, quality, screen, screen);
-            Navigate(quality, sound, sensitivity, back, back);
+            Navigate(quality, sound, sensitivity, tongue, tongue);
             Navigate(sensitivity, quality, screen, null, null);
-            Navigate(screen, sensitivity, back, sound, sound);
-            Navigate(back, screen, volume, quality, quality);
+            Navigate(screen, sensitivity, tongue, sound, sound);
+            Navigate(tongue, screen, back, quality, quality);
+            Navigate(back, tongue, volume, null, null);
             return panel;
         }
 
-        static SwitchPlate MakeSwitch(RectTransform rect)
+        static SwitchPlate MakeSwitch(RectTransform rect, bool alwaysLit = false)
         {
             var frame = rect.GetComponent<Image>();
             frame.raycastTarget = true;
@@ -599,6 +614,11 @@ namespace MetroKapisi.EditorAraclari
             SetReference(plate, "lightInk", off.font.material);
             SetReference(plate, "darkInk", FontAssetBuilder.Ink(off.font, off.fontSize));
             SetReference(plate, "clickSound", LoadClickSound());
+            var serialized = new SerializedObject(plate);
+            serialized.FindProperty("offX").floatValue = off.rectTransform.anchoredPosition.x;
+            serialized.FindProperty("onX").floatValue = on.rectTransform.anchoredPosition.x;
+            serialized.FindProperty("alwaysLit").boolValue = alwaysLit;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
             return plate;
         }
 

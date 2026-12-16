@@ -20,9 +20,9 @@ namespace MetroKapisi
         int sonId;
 
         static readonly string[] ItisYazilari = { "ギュッ!", "グイッ!", "ムギュッ!", "押す!" };
-        static readonly string[] ItisBalonlari = { "ムギュ…", "Uff!", "Sıkıştık!", "すみません!", "Ahh!" };
-        static readonly string[] KacirmaBalonlari = { "Ah, kaçırdım...", "Hay aksi!", "もう…" };
-        static readonly string[] BeklemeBalonlari = { "Of...", "Geç kalacağım!", "混んでる…", "Hadi ama...", "まだ?" };
+        static readonly string[] ItisBalonlari = { "ムギュ…", "say.oof", "say.squashed", "すみません!", "say.ahh" };
+        static readonly string[] KacirmaBalonlari = { "say.missed", "say.ohNo", "もう…" };
+        static readonly string[] BeklemeBalonlari = { "say.ugh", "say.late", "混んでる…", "say.comeOn", "まだ?" };
 
         public Simulasyon(DengeAyarlari ayar, int tohum) { A = ayar; rng = new System.Random(tohum); }
 
@@ -96,7 +96,7 @@ namespace MetroKapisi
             bool hepsi = true;
             for (int i = 0; i < Sv.hedefler.Length; i++) { G.hedefTamam[i] = HedefTamam(Sv.hedefler[i]); hepsi &= G.hedefTamam[i]; }
             if (!basarisiz && !hepsi) G.basarisiz = true;
-            G.sonucMetni = basarisiz ? neden : hepsi ? "Bütün hedefler tamam." : "Bazı hedefler eksik kaldı.";
+            G.sonucMetni = basarisiz ? neden : hepsi ? "result.allGoals" : "result.someMissed";
         }
 
         public float HedefIlerleme(Hedef h)
@@ -197,7 +197,7 @@ namespace MetroKapisi
                 if (d != null && d.kuyruk.Count > 0 && d.kuyruk[0].z < 0.2f) d.kuyruk[0].egimHiz += new Vector2(0, -1.2f);
                 return;
             }
-            if (o.dayaniklilik < A.itisDayaniklilik) { Popup("Yorgun!", o.x, 2.4f, o.z, "kotu"); Ses("hata"); o.itK = 0.3f; Olay(new SimOlay { tur = OlayTuru.BosItis, oyuncu = o.no, kare = kare, kapi = -1 }); return; }
+            if (o.dayaniklilik < A.itisDayaniklilik) { Popup(Loc.T("sim.tired"), o.x, 2.4f, o.z, "kotu"); Ses("hata"); o.itK = 0.3f; Olay(new SimOlay { tur = OlayTuru.BosItis, oyuncu = o.no, kare = kare, kapi = -1 }); return; }
             o.dayaniklilik -= A.itisDayaniklilik; o.dinlenmeT = A.itisDinlenme; o.itK = 0.95f;
             p.itilme += A.itisGucu / Mathf.Max(A.itisEnAzAgirlik, p.agirlik);
             p.ezilme = A.itisEzilme; p.egimHiz += new Vector2(0, -A.itisYatisDurtusu);
@@ -214,21 +214,21 @@ namespace MetroKapisi
                 o.kombo = o.komboT > 0 ? o.kombo + 1 : 1; o.komboT = A.komboSuresi; G.ist.azamiKombo = Mathf.Max(G.ist.azamiKombo, o.kombo);
                 if (o.kombo >= 2) G.ist.kusursuzItis++;
                 float carpan = 1f + A.komboCarpanArtis * Mathf.Max(0, o.kombo - 1); int odul = Mathf.RoundToInt(A.itisOdul * Mathf.Min(carpan, A.komboAzamiCarpan)); ParaEkle(odul);
-                IceriAl(p, d); Balon(p, Sec(ItisBalonlari)); Popup("+¥" + odul, d.x, 3.2f, -1.9f, "para");
+                IceriAl(p, d); Balon(p, Loc.T(Sec(ItisBalonlari))); Popup("+¥" + odul, d.x, 3.2f, -1.9f, "para");
                 foreach (var m in d.icerdekiler) m.icTekme = 1f;
                 bool sonSaniye = (tren.durum == TrenDurum.Kapaniyor || tren.durum == TrenDurum.Bindirme) && tren.kalkisSayaci < A.sonSaniyeEsik;
                 Olay(new SimOlay { tur = OlayTuru.IceriGirdi, oyuncu = o.no, kapi = d.i, yolcu = p.id, sayi = o.kombo, deger = odul, konum = new Vector3(d.x, 1.2f, -2.2f) });
-                if (sonSaniye) { Olay(new SimOlay { tur = OlayTuru.AgirCekim, deger = A.sonSaniyeAgirCekim }); Pankart("Son saniye kurtarışı!", "iyi"); Popup("+¥" + A.sonSaniyeOdul, d.x, 3.7f, -1.9f, "para"); ParaEkle(A.sonSaniyeOdul); }
+                if (sonSaniye) { Olay(new SimOlay { tur = OlayTuru.AgirCekim, deger = A.sonSaniyeAgirCekim }); Pankart(Loc.T("sim.lastSecondSave"), "iyi"); Popup("+¥" + A.sonSaniyeOdul, d.x, 3.7f, -1.9f, "para"); ParaEkle(A.sonSaniyeOdul); }
             }
         }
 
         void TekmeYap(OyuncuDurumu o, int kare)
         {
-            if (o.tekmeBekleme > 0) { Ses("hata"); Popup("Tekme hazır değil", o.x, 2.4f, o.z, "kotu"); return; }
+            if (o.tekmeBekleme > 0) { Ses("hata"); Popup(Loc.T("sim.kickNotReady"), o.x, 2.4f, o.z, "kotu"); return; }
             var d = EnYakinKapi(o);
-            if (d == null || !(tren.durum == TrenDurum.Bindirme || tren.durum == TrenDurum.Kapaniyor)) { Popup("Bir trenin kapısına bak!", o.x, 2.4f, o.z, "kotu"); Ses("hata"); return; }
-            if (d.sikisan == null && d.kuyruk.Count == 0) { Popup("Kuyruk boş", d.x, 2.4f, -1.9f, "kotu"); Ses("hata"); return; }
-            if (o.dayaniklilik < A.dayaniklilik * A.tekmeDayaniklilikOran) { Popup("Enerji yetersiz!", o.x, 2.4f, o.z, "kotu"); Ses("hata"); return; }
+            if (d == null || !(tren.durum == TrenDurum.Bindirme || tren.durum == TrenDurum.Kapaniyor)) { Popup(Loc.T("sim.faceDoor"), o.x, 2.4f, o.z, "kotu"); Ses("hata"); return; }
+            if (d.sikisan == null && d.kuyruk.Count == 0) { Popup(Loc.T("sim.queueEmpty"), d.x, 2.4f, -1.9f, "kotu"); Ses("hata"); return; }
+            if (o.dayaniklilik < A.dayaniklilik * A.tekmeDayaniklilikOran) { Popup(Loc.T("sim.noEnergy"), o.x, 2.4f, o.z, "kotu"); Ses("hata"); return; }
             int n = 0;
             foreach (var m in d.icerdekiler) { m.icTekme = A.tekmeIcTekme; m.cam = 1f + R() * 0.25f; }
             if (d.sikisan != null) { var p = d.sikisan; d.sikisan = null; TekmeyleAl(p, d, n); n++; }
@@ -244,8 +244,8 @@ namespace MetroKapisi
                 int odul = n * A.tekmeOdulBirim; ParaEkle(odul);
                 o.kombo = o.komboT > 0 ? o.kombo + n : n; o.komboT = A.komboSuresi; G.ist.azamiKombo = Mathf.Max(G.ist.azamiKombo, o.kombo);
                 G.ist.itilen += n;
-                Pankart("Tekme: " + n + " yolcu içeri sıkıştı", "iyi");
-                Popup("Tekme!", d.x, 3.2f, -1.9f, "kusursuz"); Popup("+¥" + odul, d.x, 3.7f, -1.9f, "para");
+                Pankart(Loc.F("sim.kickCount", n), "iyi");
+                Popup(Loc.T("sim.kick"), d.x, 3.2f, -1.9f, "kusursuz"); Popup("+¥" + odul, d.x, 3.7f, -1.9f, "para");
             }
         }
 
@@ -263,7 +263,7 @@ namespace MetroKapisi
             {
                 if (p.olu) continue; float dd = Mathf.Sqrt((p.x - o.x) * (p.x - o.x) + (p.z - o.z) * (p.z - o.z)); if (dd > A.dudukMenzil) continue;
                 if (p.ozellik == Ozellik.Kulaklik) { if (p.kosucu) Balon(p, "♪ ..."); continue; }
-                if (p.kosucu && p.durum == YolcuDurum.Kosucu) KosucuDurdur(p, "Durdu!");
+                if (p.kosucu && p.durum == YolcuDurum.Kosucu) KosucuDurdur(p, Loc.T("sim.stopped"));
                 else if (p.durum != YolcuDurum.Icerde && p.durum != YolcuDurum.Giris) p.egimHiz += new Vector2(p.x - o.x, p.z - o.z).normalized * 0.9f;
             }
         }
@@ -274,17 +274,17 @@ namespace MetroKapisi
             if (d != null && d.esya)
             {
                 d.esya = false; d.esyaBakildi = true; ParaEkle(A.esyaOdul); G.ist.kurtarilanEsya++;
-                Popup("Eşya kurtarıldı! +¥" + A.esyaOdul, d.x, 2.8f, -1.8f, "para"); Ses("pop", d.x); return;
+                Popup(Loc.T("sim.itemSaved") + " +¥" + A.esyaOdul, d.x, 2.8f, -1.8f, "para"); Ses("pop", d.x); return;
             }
             foreach (var p in yolcular)
-                if (!p.olu && p.kosucu && p.durum == YolcuDurum.Kosucu && Mathf.Sqrt((p.x - o.x) * (p.x - o.x) + (p.z - o.z) * (p.z - o.z)) < 2.2f) { KosucuDurdur(p, "Engellendi!"); return; }
+                if (!p.olu && p.kosucu && p.durum == YolcuDurum.Kosucu && Mathf.Sqrt((p.x - o.x) * (p.x - o.x) + (p.z - o.z) * (p.z - o.z)) < 2.2f) { KosucuDurdur(p, Loc.T("sim.blocked")); return; }
         }
 
         void ErkenKalkis(OyuncuDurumu o)
         {
             if (tren.durum != TrenDurum.Bindirme) { Ses("hata"); return; }
-            if (tren.kalkisSayaci > Sv.bekleme - A.erkenKalkisEnAz) { Popup("Daha erken!", o.x, 2.4f, o.z, "kotu"); Ses("hata"); return; }
-            Popup("Kalkış!", o.x, 2.6f, o.z); KapanmaBaslat();
+            if (tren.kalkisSayaci > Sv.bekleme - A.erkenKalkisEnAz) { Popup(Loc.T("sim.tooEarly"), o.x, 2.4f, o.z, "kotu"); Ses("hata"); return; }
+            Popup(Loc.T("sim.departNow"), o.x, 2.6f, o.z); KapanmaBaslat();
         }
 
         /* ------------------------------------------------------------ tren */
@@ -298,7 +298,7 @@ namespace MetroKapisi
                 case TrenDurum.Geliyor:
                 {
                     T.t += dt; float k = Mathf.Min(1f, T.t / A.gelisSuresi); T.x = A.gelisMesafe * Mathf.Pow(1f - k, A.gelisUs);
-                    if (!T.sariCizgiCezasi) foreach (var o in oyuncular) if (o.z < A.sariCizgiZ) { T.sariCizgiCezasi = true; G.guvenlik -= A.sariCizgiCeza; Popup("Sarı çizginin gerisine!", o.x, 2.4f, o.z, "kotu"); Ses("hata"); break; }
+                    if (!T.sariCizgiCezasi) foreach (var o in oyuncular) if (o.z < A.sariCizgiZ) { T.sariCizgiCezasi = true; G.guvenlik -= A.sariCizgiCeza; Popup(Loc.T("sim.yellowLine"), o.x, 2.4f, o.z, "kotu"); Ses("hata"); break; }
                     if (k >= 1f) { T.x = 0; T.durum = TrenDurum.Indirme; T.t = 0; Ses("zil", 0); Ses("kapi_ac", 0); InisBaslat(); Olay(new SimOlay { tur = OlayTuru.Durum, metin = "durdu" }); }
                     break;
                 }
@@ -310,7 +310,7 @@ namespace MetroKapisi
                 }
                 case TrenDurum.Bindirme:
                     T.kalkisSayaci -= dt;
-                    if (!T.melodi && T.kalkisSayaci <= A.melodiEsigi) { T.melodi = true; Ses("melodi", 0); Pankart("Kalkış melodisi: son yolcular!", ""); }
+                    if (!T.melodi && T.kalkisSayaci <= A.melodiEsigi) { T.melodi = true; Ses("melodi", 0); Pankart(Loc.T("sim.melody"), ""); }
                     if (T.kalkisSayaci <= A.tikEsigi) { int sn = Mathf.CeilToInt(T.kalkisSayaci); if (sn < T.sonTik) { T.sonTik = sn; if (sn <= 3 && sn > 0) Ses("tik"); } }
                     if (T.kalkisSayaci <= 0) KapanmaBaslat();
                     break;
@@ -377,7 +377,7 @@ namespace MetroKapisi
 
         void KapanmaBaslat()
         {
-            tren.durum = TrenDurum.Kapaniyor; Ses("kapi_uyari", 0); Pankart("Kapılar kapanıyor!", "");
+            tren.durum = TrenDurum.Kapaniyor; Ses("kapi_uyari", 0); Pankart(Loc.T("sim.doorsClosing"), "");
             foreach (var d in kapilar)
             {
                 d.sikismaT = 0; d.kapandi = false;
@@ -395,9 +395,9 @@ namespace MetroKapisi
             bool dakik = gecikme < A.dakikGecikme;
             if (dakik) { st.dakik++; ParaEkle(A.dakikOdul); G.memnuniyet = Mathf.Min(100, G.memnuniyet + A.dakikMemnuniyet); }
             bool kusursuz = gecikme < A.kusursuzGecikme && T.sikisma == 0 && tasan <= kapilar.Length && G.guvenlik >= A.kusursuzGuvenlik;
-            if (kusursuz) { st.kusursuzKalkis++; ParaEkle(A.kusursuzOdul); Pankart("Kusursuz kalkış!", "kusursuz"); Ses("kusursuz"); Olay(new SimOlay { tur = OlayTuru.AgirCekim, deger = A.kusursuzAgirCekim }); }
-            else if (dakik) { Pankart("Dakik kalkış!", "iyi"); Ses("para"); }
-            else { int sn = Mathf.Max(1, Mathf.RoundToInt(gecikme)); Pankart("Gecikme: " + sn + " sn", "uyari"); }
+            if (kusursuz) { st.kusursuzKalkis++; ParaEkle(A.kusursuzOdul); Pankart(Loc.T("sim.perfectDeparture"), "kusursuz"); Ses("kusursuz"); Olay(new SimOlay { tur = OlayTuru.AgirCekim, deger = A.kusursuzAgirCekim }); }
+            else if (dakik) { Pankart(Loc.T("sim.onTime"), "iyi"); Ses("para"); }
+            else { int sn = Mathf.Max(1, Mathf.RoundToInt(gecikme)); Pankart(Loc.F("sim.delay", sn), "uyari"); }
             foreach (var p in yolcular) if (!p.olu && p.durum == YolcuDurum.Giris) IcerideOl(p);
             T.durum = TrenDurum.Kalkiyor; T.t = 0; Ses("tren_kalkis", 0);
             Olay(new SimOlay { tur = OlayTuru.Durum, metin = "kalkiyor", deger = gecikme });
@@ -433,13 +433,13 @@ namespace MetroKapisi
                     if (d.sikismaT > A.sikisanVazgecme)
                     {
                         var p = d.sikisan; d.sikisan = null; p.durum = YolcuDurum.Kuyruk; p.kapi = d; d.kuyruk.Insert(0, p);
-                        G.memnuniyet -= A.vazgecmeCeza; G.ist.sikisma++; tren.sikisma++; Popup("Vazgeçti...", d.x, 2.6f, -1.8f, "kotu"); Ses("hata");
+                        G.memnuniyet -= A.vazgecmeCeza; G.ist.sikisma++; tren.sikisma++; Popup(Loc.T("sim.gaveUp"), d.x, 2.6f, -1.8f, "kotu"); Ses("hata");
                     }
                 }
                 else if (d.esya)
                 {
                     d.acik = A.esyaAciklik + Mathf.Sin(G.zaman * A.esyaFrekans) * A.esyaTitreme; d.esyaT += dt; d.kapandi = false;
-                    if (d.esyaT > A.esyaOtoKurtarma) { d.esya = false; G.memnuniyet -= A.esyaCeza; tren.sikisma++; Popup("Kondüktör kurtardı (gecikme!)", d.x, 2.6f, -1.8f, "kotu"); }
+                    if (d.esyaT > A.esyaOtoKurtarma) { d.esya = false; G.memnuniyet -= A.esyaCeza; tren.sikisma++; Popup(Loc.T("sim.conductor"), d.x, 2.6f, -1.8f, "kotu"); }
                 }
                 else if (d.dolu > d.kapasite + 1 && G.guvenlik < A.kilitGuvenlik) { d.acik = Mathf.Lerp(d.acik, 0.35f, dt * 4f); d.kapandi = false; }
                 else if (!d.kapandi)
@@ -454,7 +454,7 @@ namespace MetroKapisi
                             if (ic > 0 && d.dolu >= d.kapasite - 1 && R() < ic * 0.6f)
                             {
                                 d.esya = true; d.esyaT = 0; d.acik = A.esyaAciklik; tren.sikisma++;
-                                Ses("sikisma", d.x); Popup("Çanta sıkıştı! (E)", d.x, 2.8f, -1.8f, "kotu"); return;
+                                Ses("sikisma", d.x); Popup(Loc.T("sim.bagStuck"), d.x, 2.8f, -1.8f, "kotu"); return;
                             }
                         }
                         d.kapandi = true; Ses("kapi_kapan", d.x);
@@ -539,7 +539,7 @@ namespace MetroKapisi
             else if (d.dolu + p.boyut <= d.azami && d.sikisan == null)
             {
                 p.durum = YolcuDurum.Sikisti; p.kapi = d; d.sikisan = p; p.itilme = 0; d.kuyruk.Remove(p);
-                Ses("sikisma", d.x); Balon(p, "Sığmıyorum!");
+                Ses("sikisma", d.x); Balon(p, Loc.T("say.noRoom"));
             }
             else { p.durum = YolcuDurum.Kuyruk; p.kapi = d; if (!d.kuyruk.Contains(p)) d.kuyruk.Insert(0, p); d.tamDolu = true; }
         }
@@ -549,7 +549,7 @@ namespace MetroKapisi
             if (!p.kosucu) return; p.kosucu = false;
             p.durum = YolcuDurum.Engellendi; p.t3 = 0.7f; p.yuruyor = false; p.v = 0; p.egimHiz += new Vector2(Mathf.Sin(p.yon), Mathf.Cos(p.yon)) * 3.5f;
             G.ist.durdurulanKosucu++; ParaEkle(A.kosucuOdul); Popup("+¥" + A.kosucuOdul, p.x, 2.0f, p.z, "para");
-            Popup(neden, p.x, 2.4f, p.z); Balon(p, Sec(KacirmaBalonlari)); Ses("pop", p.x);
+            Popup(neden, p.x, 2.4f, p.z); Balon(p, Loc.T(Sec(KacirmaBalonlari))); Ses("pop", p.x);
         }
 
         void YolcuAdim(Yolcu p, float dt)
@@ -571,7 +571,7 @@ namespace MetroKapisi
                     float kx = Mathf.Sin(p.t * 0.9f + p.id * 1.7f) * 0.05f, kz = Mathf.Cos(p.t * 0.7f + p.id * 2.3f) * 0.04f;
                     if (Yuru(p, q.x + kx, q.y + kz, hiz, dt, true)) p.yon = Mathf.PI;
                     else if (p.v < 0.5f) p.yon = Mathf.LerpAngle(p.yon * Mathf.Rad2Deg, 180f, dt * 6f) * Mathf.Deg2Rad;
-                    if (p.sira > 4) { p.t2 -= dt; if (p.t2 <= 0) { p.t2 = Ar(8f, 16f); if (R() < 0.25f) Balon(p, Sec(BeklemeBalonlari)); } }
+                    if (p.sira > 4) { p.t2 -= dt; if (p.t2 <= 0) { p.t2 = Ar(8f, 16f); if (R() < 0.25f) Balon(p, Loc.T(Sec(BeklemeBalonlari))); } }
                     break;
                 }
                 case YolcuDurum.Dolanma:
@@ -599,7 +599,7 @@ namespace MetroKapisi
                 case YolcuDurum.Kosucu:
                 {
                     var d = p.kapi; bool durdu = false;
-                    foreach (var o in oyuncular) if (Mathf.Sqrt((p.x - o.x) * (p.x - o.x) + (p.z - o.z) * (p.z - o.z)) < A.kosucuDurdurmaMesafe) { KosucuDurdur(p, "Engellendi!"); durdu = true; break; }
+                    foreach (var o in oyuncular) if (Mathf.Sqrt((p.x - o.x) * (p.x - o.x) + (p.z - o.z) * (p.z - o.z)) < A.kosucuDurdurmaMesafe) { KosucuDurdur(p, Loc.T("sim.blocked")); durdu = true; break; }
                     if (durdu) break;
                     if (Yuru(p, d.x, -1.95f, hiz, dt, false, A.kosucuIvme))
                     {
@@ -608,9 +608,9 @@ namespace MetroKapisi
                         else if (st == TrenDurum.Kapaniyor && !d.kapandi && d.sikisan == null && d.dolu + p.boyut <= d.azami)
                         {
                             p.durum = YolcuDurum.Sikisti; d.sikisan = p; p.itilme = 0; d.acik = Mathf.Max(d.acik, 0.5f); d.sikismaT = 0;
-                            Pankart("Son saniye koşucusu!", "uyari"); G.memnuniyet -= A.kosucuSikismaCeza; G.ist.sikisma++; tren.sikisma++; Ses("sikisma", d.x);
+                            Pankart(Loc.T("sim.lastSecondRunner"), "uyari"); G.memnuniyet -= A.kosucuSikismaCeza; G.ist.sikisma++; tren.sikisma++; Ses("sikisma", d.x);
                         }
-                        else { p.kapi = null; KuyrugaAta(p); Balon(p, Sec(KacirmaBalonlari)); }
+                        else { p.kapi = null; KuyrugaAta(p); Balon(p, Loc.T(Sec(KacirmaBalonlari))); }
                     }
                     break;
                 }
@@ -680,15 +680,15 @@ namespace MetroKapisi
             if (kalabalik >= 1f)
             {
                 G.memnuniyet -= A.kalabalikMemnuniyet * dt; G.guvenlik -= A.kalabalikGuvenlik * dt; G.kalabalikT += dt;
-                if (G.kalabalikT > A.kalabalikBasarisizlik) { SeviyeBitir(true, "Peron aşırı doldu."); return; }
+                if (G.kalabalikT > A.kalabalikBasarisizlik) { SeviyeBitir(true, "result.overcrowded"); return; }
             }
             else G.kalabalikT = Mathf.Max(0, G.kalabalikT - dt);
             int tasan = 0; foreach (var d in kapilar) tasan += d.Tasan;
             if (st == TrenDurum.Bindirme || st == TrenDurum.Kapaniyor) G.guvenlik -= Mathf.Min(A.tasmaGuvenlikAzami, tasan * A.tasmaGuvenlikHiz) * dt;
             if (tasan <= 2) G.guvenlik = Mathf.Min(100, G.guvenlik + A.sakinGuvenlik * dt);
             if (kalabalik < 0.6f && !(st == TrenDurum.Kapaniyor && tren.kalkisSayaci < 0)) G.memnuniyet = Mathf.Min(100, G.memnuniyet + A.sakinMemnuniyet * dt);
-            if (G.memnuniyet <= 0) { G.memnuniyet = 0; SeviyeBitir(true, "Yolcu memnuniyeti sıfırlandı."); }
-            else if (G.guvenlik <= 0) { G.guvenlik = 0; SeviyeBitir(true, "Güvenlik sıfırlandı."); }
+            if (G.memnuniyet <= 0) { G.memnuniyet = 0; SeviyeBitir(true, "result.noSatisfaction"); }
+            else if (G.guvenlik <= 0) { G.guvenlik = 0; SeviyeBitir(true, "result.noSafety"); }
         }
     }
 }

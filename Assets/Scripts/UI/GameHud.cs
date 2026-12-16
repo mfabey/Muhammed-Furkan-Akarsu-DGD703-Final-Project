@@ -180,7 +180,7 @@ namespace MetroKapisi.UI
             if (wanted == View.Pause)
             {
                 pauseClock.text = UiFormat.Clock(sim.G.saat);
-                pauseTrainCount.text = "Tren " + Mathf.Min(sim.G.trenSayaci + 1, sim.Vd.trenSayisi) + "/" + sim.Vd.trenSayisi;
+                pauseTrainCount.text = Loc.F("train.count", Mathf.Min(sim.G.trenSayaci + 1, sim.Vd.trenSayisi), sim.Vd.trenSayisi);
             }
             if (wanted == View.Result) result.Show(sim);
             Select(wanted == View.Pause ? (from == View.Settings ? settingsButton : resumeButton) : wanted == View.Settings ? settingsPanel.First : null);

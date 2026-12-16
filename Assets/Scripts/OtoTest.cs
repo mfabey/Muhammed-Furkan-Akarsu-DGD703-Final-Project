@@ -241,9 +241,9 @@ namespace MetroKapisi
                 case OlayTuru.Duduk: duduk++; Sonra(on + "duduk", 0.05f); break;
                 case OlayTuru.Popup:
                     if (e.sinif == "jp") popJp++;
-                    if (e.metin == "Kalkış!") erkenKalkis++;
-                    if (e.metin != null && e.metin.StartsWith("Çanta sıkıştı")) { var kx = e.konum.x; Sonra("esya_sikisti", 0.5f, () => Bak(new Vector3(kx + 1.3f, 1.4f, -0.7f), new Vector3(kx, 1.1f, -2.25f), 44f)); }
-                    if (e.metin != null && e.metin.StartsWith("Eşya kurtarıldı")) Sonra("esya_kurtarildi", 0.1f);
+                    if (e.metin == Loc.T("sim.departNow")) erkenKalkis++;
+                    if (e.metin != null && e.metin == Loc.T("sim.bagStuck")) { var kx = e.konum.x; Sonra("esya_sikisti", 0.5f, () => Bak(new Vector3(kx + 1.3f, 1.4f, -0.7f), new Vector3(kx, 1.1f, -2.25f), 44f)); }
+                    if (e.metin != null && e.metin.StartsWith(Loc.T("sim.itemSaved"))) Sonra("esya_kurtarildi", 0.1f);
                     if (e.metin == "+¥" + sim.A.kosucuOdul) Sonra("kosucu_durdu", 0.15f);
                     break;
             }

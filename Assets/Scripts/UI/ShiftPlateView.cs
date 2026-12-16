@@ -57,8 +57,8 @@ namespace MetroKapisi.UI
             shownStats = state.ist;
             shownLevel = state.seviye;
 
-            FitLevelName(sim.Sv.ad);
-            shiftName.text = sim.Vd.ad;
+            FitLevelName(Loc.T(sim.Sv.ad));
+            shiftName.text = Loc.T(sim.Vd.ad);
             RefreshMoney(state.para, restart);
             SetGauge(satisfactionValue, satisfactionFill, state.memnuniyet);
             SetGauge(safetyValue, safetyFill, state.guvenlik);
@@ -67,7 +67,7 @@ namespace MetroKapisi.UI
 
         /// <summary>
         /// The level name shares its row with the earnings. A name that does not fit beside them
-        /// ("Son Saniye Koşucuları") is set smaller on two lines and the shift name moves down.
+        /// ("Last-Second Runners") is set smaller on two lines and the shift name moves down.
         /// </summary>
         void FitLevelName(string content)
         {

@@ -39,16 +39,10 @@ namespace MetroKapisi.UI
 
         [SerializeField] float dimAlpha = 0.3f;
 
-        float actionGap, keyPadding, doorGap;
-        string shownAction, shownKey, shownDoor;
+        // Spacing of the prompt row. Fixed, because the words change with the language.
+        const float ActionGap = 28f, KeyPadding = 24f, DoorGap = 20f;
 
-        void Awake()
-        {
-            // Spacing of the prompt row, measured on the layout as it was built ("İt" + "Boşluk").
-            actionGap = actionKeyPlate.rectTransform.anchoredPosition.x - action.rectTransform.anchoredPosition.x - action.GetPreferredValues(action.text).x;
-            keyPadding = actionKeyPlate.rectTransform.sizeDelta.x - actionKey.GetPreferredValues(actionKey.text).x;
-            doorGap = doorValue.rectTransform.anchoredPosition.x - doorLabel.rectTransform.anchoredPosition.x - doorLabel.GetPreferredValues(doorLabel.text).x;
-        }
+        string shownAction, shownKey, shownDoor;
 
         public void Refresh(Simulasyon sim, int localPlayer)
         {
@@ -71,14 +65,14 @@ namespace MetroKapisi.UI
         void RefreshPrompt(Simulasyon sim, OyuncuDurumu player)
         {
             Kapi door = sim.EnYakinKapi(player);
-            string word = "İt", key = "Boşluk";
+            string word = Loc.T("action.push"), key = Loc.T("key.space");
             bool live = false;
             float push = 0f;
             if (door != null)
             {
-                if (door.esya) { word = "Kurtar"; key = "E"; live = true; }
+                if (door.esya) { word = Loc.T("action.rescue"); key = "E"; live = true; }
                 else if (door.sikisan != null) { live = true; push = door.sikisan.itilme; }
-                else if (door.kuyruk.Count > 0 && player.tekmeBekleme <= 0f && sim.tren.durum != TrenDurum.Indirme) { word = "Tekmele"; key = "C"; live = true; }
+                else if (door.kuyruk.Count > 0 && player.tekmeBekleme <= 0f && sim.tren.durum != TrenDurum.Indirme) { word = Loc.T("action.kick"); key = "C"; live = true; }
             }
 
             if (word != shownAction || key != shownKey)
@@ -87,8 +81,8 @@ namespace MetroKapisi.UI
                 action.text = word;
                 actionKey.text = key;
                 var plate = actionKeyPlate.rectTransform;
-                plate.anchoredPosition = new Vector2(action.rectTransform.anchoredPosition.x + action.GetPreferredValues(word).x + actionGap, plate.anchoredPosition.y);
-                plate.sizeDelta = new Vector2(actionKey.GetPreferredValues(key).x + keyPadding, plate.sizeDelta.y);
+                plate.anchoredPosition = new Vector2(action.rectTransform.anchoredPosition.x + action.GetPreferredValues(word).x + ActionGap, plate.anchoredPosition.y);
+                plate.sizeDelta = new Vector2(actionKey.GetPreferredValues(key).x + KeyPadding, plate.sizeDelta.y);
             }
             SetAlpha(action, live ? 1f : dimAlpha);
             SetAlpha(actionKeyPlate, live ? 1f : dimAlpha);
@@ -101,12 +95,12 @@ namespace MetroKapisi.UI
             }
             if (hasDoor)
             {
-                string label = "Kapı " + (door.i + 1);
+                string label = Loc.F("hud.door", door.i + 1);
                 if (label != shownDoor)
                 {
                     shownDoor = label;
                     doorLabel.text = label;
-                    doorValue.rectTransform.anchoredPosition = new Vector2(doorLabel.rectTransform.anchoredPosition.x + doorLabel.GetPreferredValues(label).x + doorGap, doorValue.rectTransform.anchoredPosition.y);
+                    doorValue.rectTransform.anchoredPosition = new Vector2(doorLabel.rectTransform.anchoredPosition.x + doorLabel.GetPreferredValues(label).x + DoorGap, doorValue.rectTransform.anchoredPosition.y);
                 }
                 doorValue.text = door.dolu + "/" + door.kapasite;
                 doorValue.color = door.Tasan > 0 ? UiPalette.Red : UiPalette.White;
