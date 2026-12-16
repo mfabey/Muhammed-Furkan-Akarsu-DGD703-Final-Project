@@ -11,6 +11,6 @@ namespace MetroKapisi
         public Vector3 konum;
         public int kapi, yolcu, oyuncu, sayi, kare;
         public float deger;
-        public string metin, metin2, sinif;
+        public string metin, sinif;
     }
 }

@@ -17,7 +17,6 @@ namespace MetroKapisi.UI
         [Header("Header")]
         [SerializeField] Image header;
         [SerializeField] TMP_Text result;
-        [SerializeField] TMP_Text resultJp;
         [SerializeField] TMP_Text level;
         [SerializeField] TMP_Text day;
         [SerializeField] TMP_Text reason;
@@ -39,7 +38,6 @@ namespace MetroKapisi.UI
         [SerializeField] Button nextButton;
         [SerializeField] Button mainButton;
         [SerializeField] TMP_Text mainLabel;
-        [SerializeField] TMP_Text mainLabelJp;
 
         [SerializeField] float rowStep = 0.08f;
         [SerializeField] float countTime = 0.3f;
@@ -74,10 +72,9 @@ namespace MetroKapisi.UI
             Color ink = red ? UiPalette.White : UiPalette.Black;
             header.color = red ? UiPalette.Red : UiPalette.Green;
             result.text = shiftBreak ? "Vardiya bitti" : won ? "Seviye tamam" : "Seviye başarısız";
-            resultJp.text = shiftBreak ? "" : won ? "終点" : "回送";
             level.text = sim.Sv.ad;
             day.text = sim.Sv.gun;
-            result.color = resultJp.color = level.color = day.color = ink;
+            result.color = level.color = day.color = ink;
             if (shiftBreak)
             {
                 Vardiya[] shifts = sim.Sv.vardiyalar;
@@ -107,7 +104,6 @@ namespace MetroKapisi.UI
             retryActions.SetActive(!next);
             MainContinues = shiftBreak;
             mainLabel.text = shiftBreak ? "Devam et" : "Tekrar oyna";
-            mainLabelJp.text = shiftBreak ? "再開" : "もう一度";
 
             Reveal(stats, state.para);
         }

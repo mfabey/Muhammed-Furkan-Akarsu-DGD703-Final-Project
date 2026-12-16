@@ -11,18 +11,17 @@ namespace MetroKapisi.UI
     [RequireComponent(typeof(CanvasGroup))]
     public class BannerSign : MonoBehaviour
     {
-        [SerializeField] TMP_Text japanese;
-        [SerializeField] TMP_Text turkish;
+        [SerializeField] TMP_Text message;
         [SerializeField] float hold = 1.6f;
         [SerializeField] float hiddenY = 16f;
-        [SerializeField] float padding = 36f;
+        [SerializeField] float padding = 30f;
         [SerializeField] float minWidth = 240f;
         [Tooltip("Wider than this and the banner would touch the boards at 16:10.")]
         [SerializeField] float maxWidth = 420f;
 
         RectTransform rect;
         CanvasGroup group;
-        float restY, japaneseSize, turkishSize;
+        float restY;
         Sequence sequence;
 
         public int ShowCount { get; private set; }
@@ -33,19 +32,16 @@ namespace MetroKapisi.UI
             rect = (RectTransform)transform;
             group = GetComponent<CanvasGroup>();
             restY = rect.anchoredPosition.y;
-            japaneseSize = japanese.fontSize;
-            turkishSize = turkish.fontSize;
             group.alpha = 0f;
         }
 
         /// <summary>kind is the class of the game event: iyi, uyari, kusursuz or empty.</summary>
-        public void Show(string japaneseLine, string turkishLine, string kind)
+        public void Show(string line, string kind)
         {
             Clear();
             ShowCount++;
-            japanese.text = japaneseLine;
-            turkish.text = turkishLine;
-            japanese.color = kind == "uyari" ? UiPalette.Red : UiPalette.Black;
+            message.text = line;
+            message.color = kind == "uyari" ? UiPalette.Red : UiPalette.Black;
             Fit();
 
             group.alpha = 1f;
@@ -58,18 +54,26 @@ namespace MetroKapisi.UI
             sequence.OnComplete(() => group.alpha = 0f);
         }
 
-        /// <summary>The plate is as wide as its longest line; lines that would not fit get a smaller size.</summary>
+        /// <summary>The plate is as wide as its line; a line that would not fit wraps and the plate grows downwards.</summary>
         void Fit()
         {
             float inner = maxWidth - padding * 2f;
-            japanese.fontSize = japaneseSize;
-            turkish.fontSize = turkishSize;
-            float japaneseWidth = japanese.GetPreferredValues(japanese.text).x;
-            if (japaneseWidth > inner) { japanese.fontSize = japaneseSize * inner / japaneseWidth; japaneseWidth = inner; }
-            float turkishWidth = turkish.GetPreferredValues(turkish.text).x;
-            if (turkishWidth > inner) { turkish.fontSize = turkishSize * inner / turkishWidth; turkishWidth = inner; }
-            float width = Mathf.Clamp(Mathf.Max(japaneseWidth, turkishWidth) + padding * 2f, minWidth, maxWidth);
-            rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+            message.textWrappingMode = TextWrappingModes.NoWrap;
+            Vector2 size = message.GetPreferredValues(message.text);
+            if (size.x > inner)
+            {
+                message.textWrappingMode = TextWrappingModes.Normal;
+                size = message.GetPreferredValues(message.text, inner, 0f);
+                size.x = inner;
+            }
+            float width = Mathf.Clamp(size.x + padding * 2f, minWidth, maxWidth);
+            float height = size.y + padding * 2f;
+            rect.sizeDelta = new Vector2(width, height);
+            RectTransform line = message.rectTransform;
+            line.anchorMin = Vector2.zero;
+            line.anchorMax = Vector2.one;
+            line.offsetMin = new Vector2(padding, padding * 0.5f);
+            line.offsetMax = new Vector2(-padding, -padding * 0.5f);
         }
 
         /// <summary>Removes the banner at once (pause and result boards use its place).</summary>

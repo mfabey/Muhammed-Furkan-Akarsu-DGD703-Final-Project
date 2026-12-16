@@ -51,7 +51,7 @@
    "weight": 600,
    "tmpAsset": "Murecho_SemiBold_SDF",
    "licence": "SIL OFL 1.1, Murecho_License.txt",
-   "use": "Japonca ikinci satırlar, hedef satırları, istatistik etiketleri, vardiya adı"
+   "use": "Hedef satırları, istatistik etiketleri, vardiya adı"
   },
   "number": {
    "file": "MPLUS2_ExtraBold.ttf",
@@ -274,15 +274,13 @@
     "yukseklik": 220,
     "pixelsPerUnitMultiplier": 1.0,
     "bant": 40,
-    "yazi": "Murecho_ExtraBold_SDF 100, sol 40 üst 22",
-    "japonca": "Murecho_SemiBold_SDF 34, sol 44 üst 132"
+    "yazi": "Murecho_ExtraBold_SDF 100, sol 40 üst 22"
    },
    "ikincil": {
     "yukseklik": 140,
     "pixelsPerUnitMultiplier": 1.5,
     "bant": 26.7,
-    "yazi": "Murecho_ExtraBold_SDF 56, sol 40 üst 18",
-    "japonca": "Murecho_SemiBold_SDF 28, sol 42 üst 84"
+    "yazi": "Murecho_ExtraBold_SDF 56, sol 40 üst 18"
    },
    "cikis": {
     "yukseklik": 140,
@@ -309,16 +307,6 @@
    "Settings": [
     "Geri"
    ]
-  },
-  "japaneseSecondLine": {
-   "Oyna": "プレイ",
-   "Ayarlar": "設定",
-   "Çıkış": "出口 (sarı blokta)",
-   "Devam et": "再開",
-   "Ana menü": "メインメニュー",
-   "Tekrar oyna": "もう一度",
-   "Sonraki bölüm": "次のステージ",
-   "Geri": "戻る"
   },
   "icons": "Menü düğmelerinde ikon yok.",
   "navigation": "Explicit: Oyna seçili başlar (EventSystem.firstSelectedGameObject). Pause'da Devam et, oyun sonunda ana düğme."
@@ -394,14 +382,12 @@
  "importNotes": "Texture Type: Sprite (2D and UI), PPU 100, Mesh Type Full Rect. Max Size: sprites içinde her biri için yazılı (32-256), arka planlar 2048. Sliced olanlar Image Type Sliced + Fill Center.",
  "title": {
   "metin": "Passenger Pusher",
-  "japonca": "押し屋",
   "font": "Murecho_ExtraBold_SDF 104",
   "levha": "TitleBoard, ekranlar.Screen_MainMenu içinde",
   "nefes": "TitleBreathing: DOScale 1 -> 1.03, 1.6 sn, InOutSine, Yoyo (flow testindeki 1.000..1.030 korunur)"
  },
  "panelTitle": {
   "font": "Murecho_ExtraBold_SDF 60 emaye beyazı",
-  "japonca": "Murecho_SemiBold_SDF 28",
   "konum": "kutunun içinde sol 50 üst 22, altında 4 px bölme çizgisi"
  },
  "anchorConvention": {
@@ -500,7 +486,7 @@
        ],
        "anchoredPosition": [
         40,
-        -30
+        -44
        ],
        "size": [
         474,
@@ -508,38 +494,11 @@
        ],
        "referansKonum_solUst": [
         40,
-        30
+        44
        ],
        "metin": "İlk tren yaklaşıyor",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 56,
-       "renk": "#F7F6FB",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "StatusJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        44,
-        -98
-       ],
-       "size": [
-        226,
-        28
-       ],
-       "referansKonum_solUst": [
-        44,
-        98
-       ],
-       "metin": "電車がまいります",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 28,
        "renk": "#F7F6FB",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -554,7 +513,7 @@
        ],
        "anchoredPosition": [
         -40,
-        -24
+        -32
        ],
        "size": [
         237,
@@ -929,7 +888,7 @@
        ],
        "anchoredPosition": [
         206,
-        -40
+        -37
        ],
        "size": [
         960,
@@ -938,29 +897,6 @@
        "metin": "Passenger Pusher",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 104,
-       "renk": "#1C1E18",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "TitleJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        210,
-        -132
-       ],
-       "size": [
-        104,
-        34
-       ],
-       "metin": "押し屋",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 34,
        "renk": "#1C1E18",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -1234,7 +1170,7 @@
          ],
          "anchoredPosition": [
           40,
-          -12
+          -40
          ],
          "size": [
           247,
@@ -1243,29 +1179,6 @@
          "metin": "Oyna",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 100,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          44,
-          -140
-         ],
-         "size": [
-          104,
-          34
-         ],
-         "metin": "プレイ",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 34,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -1331,7 +1244,7 @@
          ],
          "anchoredPosition": [
           40,
-          -10
+          -32
          ],
          "size": [
           195,
@@ -1340,29 +1253,6 @@
          "metin": "Ayarlar",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 56,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          42,
-          -76
-         ],
-         "size": [
-          58,
-          28
-         ],
-         "metin": "設定",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 28,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -1428,7 +1318,7 @@
          ],
          "anchoredPosition": [
           20,
-          -20
+          -14
          ],
          "size": [
           92,
@@ -1436,7 +1326,7 @@
          ],
          "referansKonum_solUst": [
           20,
-          20
+          14
          ],
          "renk": "#F2D01F",
          "gorev": "Sarı çıkış bloğu (gerçek istasyondaki 出口 levhası)",
@@ -1480,7 +1370,7 @@
          ],
          "anchoredPosition": [
           136,
-          -18
+          -32
          ],
          "size": [
           127,
@@ -1488,7 +1378,7 @@
          ],
          "referansKonum_solUst": [
           136,
-          18
+          32
          ],
          "metin": "Çıkış",
          "font": "Murecho_ExtraBold_SDF",
@@ -1663,7 +1553,7 @@
        ],
        "anchoredPosition": [
         206,
-        -40
+        -37
        ],
        "size": [
         960,
@@ -1672,29 +1562,6 @@
        "metin": "Passenger Pusher",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 104,
-       "renk": "#1C1E18",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "TitleJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        210,
-        -132
-       ],
-       "size": [
-        104,
-        34
-       ],
-       "metin": "押し屋",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 34,
        "renk": "#1C1E18",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -1991,7 +1858,7 @@
        ],
        "anchoredPosition": [
         50,
-        -14
+        -26
        ],
        "size": [
         190,
@@ -2000,29 +1867,6 @@
        "metin": "Ayarlar",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 52,
-       "renk": "#F7F6FB",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "TitleJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        54,
-        -70
-       ],
-       "size": [
-        48,
-        24
-       ],
-       "metin": "設定",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 24,
        "renk": "#F7F6FB",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -2152,7 +1996,7 @@
          ],
          "anchoredPosition": [
           30,
-          -14
+          -24
          ],
          "size": [
           320,
@@ -2161,29 +2005,6 @@
          "metin": "Ses",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 36,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          32,
-          -54
-         ],
-         "size": [
-          120,
-          24
-         ],
-         "metin": "音量",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 22,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -2198,7 +2019,7 @@
          ],
          "anchoredPosition": [
           -30,
-          -12
+          -22
          ],
          "size": [
           160,
@@ -2356,7 +2177,7 @@
          ],
          "anchoredPosition": [
           30,
-          -34
+          -42
          ],
          "size": [
           250,
@@ -2365,29 +2186,6 @@
          "metin": "Ortam sesi",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 36,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          32,
-          -80
-         ],
-         "size": [
-          160,
-          26
-         ],
-         "metin": "環境音",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 22,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -2546,7 +2344,7 @@
          ],
          "anchoredPosition": [
           30,
-          -34
+          -42
          ],
          "size": [
           200,
@@ -2555,29 +2353,6 @@
          "metin": "Kalite",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 36,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          32,
-          -80
-         ],
-         "size": [
-          100,
-          26
-         ],
-         "metin": "画質",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 22,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -2717,7 +2492,7 @@
          ],
          "anchoredPosition": [
           30,
-          -14
+          -24
          ],
          "size": [
           320,
@@ -2726,29 +2501,6 @@
          "metin": "Fare hassasiyeti",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 36,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          32,
-          -54
-         ],
-         "size": [
-          120,
-          24
-         ],
-         "metin": "感度",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 22,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -2763,7 +2515,7 @@
          ],
          "anchoredPosition": [
           -30,
-          -12
+          -22
          ],
          "size": [
           160,
@@ -2921,7 +2673,7 @@
          ],
          "anchoredPosition": [
           30,
-          -34
+          -42
          ],
          "size": [
           250,
@@ -2930,29 +2682,6 @@
          "metin": "Tam ekran",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 36,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          32,
-          -80
-         ],
-         "size": [
-          160,
-          26
-         ],
-         "metin": "全画面",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 22,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -3094,7 +2823,7 @@
          ],
          "anchoredPosition": [
           40,
-          -10
+          -40
          ],
          "size": [
           112,
@@ -3103,29 +2832,6 @@
          "metin": "Geri",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 56,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          42,
-          -74
-         ],
-         "size": [
-          58,
-          28
-         ],
-         "metin": "戻る",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 28,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -3296,7 +3002,7 @@
        ],
        "anchoredPosition": [
         206,
-        -40
+        -37
        ],
        "size": [
         960,
@@ -3305,29 +3011,6 @@
        "metin": "Passenger Pusher",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 104,
-       "renk": "#1C1E18",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "TitleJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        210,
-        -132
-       ],
-       "size": [
-        104,
-        34
-       ],
-       "metin": "押し屋",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 34,
        "renk": "#1C1E18",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -3709,7 +3392,7 @@
        ],
        "anchoredPosition": [
         156,
-        -44
+        -68
        ],
        "size": [
         118,
@@ -3717,38 +3400,11 @@
        ],
        "referansKonum_solUst": [
         156,
-        44
+        68
        ],
        "metin": "Kalkışa",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 34,
-       "renk": "#F7F6FB",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "DepartLabelJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        156,
-        -86
-       ],
-       "size": [
-        90,
-        22
-       ],
-       "referansKonum_solUst": [
-        156,
-        86
-       ],
-       "metin": "発車まで",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 22,
        "renk": "#F7F6FB",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -3923,33 +3579,6 @@
        "metin": "0,0 sn",
        "font": "MPLUS2_ExtraBold_SDF",
        "punto": 26,
-       "renk": "#F7F6FB",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "DelayJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        262,
-        -208
-       ],
-       "size": [
-        42,
-        20
-       ],
-       "referansKonum_solUst": [
-        262,
-        208
-       ],
-       "metin": "遅れ",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 20,
        "renk": "#F7F6FB",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -4415,33 +4044,6 @@
        "metin": "Hedefler",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 24,
-       "renk": "#1C1E18",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "GoalsLabelJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        150,
-        -232
-       ],
-       "size": [
-        42,
-        20
-       ],
-       "referansKonum_solUst": [
-        150,
-        232
-       ],
-       "metin": "目標",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 20,
        "renk": "#1C1E18",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -5647,7 +5249,7 @@
        ],
        "anchoredPosition": [
         156,
-        -44
+        -68
        ],
        "size": [
         118,
@@ -5655,38 +5257,11 @@
        ],
        "referansKonum_solUst": [
         156,
-        44
+        68
        ],
        "metin": "Kalkışa",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 34,
-       "renk": "#F7F6FB",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "DepartLabelJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        156,
-        -86
-       ],
-       "size": [
-        90,
-        22
-       ],
-       "referansKonum_solUst": [
-        156,
-        86
-       ],
-       "metin": "発車まで",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 22,
        "renk": "#F7F6FB",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -5884,33 +5459,6 @@
          "metin": "+1,8 sn",
          "font": "MPLUS2_ExtraBold_SDF",
          "punto": 26,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "DelayJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          270,
-          -14
-         ],
-         "size": [
-          42,
-          20
-         ],
-         "referansKonum_solUst": [
-          270,
-          14
-         ],
-         "metin": "遅れ",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 20,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -6299,33 +5847,6 @@
        "metin": "Hedefler",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 24,
-       "renk": "#1C1E18",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "GoalsLabelJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        150,
-        -232
-       ],
-       "size": [
-        42,
-        20
-       ],
-       "referansKonum_solUst": [
-        150,
-        232
-       ],
-       "metin": "目標",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 20,
        "renk": "#1C1E18",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -7378,8 +6899,8 @@
       -64
      ],
      "size": [
-      361,
-      130
+      420,
+      96
      ],
      "referansKonum_solUst": [
       909.5,
@@ -7388,10 +6909,10 @@
      "sprite": "UI_Panel_SignWhite.png",
      "imageType": "Sliced",
      "renk": "#FFFFFF",
-     "gorev": "Geçici pankart (oyunun Japonca sözcüğü + Türkçe satır). 'uyari' sınıfında kırmızı düz renk, beyaz yazı.",
+     "gorev": "Geçici pankart, oyun dilinde tek satır (uzunsa iki). 'uyari' sınıfında kırmızı yazı.",
      "cocuklar": [
       {
-       "ad": "Jp",
+       "ad": "Text",
        "tur": "TextMeshProUGUI",
        "anchor": "top-left",
        "pivot": [
@@ -7400,48 +6921,21 @@
        ],
        "anchoredPosition": [
         36,
-        -26
+        -30
        ],
        "size": [
-        282,
-        40
+        348,
+        36
        ],
        "referansKonum_solUst": [
         36,
-        26
-       ],
-       "metin": "発車メロディー",
-       "font": "Murecho_ExtraBold_SDF",
-       "punto": 40,
-       "renk": "#1C1E18",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "Tr",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        36,
-        -80
-       ],
-       "size": [
-        291,
-        22
-       ],
-       "referansKonum_solUst": [
-        36,
-        80
+        30
        ],
        "metin": "Kalkış melodisi: son yolcular!",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 22,
+       "font": "Murecho_ExtraBold_SDF",
+       "punto": 30,
        "renk": "#1C1E18",
-       "hiza": "Left + Middle",
+       "hiza": "Center + Middle",
        "wrapping": "kapalı"
       }
      ]
@@ -7554,7 +7048,7 @@
          ],
          "anchoredPosition": [
           40,
-          -28
+          -45
          ],
          "size": [
           487,
@@ -7562,38 +7056,11 @@
          ],
          "referansKonum_solUst": [
           40,
-          28
+          45
          ],
          "metin": "Sefer bekletiliyor",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 60,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "StatusJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          44,
-          -100
-         ],
-         "size": [
-          170,
-          28
-         ],
-         "referansKonum_solUst": [
-          44,
-          100
-         ],
-         "metin": "運転見合わせ",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 28,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -7712,7 +7179,7 @@
          ],
          "anchoredPosition": [
           40,
-          -12
+          -40
          ],
          "size": [
           447,
@@ -7721,29 +7188,6 @@
          "metin": "Devam et",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 100,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          44,
-          -140
-         ],
-         "size": [
-          70,
-          34
-         ],
-         "metin": "再開",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 34,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -7809,7 +7253,7 @@
          ],
          "anchoredPosition": [
           40,
-          -10
+          -32
          ],
          "size": [
           195,
@@ -7818,29 +7262,6 @@
          "metin": "Ayarlar",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 56,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          42,
-          -76
-         ],
-         "size": [
-          58,
-          28
-         ],
-         "metin": "設定",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 28,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -7906,7 +7327,7 @@
          ],
          "anchoredPosition": [
           40,
-          -10
+          -32
          ],
          "size": [
           268,
@@ -7915,29 +7336,6 @@
          "metin": "Ana menü",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 56,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          42,
-          -76
-         ],
-         "size": [
-          198,
-          28
-         ],
-         "metin": "メインメニュー",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 28,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -8326,33 +7724,6 @@
        "metin": "Hedefler",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 24,
-       "renk": "#1C1E18",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "GoalsLabelJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        150,
-        -232
-       ],
-       "size": [
-        42,
-        20
-       ],
-       "referansKonum_solUst": [
-        150,
-        232
-       ],
-       "metin": "目標",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 20,
        "renk": "#1C1E18",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -8798,7 +8169,7 @@
          ],
          "anchoredPosition": [
           40,
-          -22
+          -37
          ],
          "size": [
           372,
@@ -8806,38 +8177,11 @@
          ],
          "referansKonum_solUst": [
           40,
-          22
+          37
          ],
          "metin": "Seviye tamam",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 56,
-         "renk": "#1C1E18",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "ResultJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          44,
-          -88
-         ],
-         "size": [
-          58,
-          28
-         ],
-         "referansKonum_solUst": [
-          44,
-          88
-         ],
-         "metin": "終点",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 28,
          "renk": "#1C1E18",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -8972,33 +8316,6 @@
        "metin": "Hedefler",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 24,
-       "renk": "#F7F6FB",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "GoalsLabelJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        164,
-        -230
-       ],
-       "size": [
-        42,
-        20
-       ],
-       "referansKonum_solUst": [
-        164,
-        230
-       ],
-       "metin": "目標",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 20,
        "renk": "#F7F6FB",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -9889,7 +9206,7 @@
          ],
          "anchoredPosition": [
           40,
-          -12
+          -40
          ],
          "size": [
           691,
@@ -9898,29 +9215,6 @@
          "metin": "Sonraki bölüm",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 100,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          44,
-          -140
-         ],
-         "size": [
-          206,
-          34
-         ],
-         "metin": "次のステージ",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 34,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -9986,7 +9280,7 @@
          ],
          "anchoredPosition": [
           40,
-          -10
+          -32
          ],
          "size": [
           318,
@@ -9995,29 +9289,6 @@
          "metin": "Tekrar oyna",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 56,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          42,
-          -76
-         ],
-         "size": [
-          114,
-          28
-         ],
-         "metin": "もう一度",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 28,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -10083,7 +9354,7 @@
          ],
          "anchoredPosition": [
           40,
-          -10
+          -32
          ],
          "size": [
           268,
@@ -10092,29 +9363,6 @@
          "metin": "Ana menü",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 56,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          42,
-          -76
-         ],
-         "size": [
-          198,
-          28
-         ],
-         "metin": "メインメニュー",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 28,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -10231,7 +9479,7 @@
          ],
          "anchoredPosition": [
           40,
-          -22
+          -37
          ],
          "size": [
           417,
@@ -10239,38 +9487,11 @@
          ],
          "referansKonum_solUst": [
           40,
-          22
+          37
          ],
          "metin": "Seviye başarısız",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 56,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "ResultJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          44,
-          -88
-         ],
-         "size": [
-          58,
-          28
-         ],
-         "referansKonum_solUst": [
-          44,
-          88
-         ],
-         "metin": "回送",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 28,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -10405,33 +9626,6 @@
        "metin": "Hedefler",
        "font": "Murecho_ExtraBold_SDF",
        "punto": 24,
-       "renk": "#F7F6FB",
-       "hiza": "Left + Middle",
-       "wrapping": "kapalı"
-      },
-      {
-       "ad": "GoalsLabelJp",
-       "tur": "TextMeshProUGUI",
-       "anchor": "top-left",
-       "pivot": [
-        0,
-        1
-       ],
-       "anchoredPosition": [
-        164,
-        -230
-       ],
-       "size": [
-        42,
-        20
-       ],
-       "referansKonum_solUst": [
-        164,
-        230
-       ],
-       "metin": "目標",
-       "font": "Murecho_SemiBold_SDF",
-       "punto": 20,
        "renk": "#F7F6FB",
        "hiza": "Left + Middle",
        "wrapping": "kapalı"
@@ -11322,7 +10516,7 @@
          ],
          "anchoredPosition": [
           40,
-          -12
+          -40
          ],
          "size": [
           566,
@@ -11331,29 +10525,6 @@
          "metin": "Tekrar oyna",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 100,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          44,
-          -140
-         ],
-         "size": [
-          138,
-          34
-         ],
-         "metin": "もう一度",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 34,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -11419,7 +10590,7 @@
          ],
          "anchoredPosition": [
           40,
-          -10
+          -32
          ],
          "size": [
           268,
@@ -11428,29 +10599,6 @@
          "metin": "Ana menü",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 56,
-         "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
-         "wrapping": "kapalı"
-        },
-        {
-         "ad": "LabelJp",
-         "tur": "TextMeshProUGUI",
-         "anchor": "top-left",
-         "pivot": [
-          0,
-          1
-         ],
-         "anchoredPosition": [
-          42,
-          -76
-         ],
-         "size": [
-          198,
-          28
-         ],
-         "metin": "メインメニュー",
-         "font": "Murecho_SemiBold_SDF",
-         "punto": 28,
          "renk": "#F7F6FB",
          "hiza": "Left + Middle",
          "wrapping": "kapalı"
@@ -11483,32 +10631,14 @@
   "ondalik": "Virgül: 7,6 sn (tr-TR). C#: deger.ToString(\"0.0\", new CultureInfo(\"tr-TR\")).",
   "yuzde": "Türkçe yazımda % önde: %64.",
   "para": "¥ önde, boşluksuz: ¥940.",
-  "trenDurumu": "Kalkış panosundaki Kalkışa etiketi duruma göre: Sonraki tren / Kalkışa / Kapılar kapanıyor. Japonca satır: 次の電車 yerine yalnız eldeki 発車まで kullanıldı; emin olmadığın satırı boş bırak.",
+  "trenDurumu": "Kalkış panosundaki etiket duruma göre: Sonraki tren / Kalkışa / Kapılar kapanıyor. Japonca çeviri satırı yok; Japonca yalnız tabela süsü.",
   "pankartOrnekleri": [
-   [
-    "発車メロディー",
-    "Kalkış melodisi: son yolcular!"
-   ],
-   [
-    "ドアが閉まります",
-    "Kapılar kapanıyor!"
-   ],
-   [
-    "完璧な発車!",
-    "Kusursuz kalkış!"
-   ],
-   [
-    "定時発車!",
-    "Dakik kalkış!"
-   ],
-   [
-    "駆け込み乗車!",
-    "Son saniye koşucusu!"
-   ],
-   [
-    "遅延 3秒",
-    "Gecikme: 3 sn"
-   ]
+   "Kalkış melodisi: son yolcular!",
+   "Kapılar kapanıyor!",
+   "Kusursuz kalkış!",
+   "Dakik kalkış!",
+   "Son saniye koşucusu!",
+   "Gecikme: 3 sn"
   ]
  },
  "motion": [

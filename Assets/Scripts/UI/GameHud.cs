@@ -118,7 +118,7 @@ namespace MetroKapisi.UI
                     break;
                 case OlayTuru.Pankart:
                     BannerCount++;
-                    banner.Show(e.metin, e.metin2 ?? "", e.sinif ?? "");
+                    banner.Show(e.metin, e.sinif ?? "");
                     break;
                 case OlayTuru.Balon:
                     worldLabels.AddBalloon(e.yolcu, e.metin);

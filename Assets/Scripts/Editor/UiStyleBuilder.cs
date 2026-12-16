@@ -346,11 +346,10 @@ namespace MetroKapisi.EditorAraclari
             source.playOnAwake = false;
 
             var label = root.Find("Label").GetComponent<TextMeshProUGUI>();
-            var labelJp = root.Find("LabelJp").GetComponent<TextMeshProUGUI>();
             var punch = root.gameObject.AddComponent<ButtonPunch>();
             SetReference(punch, "label", label);
             var tint = root.gameObject.AddComponent<ButtonLabelTint>();
-            SetReferences(tint, "labels", new Object[] { label, labelJp });
+            SetReferences(tint, "labels", new Object[] { label });
             root.gameObject.AddComponent<ButtonHoverSelect>();
             var click = root.gameObject.AddComponent<ButtonClickSound>();
             SetReference(click, "clip", LoadClickSound());
@@ -385,8 +384,7 @@ namespace MetroKapisi.EditorAraclari
                     ApplyText(existing.GetComponent<TextMeshProUGUI>(), child);
                 }
             }
-            foreach (string labelName in new[] { "Label", "LabelJp" })
-                if (!used.Contains(labelName)) rect.Find(labelName).gameObject.SetActive(false);
+            if (!used.Contains("Label")) rect.Find("Label").gameObject.SetActive(false);
             return rect;
         }
 

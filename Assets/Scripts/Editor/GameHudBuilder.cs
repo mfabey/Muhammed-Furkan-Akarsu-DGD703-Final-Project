@@ -121,14 +121,14 @@ namespace MetroKapisi.EditorAraclari
 
             var view = board.gameObject.AddComponent<DepartureBoardView>();
             UiStyleBuilder.Wire(view, board,
-                "departLabel", "DepartLabel", "departLabelJp", "DepartLabelJp", "timer", "Timer", "timerUnit", "TimerUnit",
+                "departLabel", "DepartLabel", "timer", "Timer", "timerUnit", "TimerUnit",
                 "clock", "Clock", "trainCount", "TrainCount", "countdownBand", "CountdownBand",
                 "quietDelayValue", "DelayValue", "delayBar", "DelayBar",
-                "delayBarLabel", "DelayBar/DelayLabel", "delayBarValue", "DelayBar/DelayValue", "delayBarJp", "DelayBar/DelayJp",
+                "delayBarLabel", "DelayBar/DelayLabel", "delayBarValue", "DelayBar/DelayValue",
                 "comboBlock", "ComboBlock", "comboValue", "ComboBlock/ComboValue");
             UiStyleBuilder.SetReferences(view, "quietDelayRow", new Object[]
             {
-                board.Find("DelayLabel").gameObject, board.Find("DelayValue").gameObject, board.Find("DelayJp").gameObject,
+                board.Find("DelayLabel").gameObject, board.Find("DelayValue").gameObject,
             });
         }
 
@@ -172,7 +172,7 @@ namespace MetroKapisi.EditorAraclari
             RectTransform banner = UiStyleBuilder.Build(Warning, "Pankart", canvas);
             banner.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
             var sign = banner.gameObject.AddComponent<BannerSign>();
-            UiStyleBuilder.Wire(sign, banner, "japanese", "Jp", "turkish", "Tr");
+            UiStyleBuilder.Wire(sign, banner, "message", "Text");
         }
 
         /// <summary>The settings box of the main menu, hung where the pause board hangs.</summary>
@@ -215,12 +215,12 @@ namespace MetroKapisi.EditorAraclari
             UiStyleBuilder.MakeBoard(board, false, 0f);
             var view = board.gameObject.AddComponent<ResultBoardView>();
             UiStyleBuilder.Wire(view, board,
-                "header", "Header", "result", "Header/Result", "resultJp", "Header/ResultJp", "level", "Header/Level", "day", "Header/Day",
+                "header", "Header", "result", "Header/Result", "level", "Header/Level", "day", "Header/Day",
                 "reason", "Reason", "goalStates", "Goal*State", "goalStateTexts", "Goal*State/State", "goalTexts", "Goal*Text", "goalValues", "Goal*Value",
                 "money", "Money", "statLabels", "Stat*Label", "statValues", "Stat*Value",
                 "nextActions", "NextActions", "retryActions", "RetryActions",
                 "nextButton", "NextActions/BtnNext", "mainButton", "RetryActions/BtnRetry",
-                "mainLabel", "RetryActions/BtnRetry/Label", "mainLabelJp", "RetryActions/BtnRetry/LabelJp");
+                "mainLabel", "RetryActions/BtnRetry/Label");
             return board;
         }
     }

@@ -13,7 +13,6 @@ namespace MetroKapisi.UI
     {
         [Header("Top row")]
         [SerializeField] TMP_Text departLabel;
-        [SerializeField] TMP_Text departLabelJp;
         [SerializeField] TMP_Text timer;
         [SerializeField] TMP_Text timerUnit;
         [SerializeField] TMP_Text clock;
@@ -29,14 +28,13 @@ namespace MetroKapisi.UI
         [SerializeField] RectTransform delayBar;
         [SerializeField] TMP_Text delayBarLabel;
         [SerializeField] TMP_Text delayBarValue;
-        [SerializeField] TMP_Text delayBarJp;
 
         [Header("Combo")]
         [SerializeField] RectTransform comboBlock;
         [SerializeField] TMP_Text comboValue;
 
         const float LabelGap = 20f;
-        float labelSize, labelWidth, barFullWidth, barValueGap, barJpGap;
+        float labelSize, labelWidth, barFullWidth, barValueGap;
         string labelText, timerText;
         int lastWhole = -1, lastCombo;
         bool barShown, warning;
@@ -53,7 +51,6 @@ namespace MetroKapisi.UI
             barFullWidth = delayBar.sizeDelta.x;
             // Distances between the three texts of the delay bar, taken from the layout as it was built.
             barValueGap = delayBarValue.rectTransform.anchoredPosition.x - delayBarLabel.rectTransform.anchoredPosition.x - delayBarLabel.GetPreferredValues(delayBarLabel.text).x;
-            barJpGap = delayBarJp.rectTransform.anchoredPosition.x - delayBarValue.rectTransform.anchoredPosition.x - delayBarValue.GetPreferredValues(delayBarValue.text).x;
             delayBar.gameObject.SetActive(false);
             comboBlock.gameObject.SetActive(false);
         }
@@ -64,7 +61,7 @@ namespace MetroKapisi.UI
             Tren train = sim.tren;
             float total = Mathf.Max(0.01f, sim.Sv.bekleme);
             float remaining = total, ratio = 1f;
-            string label, labelJp = "";
+            string label;
             bool counting = false, late = false;
             switch (train.durum)
             {
@@ -73,16 +70,16 @@ namespace MetroKapisi.UI
                     remaining = Mathf.Max(0f, train.t);
                     ratio = remaining / Mathf.Max(sim.A.trenArasi, sim.A.ilkTrenBekleme);
                     break;
-                case TrenDurum.Geliyor: label = "Tren geliyor"; labelJp = "電車がまいります"; break;
+                case TrenDurum.Geliyor: label = "Tren geliyor"; break;
                 case TrenDurum.Indirme: label = "Yolcular iniyor"; break;
                 case TrenDurum.Bindirme:
-                    label = "Kalkışa"; labelJp = "発車まで";
+                    label = "Kalkışa";
                     remaining = Mathf.Max(0f, train.kalkisSayaci);
                     ratio = remaining / total;
                     counting = true;
                     break;
                 case TrenDurum.Kapaniyor:
-                    label = "Kapılar kapanıyor"; labelJp = "ドアが閉まります";
+                    label = "Kapılar kapanıyor";
                     remaining = Mathf.Max(0f, train.kalkisSayaci);
                     ratio = remaining / total;
                     late = true;
@@ -105,7 +102,6 @@ namespace MetroKapisi.UI
             bool refit = false;
             if (shown != timerText) { refit = timerText == null || shown.Length != timerText.Length; timerText = shown; timer.text = shown; }
             if (label != labelText) { labelText = label; departLabel.text = label; refit = true; }
-            if (departLabelJp.text != labelJp) departLabelJp.text = labelJp;
             if (refit) FitLabel();
 
             var band = countdownBand.rectTransform;
@@ -164,27 +160,24 @@ namespace MetroKapisi.UI
 
             if (late)
             {
-                SetBar("Gecikme", "+" + UiFormat.Seconds(delay), "遅れ");
+                SetBar("Gecikme", "+" + UiFormat.Seconds(delay));
             }
             else
             {
                 // The platform is over its capacity; this is the time left before the level is lost.
                 float left = Mathf.Max(0f, sim.A.kalabalikBasarisizlik - sim.G.kalabalikT);
-                SetBar("Peron çok kalabalık", UiFormat.Seconds(left), "");
+                SetBar("Peron çok kalabalık", UiFormat.Seconds(left));
             }
         }
 
-        void SetBar(string label, string value, string japanese)
+        void SetBar(string label, string value)
         {
             bool sameLayout = delayBarLabel.text == label && delayBarValue.text.Length == value.Length;
             delayBarValue.text = value;
-            if (delayBarJp.text != japanese) delayBarJp.text = japanese;
             if (sameLayout) return;
             delayBarLabel.text = label;
             float x = delayBarLabel.rectTransform.anchoredPosition.x + delayBarLabel.GetPreferredValues(label).x + barValueGap;
             delayBarValue.rectTransform.anchoredPosition = new Vector2(x, delayBarValue.rectTransform.anchoredPosition.y);
-            x += delayBarValue.GetPreferredValues(value).x + barJpGap;
-            delayBarJp.rectTransform.anchoredPosition = new Vector2(x, delayBarJp.rectTransform.anchoredPosition.y);
         }
 
         void RefreshCombo(int combo)
