@@ -30,11 +30,13 @@ namespace MetroKapisi.UI
         [SerializeField] string widestMoney = "¥99999";
         [Tooltip("Free space kept between the level name and the earnings.")]
         [SerializeField] float nameGap = 16f;
+        [Tooltip("A level name may shrink to this share of its size before it breaks into two lines.")]
+        [SerializeField] float smallestOneLine = 0.78f;
         [Tooltip("Font size of a level name that needs two lines.")]
         [SerializeField] float twoLineSize = 22f;
         [Tooltip("How far a two line name grows upwards and pushes the shift name down.")]
         [SerializeField] float twoLineRise = 8f;
-        [SerializeField] float twoLineDrop = 12f;
+        [SerializeField] float twoLineDrop = 18f;
 
         string fittedName;
         float nameSize;
@@ -66,8 +68,8 @@ namespace MetroKapisi.UI
         }
 
         /// <summary>
-        /// The level name shares its row with the earnings. A name that does not fit beside them
-        /// ("Last-Second Runners") is set smaller on two lines and the shift name moves down.
+        /// The level name shares its row with the earnings. A name that is slightly too long is set a little smaller;
+        /// a long one ("Last-Second Runners") goes on two lines and the shift name moves down.
         /// </summary>
         void FitLevelName(string content)
         {
@@ -91,7 +93,14 @@ namespace MetroKapisi.UI
             levelName.textWrappingMode = TextWrappingModes.NoWrap;
             levelName.lineSpacing = 0f;
             levelName.text = content;
-            bool twoLines = levelName.GetPreferredValues(content).x > room;
+            float width = levelName.GetPreferredValues(content).x;
+            bool twoLines = false;
+            if (width > room)
+            {
+                // A name that is only a little too long stays on its row, slightly smaller.
+                if (nameSize * room / width >= nameSize * smallestOneLine) levelName.fontSize = nameSize * room / width;
+                else twoLines = true;
+            }
             if (twoLines)
             {
                 levelName.textWrappingMode = TextWrappingModes.Normal;

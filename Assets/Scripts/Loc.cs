@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace MetroKapisi
 {
-    public enum Language { English = 0, Turkish = 1 }
-
     /// <summary>
     /// Every word the player reads, in English (the default) and Turkish. Japanese is not here:
     /// it is only station sign decoration and is the same in both languages.

@@ -552,9 +552,9 @@ namespace MetroKapisi.EditorAraclari
             foreach (string cell in new[] { "VolumeCell", "AmbienceCell", "QualityCell", "SensitivityCell", "FullscreenCell", "LanguageCell" })
                 MakeFocusBand((RectTransform)box.Find(cell));
 
-            var volumeRect = (RectTransform)box.Find("VolumeCell/Slider");
+            var volumeRect = (RectTransform)box.Find("VolumeCell/ValueSlider");
             Slider volume = MakeSlider(volumeRect);
-            var sensitivityRect = (RectTransform)box.Find("SensitivityCell/Slider");
+            var sensitivityRect = (RectTransform)box.Find("SensitivityCell/ValueSlider");
             Slider sensitivity = MakeSlider(sensitivityRect);
             sensitivity.wholeNumbers = true;
             sensitivity.minValue = 2f;
@@ -569,7 +569,7 @@ namespace MetroKapisi.EditorAraclari
             SwitchPlate ambience = MakeSwitch((RectTransform)box.Find("AmbienceCell/Switch"));
             SwitchPlate fullscreen = MakeSwitch((RectTransform)box.Find("FullscreenCell/Switch"));
             SwitchPlate language = MakeSwitch((RectTransform)box.Find("LanguageCell/Switch"), true);
-            TMP_Dropdown quality = MakeDropdown((RectTransform)box.Find("QualityCell/Dropdown"), new[] { Loc.En("quality.low"), Loc.En("quality.medium"), Loc.En("quality.high") });
+            TMP_Dropdown quality = MakeDropdown((RectTransform)box.Find("QualityCell/QualityList"), new[] { Loc.En("quality.low"), Loc.En("quality.medium"), Loc.En("quality.high") });
 
             var panel = box.gameObject.AddComponent<SettingsPanel>();
             SetReference(panel, "volumeSlider", volume);

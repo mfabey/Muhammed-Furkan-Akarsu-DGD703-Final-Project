@@ -172,7 +172,7 @@ namespace MetroKapisi.EditorAraclari
             RectTransform banner = UiStyleBuilder.Build(Warning, "Pankart", canvas);
             banner.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
             var sign = banner.gameObject.AddComponent<BannerSign>();
-            UiStyleBuilder.Wire(sign, banner, "message", "Text");
+            UiStyleBuilder.Wire(sign, banner, "message", "Message");
         }
 
         /// <summary>The settings box of the main menu, hung where the pause board hangs.</summary>

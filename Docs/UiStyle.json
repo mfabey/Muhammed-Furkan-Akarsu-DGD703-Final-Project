@@ -1953,6 +1953,25 @@
        "gorev": "Bölme çizgisi (4 px emaye beyazı)"
       },
       {
+       "ad": "DivBack",
+       "tur": "Image (düz renk)",
+       "anchor": "top-left",
+       "pivot": [
+        0,
+        1
+       ],
+       "anchoredPosition": [
+        780,
+        -6
+       ],
+       "size": [
+        4,
+        98
+       ],
+       "renk": "#F7F6FB",
+       "gorev": "Geri bölmesinin çizgisi: başlık satırında ayrı bir göz."
+      },
+      {
        "ad": "VolumeCell",
        "tur": "RectTransform (boş kap)",
        "anchor": "top-left",
@@ -2039,7 +2058,7 @@
          "wrapping": "kapalı"
         },
         {
-         "ad": "Slider",
+         "ad": "ValueSlider",
          "tur": "RectTransform (boş kap)",
          "anchor": "top-left",
          "pivot": [
@@ -2368,7 +2387,7 @@
          "anahtar": "settings.quality"
         },
         {
-         "ad": "Dropdown",
+         "ad": "QualityList",
          "tur": "Image (düz renk)",
          "anchor": "top-right",
          "pivot": [
@@ -2540,7 +2559,7 @@
          "wrapping": "kapalı"
         },
         {
-         "ad": "Slider",
+         "ad": "ValueSlider",
          "tur": "RectTransform (boş kap)",
          "anchor": "top-left",
          "pivot": [
@@ -3004,8 +3023,8 @@
           1
          ],
          "anchoredPosition": [
-          36,
-          -18
+          50,
+          -20
          ],
          "size": [
           200,
@@ -3015,7 +3034,7 @@
          "font": "Murecho_ExtraBold_SDF",
          "punto": 44,
          "renk": "#F7F6FB",
-         "hiza": "Left + Middle",
+         "hiza": "Center + Middle",
          "wrapping": "kapalı",
          "anahtar": "settings.back"
         }
@@ -7113,7 +7132,7 @@
      "gorev": "Geçici pankart, oyun dilinde tek satır (uzunsa iki). 'uyari' sınıfında kırmızı yazı.",
      "cocuklar": [
       {
-       "ad": "Text",
+       "ad": "Message",
        "tur": "TextMeshProUGUI",
        "anchor": "top-left",
        "pivot": [
@@ -9506,7 +9525,7 @@
           318,
           56
          ],
-         "metin": "Retry",
+         "metin": "Retry", "anahtar": "result.retry",
          "font": "Murecho_ExtraBold_SDF",
          "punto": 56,
          "renk": "#F7F6FB",
@@ -11018,7 +11037,7 @@
   },
   {
    "ad": "QualityStamp",
-   "nerede": "SettingsBox/QualityCell/Dropdown",
+   "nerede": "SettingsBox/QualityCell/QualityList",
    "efekt": "Seçim değişince bölme zıplar",
    "tetik": "Kalite seçilince",
    "dotween": "rt.DOPunchScale(Vector3.one * 0.08f, 0.2f, 8, 0.5f)",

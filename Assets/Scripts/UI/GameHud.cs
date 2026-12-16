@@ -157,6 +157,7 @@ namespace MetroKapisi.UI
                 worldLabels.Refresh(sim, view, passengers, canvas.scaleFactor);
             }
             if (Current == View.Play || Current == View.Pause || Current == View.Settings) shift.Refresh(sim);
+            if (Current == View.Pause) ShowTrainCount(sim);
             KeepSelection();
         }
 
@@ -180,10 +181,16 @@ namespace MetroKapisi.UI
             if (wanted == View.Pause)
             {
                 pauseClock.text = UiFormat.Clock(sim.G.saat);
-                pauseTrainCount.text = Loc.F("train.count", Mathf.Min(sim.G.trenSayaci + 1, sim.Vd.trenSayisi), sim.Vd.trenSayisi);
+                ShowTrainCount(sim);
             }
             if (wanted == View.Result) result.Show(sim);
             Select(wanted == View.Pause ? (from == View.Settings ? settingsButton : resumeButton) : wanted == View.Settings ? settingsPanel.First : null);
+        }
+
+        // Written every frame while paused, so it follows a change of language.
+        void ShowTrainCount(Simulasyon sim)
+        {
+            pauseTrainCount.text = Loc.F("train.count", Mathf.Min(sim.G.trenSayaci + 1, sim.Vd.trenSayisi), sim.Vd.trenSayisi);
         }
 
         static void Set(BoardDrop board, bool open, float delay)
