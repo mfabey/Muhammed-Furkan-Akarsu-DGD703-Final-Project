@@ -44,10 +44,7 @@ namespace MetroKapisi.EditorAraclari
             UiStyleBuilder.Navigate(settings, resume, null, null, pauseMenu);
             UiStyleBuilder.Navigate(pauseMenu, resume, null, settings, null);
 
-            var back = Button(settingsBox, "BtnBack");
-            Slider slider = MenuSceneBuilder.BuildVolume(settingsBox);
-            UiStyleBuilder.Navigate(back, slider, null, null, null);
-            UiStyleBuilder.Navigate(slider, null, back, null, null);
+            SettingsPanel panel = UiStyleBuilder.MakeSettingsPanel(settingsBox);
 
             var next = Button(resultBoard, "NextActions/BtnNext");
             var nextRetry = Button(resultBoard, "NextActions/BtnRetry");
@@ -74,6 +71,7 @@ namespace MetroKapisi.EditorAraclari
                 "backButton", "SettingsBox/BtnBack", "nextButton", "ResultBoard/NextActions/BtnNext", "mainButton", "ResultBoard/RetryActions/BtnRetry");
             UiStyleBuilder.SetReferences(hud, "retryButtons", new Object[] { nextRetry });
             UiStyleBuilder.SetReferences(hud, "mainMenuButtons", new Object[] { pauseMenu, nextMenu, retryMenu });
+            UiStyleBuilder.SetReference(hud, "settingsPanel", panel);
             UiStyleBuilder.SetReference(game, "hud", hud);
         }
 
@@ -192,7 +190,7 @@ namespace MetroKapisi.EditorAraclari
                 rod.sizeDelta = new Vector2(rod.sizeDelta.x, pauseRod.sizeDelta.y);
                 rod.anchoredPosition = new Vector2(rod.anchoredPosition.x, pauseRod.anchoredPosition.y);
             }
-            UiStyleBuilder.MakeBoard(box, false, 0f);
+            UiStyleBuilder.MakeBoard(box, false, 0f, popScale: MenuSceneBuilder.SettingsPopScale);
             return box;
         }
 

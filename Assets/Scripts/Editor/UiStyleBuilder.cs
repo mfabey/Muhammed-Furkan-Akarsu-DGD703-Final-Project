@@ -212,6 +212,15 @@ namespace MetroKapisi.EditorAraclari
         {
             string anchor = Text(element, "anchor") ?? "top-left";
             rect.pivot = Pair(element["pivot"]);
+            if (element.ContainsKey("donus")) rect.localEulerAngles = new Vector3(0f, 0f, Number(element["donus"]));
+            if (anchor == "stretch")
+            {
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = new Vector2(Number(element["left"]), Number(element["bottom"]));
+                rect.offsetMax = new Vector2(-Number(element["right"]), -Number(element["top"]));
+                return;
+            }
             if (anchor == "bottom-stretch")
             {
                 rect.anchorMin = new Vector2(0f, 0f);
@@ -266,9 +275,20 @@ namespace MetroKapisi.EditorAraclari
         {
             image.sprite = LoadSprite(file);
             image.color = Hex(Text(element, "renk") ?? "#FFFFFF");
-            bool sliced = (Text(element, "imageType") ?? "Sliced") == "Sliced";
-            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
-            image.preserveAspect = !sliced;
+            string kind = Text(element, "imageType") ?? "Sliced";
+            if (kind == "Filled")
+            {
+                // Loading bars: Image Type Filled, Fill Method Horizontal, filling from the left.
+                image.type = Image.Type.Filled;
+                image.fillMethod = Image.FillMethod.Horizontal;
+                image.fillOrigin = (int)Image.OriginHorizontal.Left;
+                image.fillAmount = 0f;
+            }
+            else
+            {
+                image.type = kind == "Sliced" ? Image.Type.Sliced : Image.Type.Simple;
+                image.preserveAspect = kind != "Sliced" && kind != "Stretched";
+            }
             image.pixelsPerUnitMultiplier = element.ContainsKey("pixelsPerUnitMultiplier") ? Number(element["pixelsPerUnitMultiplier"]) : 1f;
         }
 
@@ -454,7 +474,7 @@ namespace MetroKapisi.EditorAraclari
         }
 
         /// <summary>A hanging board: gets the drop animation and the group that switches it on and off.</summary>
-        public static BoardDrop MakeBoard(RectTransform rect, bool openAtStart, float delay, float offset = 60f, float swing = 2.5f)
+        public static BoardDrop MakeBoard(RectTransform rect, bool openAtStart, float delay, float offset = 60f, float swing = 2.5f, float popScale = 0f)
         {
             rect.gameObject.AddComponent<CanvasGroup>();
             var board = rect.gameObject.AddComponent<BoardDrop>();
@@ -463,6 +483,7 @@ namespace MetroKapisi.EditorAraclari
             serialized.FindProperty("startDelay").floatValue = delay;
             serialized.FindProperty("offset").floatValue = offset;
             serialized.FindProperty("swing").floatValue = swing;
+            serialized.FindProperty("popScale").floatValue = popScale;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return board;
         }
@@ -478,6 +499,213 @@ namespace MetroKapisi.EditorAraclari
                 selectOnLeft = left,
                 selectOnRight = right,
             };
+        }
+
+        /// <summary>The black sheet on top of a screen; the splash screen fades it in, the menu fades it out.</summary>
+        public static CanvasGroup MakeFader(RectTransform canvas)
+        {
+            RectTransform sheet = Node("ScreenFade", canvas);
+            Stretch(sheet);
+            var image = sheet.gameObject.AddComponent<Image>();
+            image.color = StyleColor("tabela_siyahi");
+            image.raycastTarget = false;
+            var group = sheet.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            return group;
+        }
+
+        /// <summary>Turns a settings cell element (FocusBand and its control) into a working row.</summary>
+        static void MakeFocusBand(RectTransform cell)
+        {
+            var band = cell.Find("FocusBand").GetComponent<Image>();
+            band.enabled = false;
+            SetReference(cell.gameObject.AddComponent<FocusBand>(), "band", band);
+        }
+
+        /// <summary>A transparent area around a thin control, so the mouse does not have to be exact.</summary>
+        static void AddHitArea(RectTransform rect, float extra)
+        {
+            RectTransform hit = Node("Hit", rect);
+            Stretch(hit);
+            hit.offsetMin = new Vector2(0f, -extra);
+            hit.offsetMax = new Vector2(0f, extra);
+            hit.SetAsFirstSibling();
+            var image = hit.gameObject.AddComponent<Image>();
+            image.color = Color.clear;
+        }
+
+        /// <summary>Builds the working controls of a settings box and the panel script that connects them.</summary>
+        public static SettingsPanel MakeSettingsPanel(RectTransform box)
+        {
+            foreach (string cell in new[] { "VolumeCell", "AmbienceCell", "QualityCell", "SensitivityCell", "FullscreenCell" })
+                MakeFocusBand((RectTransform)box.Find(cell));
+
+            var volumeRect = (RectTransform)box.Find("VolumeCell/Slider");
+            Slider volume = MakeSlider(volumeRect);
+            var sensitivityRect = (RectTransform)box.Find("SensitivityCell/Slider");
+            Slider sensitivity = MakeSlider(sensitivityRect);
+            sensitivity.wholeNumbers = true;
+            sensitivity.minValue = 2f;
+            sensitivity.maxValue = 20f;
+            sensitivity.value = 10f;
+            foreach (var rect in new[] { volumeRect, sensitivityRect })
+            {
+                AddHitArea(rect, 10f);
+                rect.gameObject.AddComponent<ButtonHoverSelect>();
+            }
+
+            SwitchPlate ambience = MakeSwitch((RectTransform)box.Find("AmbienceCell/Switch"));
+            SwitchPlate fullscreen = MakeSwitch((RectTransform)box.Find("FullscreenCell/Switch"));
+            TMP_Dropdown quality = MakeDropdown((RectTransform)box.Find("QualityCell/Dropdown"), new[] { "Düşük", "Orta", "Yüksek" });
+
+            var panel = box.gameObject.AddComponent<SettingsPanel>();
+            SetReference(panel, "volumeSlider", volume);
+            SetReference(panel, "volumeValue", box.Find("VolumeCell/Value").GetComponent<TMP_Text>());
+            SetReference(panel, "ambienceSwitch", ambience);
+            SetReference(panel, "qualityDropdown", quality);
+            SetReference(panel, "sensitivitySlider", sensitivity);
+            SetReference(panel, "sensitivityValue", box.Find("SensitivityCell/Value").GetComponent<TMP_Text>());
+            SetReference(panel, "fullscreenSwitch", fullscreen);
+
+            // Up and down walk through all rows; left and right change columns, except on the sliders (their value).
+            var back = box.Find("BtnBack").GetComponent<Button>();
+            Toggle sound = ambience.Toggle, screen = fullscreen.Toggle;
+            Navigate(volume, back, sound, null, null);
+            Navigate(sound, volume, quality, screen, screen);
+            Navigate(quality, sound, sensitivity, back, back);
+            Navigate(sensitivity, quality, screen, null, null);
+            Navigate(screen, sensitivity, back, sound, sound);
+            Navigate(back, screen, volume, quality, quality);
+            return panel;
+        }
+
+        static SwitchPlate MakeSwitch(RectTransform rect)
+        {
+            var frame = rect.GetComponent<Image>();
+            frame.raycastTarget = true;
+            var toggle = rect.gameObject.AddComponent<Toggle>();
+            toggle.targetGraphic = frame;
+            toggle.transition = Selectable.Transition.None;   // the focus band of the cell shows the focus
+            toggle.isOn = true;
+            rect.gameObject.AddComponent<ButtonHoverSelect>();
+            rect.gameObject.AddComponent<AudioSource>().playOnAwake = false;
+
+            var on = rect.Find("OnText").GetComponent<TextMeshProUGUI>();
+            var off = rect.Find("OffText").GetComponent<TextMeshProUGUI>();
+            var plate = rect.gameObject.AddComponent<SwitchPlate>();
+            SetReference(plate, "block", rect.Find("Block"));
+            SetReference(plate, "onText", on);
+            SetReference(plate, "offText", off);
+            SetReference(plate, "lightInk", off.font.material);
+            SetReference(plate, "darkInk", FontAssetBuilder.Ink(off.font, off.fontSize));
+            SetReference(plate, "clickSound", LoadClickSound());
+            return plate;
+        }
+
+        static TextMeshProUGUI Label(string name, Transform parent, float size)
+        {
+            RectTransform rect = Node(name, parent);
+            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = Fonts["Murecho_ExtraBold_SDF"];
+            text.fontSize = size;
+            text.color = UiPalette.White;
+            text.alignment = TextAlignmentOptions.Left;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.extraPadding = true;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        static Image Plate(string name, Transform parent, Color color)
+        {
+            RectTransform rect = Node(name, parent);
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        /// <summary>
+        /// A TMP_Dropdown drawn as a sign: the list opens upwards in a white frame, the row under the pointer lights
+        /// a green band and the current choice carries a white block. No default Unity sprite is used.
+        /// </summary>
+        static TMP_Dropdown MakeDropdown(RectTransform rect, string[] options)
+        {
+            const float row = 60f;
+            var frame = rect.GetComponent<Image>();
+            frame.raycastTarget = true;
+
+            RectTransform template = Node("Template", rect);
+            template.anchorMin = new Vector2(0f, 1f);
+            template.anchorMax = new Vector2(1f, 1f);
+            template.pivot = new Vector2(0.5f, 0f);
+            template.anchoredPosition = new Vector2(0f, 8f);
+            template.sizeDelta = new Vector2(0f, row * options.Length);
+
+            Image border = Plate("Frame", template, UiPalette.White);
+            Stretch(border.rectTransform);
+            border.rectTransform.offsetMin = new Vector2(-4f, -4f);
+            border.rectTransform.offsetMax = new Vector2(4f, 4f);
+            border.raycastTarget = true;
+
+            RectTransform content = Node("Content", template);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0f, row);
+
+            Image item = Plate("Item", content, UiPalette.Black);
+            item.raycastTarget = true;
+            RectTransform itemRect = item.rectTransform;
+            itemRect.anchorMin = new Vector2(0f, 0.5f);
+            itemRect.anchorMax = new Vector2(1f, 0.5f);
+            itemRect.sizeDelta = new Vector2(0f, row);
+
+            Image lit = Plate("ItemBand", itemRect, UiPalette.Green);
+            lit.rectTransform.anchorMin = Vector2.zero;
+            lit.rectTransform.anchorMax = new Vector2(1f, 0f);
+            lit.rectTransform.pivot = new Vector2(0.5f, 0f);
+            lit.rectTransform.sizeDelta = new Vector2(0f, 12f);
+
+            Image check = Plate("ItemCheck", itemRect, UiPalette.White);
+            check.rectTransform.anchorMin = check.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            check.rectTransform.pivot = new Vector2(1f, 0.5f);
+            check.rectTransform.anchoredPosition = new Vector2(-18f, 4f);
+            check.rectTransform.sizeDelta = new Vector2(20f, 28f);
+
+            TextMeshProUGUI itemLabel = Label("ItemLabel", itemRect, 30f);
+            Stretch(itemLabel.rectTransform);
+            itemLabel.rectTransform.offsetMin = new Vector2(18f, 8f);
+
+            var itemToggle = itemRect.gameObject.AddComponent<Toggle>();
+            itemToggle.targetGraphic = lit;
+            itemToggle.graphic = check;
+            itemToggle.transition = Selectable.Transition.ColorTint;
+            var hidden = new Color(1f, 1f, 1f, 0f);
+            itemToggle.colors = new ColorBlock
+            {
+                normalColor = hidden, highlightedColor = Color.white, selectedColor = Color.white, pressedColor = Color.white,
+                disabledColor = hidden, colorMultiplier = 1f, fadeDuration = 0f,
+            };
+
+            var dropdown = rect.gameObject.AddComponent<TMP_Dropdown>();
+            dropdown.targetGraphic = frame;
+            dropdown.transition = Selectable.Transition.None;
+            dropdown.template = template;
+            dropdown.captionText = rect.Find("Caption").GetComponent<TMP_Text>();
+            dropdown.itemText = itemLabel;
+            dropdown.alphaFadeSpeed = 0f;   // the list flips open like a sign, it does not dissolve
+            dropdown.options.Clear();
+            foreach (string option in options) dropdown.options.Add(new TMP_Dropdown.OptionData(option));
+            dropdown.value = options.Length - 1;
+            dropdown.RefreshShownValue();
+            template.gameObject.SetActive(false);
+            rect.gameObject.AddComponent<ButtonHoverSelect>();
+            return dropdown;
         }
 
         /// <summary>Turns the VolumeSlider element (Background, Fill, Handle) into a working Slider.</summary>

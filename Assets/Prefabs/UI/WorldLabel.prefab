@@ -68,7 +68,7 @@ MonoBehaviour:
   m_text: "\u30AE\u30E5\u30C3!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 91c8c5fd656674f26bfc016f0d5a7cfc, type: 2}
-  m_sharedMaterial: {fileID: 6891859074298548339, guid: 91c8c5fd656674f26bfc016f0d5a7cfc, type: 2}
+  m_sharedMaterial: {fileID: -5239788818674688687, guid: 91c8c5fd656674f26bfc016f0d5a7cfc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -241,7 +241,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MetroKapisi.UI.WorldLabel
   plate: {fileID: 7797739388129768416}
   text: {fileID: 6773054594673337637}
-  lightInk: {fileID: 6891859074298548339, guid: 91c8c5fd656674f26bfc016f0d5a7cfc, type: 2}
+  lightInk: {fileID: -5239788818674688687, guid: 91c8c5fd656674f26bfc016f0d5a7cfc, type: 2}
   darkInk: {fileID: 2100000, guid: 0c17eb4bf1d7d4b978d49980d47504f2, type: 2}
   paddingX: 14
   paddingY: 6
