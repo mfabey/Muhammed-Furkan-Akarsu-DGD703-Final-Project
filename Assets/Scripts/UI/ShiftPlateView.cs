@@ -27,7 +27,7 @@ namespace MetroKapisi.UI
 
         [Header("Long level name")]
         [Tooltip("Widest earnings the level name has to leave room for.")]
-        [SerializeField] string widestMoney = "¥9999";
+        [SerializeField] string widestMoney = "¥99999";
         [Tooltip("Free space kept between the level name and the earnings.")]
         [SerializeField] float nameGap = 16f;
         [Tooltip("Font size of a level name that needs two lines.")]

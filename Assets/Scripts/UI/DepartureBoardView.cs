@@ -109,6 +109,7 @@ namespace MetroKapisi.UI
             if (refit) FitLabel();
 
             var band = countdownBand.rectTransform;
+            countdownBand.enabled = ratio > 0f;   // at zero only the arrow tip would be left behind
             band.sizeDelta = new Vector2(Mathf.Max(bandMinWidth, bandWidth * Mathf.Clamp01(ratio)), band.sizeDelta.y);
 
             clock.text = UiFormat.Clock(state.saat);
