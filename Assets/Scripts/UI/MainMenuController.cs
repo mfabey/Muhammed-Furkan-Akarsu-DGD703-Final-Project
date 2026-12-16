@@ -1,4 +1,5 @@
 using System.Collections;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,12 +20,17 @@ namespace MetroKapisi.UI
         [SerializeField] BoardDrop menuBox;
         [SerializeField] BoardDrop settingsBox;
         [SerializeField] TMP_Text versionText;
+        [SerializeField] SettingsPanel settingsPanel;
+        [SerializeField] CanvasGroup fader;
         [SerializeField] float leaveDelay = 0.3f;
 
         bool leaving, settingsOpen;
 
         /// <summary>True once the boards have dropped and the menu can be used. The flow test waits for it.</summary>
         public bool IsIntroComplete { get; private set; }
+
+        /// <summary>The menu opens from black, so the fade of the splash screen has a second half.</summary>
+        void Awake() { fader.alpha = 1f; }
 
         IEnumerator Start()
         {
@@ -47,6 +53,7 @@ namespace MetroKapisi.UI
             // The first frames after a scene load can be very long; wait for them so the drop is not skipped.
             yield return null;
             yield return null;
+            fader.DOFade(0f, 0.35f).SetEase(Ease.InOutSine).SetUpdate(true).SetLink(gameObject);
             titleBoard.Show();
             menuBox.Show(0.06f);   // boards land 0.06 s apart
             yield return new WaitForSecondsRealtime(0.5f);
@@ -58,13 +65,13 @@ namespace MetroKapisi.UI
         {
             if (!IsIntroComplete || leaving) return;
             Keyboard keyboard = Keyboard.current;
-            if (settingsOpen && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            if (settingsOpen && keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !settingsPanel.ConsumeEscape())
             {
                 backButton.GetComponent<ButtonPunch>().Play();
                 CloseSettings();
             }
             // A click on the empty platform clears the selection; keyboard and gamepad would lose their place.
-            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null) Select(settingsOpen ? backButton : playButton);
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null) Select(settingsOpen ? settingsPanel.First : playButton);
         }
 
         static void Select(Selectable target)
@@ -77,8 +84,9 @@ namespace MetroKapisi.UI
             if (leaving) return;
             settingsOpen = true;
             menuBox.Hide();
+            settingsPanel.Refresh();
             settingsBox.Show(0.12f);
-            Select(backButton);
+            Select(settingsPanel.First);
         }
 
         void CloseSettings()

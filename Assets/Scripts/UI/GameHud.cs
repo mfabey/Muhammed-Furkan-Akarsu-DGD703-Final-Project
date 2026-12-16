@@ -27,6 +27,7 @@ namespace MetroKapisi.UI
         [SerializeField] BoardDrop abilityStand;
         [SerializeField] BoardDrop pauseBoard;
         [SerializeField] BoardDrop settingsBox;
+        [SerializeField] SettingsPanel settingsPanel;
         [SerializeField] BoardDrop resultBoard;
 
         [Header("Board contents")]
@@ -93,6 +94,8 @@ namespace MetroKapisi.UI
         public bool Back()
         {
             if (Current != View.Settings) return false;
+            // Escape first closes the open quality list, then the box.
+            if (settingsPanel.ConsumeEscape()) return true;
             settingsOpen = false;
             return true;
         }
@@ -168,6 +171,7 @@ namespace MetroKapisi.UI
             Set(shiftPlate, play || wanted == View.Pause || wanted == View.Settings, 0.06f);
             Set(abilityStand, play, 0.12f);
             Set(pauseBoard, wanted == View.Pause, swap);
+            if (wanted == View.Settings) settingsPanel.Refresh();
             Set(settingsBox, wanted == View.Settings, swap);
             Set(resultBoard, wanted == View.Result, swap);
 
@@ -179,7 +183,7 @@ namespace MetroKapisi.UI
                 pauseTrainCount.text = "Tren " + Mathf.Min(sim.G.trenSayaci + 1, sim.Vd.trenSayisi) + "/" + sim.Vd.trenSayisi;
             }
             if (wanted == View.Result) result.Show(sim);
-            Select(wanted == View.Pause ? (from == View.Settings ? settingsButton : resumeButton) : wanted == View.Settings ? backButton : null);
+            Select(wanted == View.Pause ? (from == View.Settings ? settingsButton : resumeButton) : wanted == View.Settings ? settingsPanel.First : null);
         }
 
         static void Set(BoardDrop board, bool open, float delay)
@@ -206,7 +210,7 @@ namespace MetroKapisi.UI
             }
             if (events.currentSelectedGameObject != null) return;
             if (Current == View.Pause) Select(resumeButton);
-            else if (Current == View.Settings) Select(backButton);
+            else if (Current == View.Settings) Select(settingsPanel.First);
         }
     }
 }

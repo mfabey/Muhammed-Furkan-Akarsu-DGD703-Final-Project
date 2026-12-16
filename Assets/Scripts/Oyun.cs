@@ -31,6 +31,7 @@ namespace MetroKapisi
             A = Instantiate(Resources.Load<DengeAyarlari>("Denge"));          // kopya: çalışma anında değişen sayı dosyaya yazılmaz
             kat = Resources.Load<KarakterKatalogu>("KarakterKatalogu");
             Application.runInBackground = true; QualitySettings.vSyncCount = 1; Application.targetFrameRate = 120;
+            GameSettings.Apply();   // ses, kalite, tam ekran: oyun sahnesi doğrudan açılsa da geçerli
             Malzeme.kat = kat; Malzeme.Temizle(); Yazilar.Hazirla(kat);
 
             sim = new Simulasyon(A, System.Environment.TickCount); sim.OyuncuEkle();
@@ -151,6 +152,7 @@ namespace MetroKapisi
         void LateUpdate()
         {
             float dt = Time.deltaTime; var o = sim.oyuncular[yerel];
+            ses.OrtamAcik(GameSettings.Ambience);   // duraklatma menüsünden değişebilir
             gorunumler.Guncelle(sim, dt);
             cevre.Guncelle(sim, Time.unscaledTime);
             if (sim.tren.durum == TrenDurum.Geliyor || sim.tren.durum == TrenDurum.Kalkiyor) { float yak = Mathf.Clamp01(1f - Mathf.Abs(sim.tren.x) / 60f); his.Sars(0.035f * yak); }

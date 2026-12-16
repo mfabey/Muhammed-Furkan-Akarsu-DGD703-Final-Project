@@ -42,5 +42,8 @@ namespace MetroKapisi
         }
 
         public void OrtamSiddeti(float s) { ortam.volume = s; }
+
+        /// <summary>Ayarlardaki "Ortam sesi" anahtarı: istasyon uğultusu.</summary>
+        public void OrtamAcik(bool acik) { ortam.mute = !acik; }
     }
 }

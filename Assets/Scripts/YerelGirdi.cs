@@ -19,7 +19,9 @@ namespace MetroKapisi
             {
                 if (bakisEtkin && fare != null && Cursor.lockState == CursorLockMode.Locked)
                 {
-                    Vector2 d = fare.delta.ReadValue(); yaw += d.x * A.fareHassasiyet; pitch += d.y * A.fareHassasiyet;
+                    Vector2 d = fare.delta.ReadValue();
+                    float hiz = A.fareHassasiyet * GameSettings.MouseSensitivity;
+                    yaw += d.x * hiz; pitch += d.y * hiz;
                 }
                 if (kb != null)
                 {
