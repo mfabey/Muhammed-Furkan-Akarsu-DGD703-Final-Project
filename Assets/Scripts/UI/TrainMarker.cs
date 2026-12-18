@@ -19,17 +19,44 @@ namespace MetroKapisi.UI
         /// <summary>Index of the stop the train is heading to.</summary>
         public int Stop { get; private set; }
         public int MoveCount { get; private set; }
+        bool entering;
 
-        void Start() { Put(places[0]); }
+        void Awake() { Put(places[0]); }
 
         void Put(float x)
         {
             train.anchoredPosition = new Vector2(x, train.anchoredPosition.y);
-            passed.sizeDelta = new Vector2(x, passed.sizeDelta.y);
+            passed.sizeDelta = new Vector2(Mathf.Max(0f, x), passed.sizeDelta.y);
+        }
+
+        /// <summary>
+        /// Entrance of the main menu: the train comes in from the left of the line and brakes long at the first stop
+        /// (OutQuart). The caller puts the returned tween in its sequence.
+        /// </summary>
+        public Tween Enter(float seconds)
+        {
+            float from = -train.sizeDelta.x - 20f, to = places[0];
+            train.DOKill();
+            Put(from);
+            entering = true;
+            train.gameObject.SetActive(false);
+            return DOTween.To(() => from, Put, to, seconds).SetEase(Ease.OutQuart).SetUpdate(true).SetLink(gameObject)
+                .OnStart(() => train.gameObject.SetActive(true))
+                .OnComplete(() => entering = false);
+        }
+
+        /// <summary>Puts the train at its stop at once (skipped entrance, reduced motion).</summary>
+        public void Settle()
+        {
+            train.DOKill();
+            entering = false;
+            train.gameObject.SetActive(true);
+            Put(places[Stop]);
         }
 
         void Update()
         {
+            if (entering) return;
             EventSystem events = EventSystem.current;
             if (events == null || events.currentSelectedGameObject == null) return;
             for (int i = 0; i < stops.Length; i++)

@@ -568,12 +568,19 @@ namespace MetroKapisi
             var play = Find<Button>("BtnPlay"); var settings = Find<Button>("BtnSettings"); var quit = Find<Button>("BtnQuit");
             float start = Time.realtimeSinceStartup;
             bool shotOpening = false;
+            float lit = -1f, done = -1f;
+            int introShots = 0;
+            float[] introAt = { 0.15f, 0.4f, 0.65f, 0.9f };
             while (Time.realtimeSinceStartup - start < 2f)
             {
                 if (!shotOpening && doors.IsMoving) { shotOpening = true; yield return WaitRealtime(0.1f); Shot("MenuDoorsOpening"); }
+                if (lit < 0f && menuBoard.ShowCount > 0) lit = Time.realtimeSinceStartup;
+                if (lit >= 0f && introShots < introAt.Length && Time.realtimeSinceStartup - lit >= introAt[introShots] && !menu.IsIntroComplete) { introShots++; Shot("MainMenuIntro" + introShots); }
+                if (done < 0f && menu.IsIntroComplete) done = Time.realtimeSinceStartup;
                 yield return null;
             }
             Shot("MainMenu");
+            Check("the entrance runs once and ends within 1.2 s", lit >= 0f && done >= 0f && done - lit <= 1.2f, "from the first lit frame to the end " + F(done - lit) + " s");
             Audit("MainMenu");
             Check("menu opens from behind the doors", closedFirst && doors.OpenCount == 1 && !doors.IsMoving && !doors.IsClosed, "closed at first " + closedFirst + ", opens " + doors.OpenCount);
             Check("menu board lights up", menuBoard.ShowCount == 1 && menuBoard.IsOpen && menuGroup.alpha > 0.99f && menu.IsIntroComplete && menuBoard.Kind == LcdMotion.PowerOn, "shows " + menuBoard.ShowCount);

@@ -121,6 +121,8 @@ namespace MetroKapisi.EditorAraclari
             UiStyleBuilder.SetReference(controller, "doors", doors);
             UiStyleBuilder.SetReference(controller, "versionText", versionTag.Find("Version").GetComponent<TMP_Text>());
             UiStyleBuilder.SetReference(controller, "settingsPanel", panel);
+            UiStyleBuilder.SetReference(controller, "train", marker);
+            UiStyleBuilder.Wire(controller, menuBoard, "logo", "Screen/LogoArea/LogoWords", "lineDots", "Screen/LineTrack/Dot*");
 
             EditorSceneManager.SaveScene(scene, MenuPath);
         }

@@ -137,6 +137,13 @@ namespace MetroKapisi.UI
             if (opening <= 0f) ShowRows(true);
         }
 
+        /// <summary>Jumps to the end of a running opening movement (a skipped entrance).</summary>
+        public void Finish()
+        {
+            if (sequence != null && sequence.IsActive()) sequence.Complete(true);
+            ShowRows(IsOpen);
+        }
+
         public void Hide()
         {
             Prepare();
