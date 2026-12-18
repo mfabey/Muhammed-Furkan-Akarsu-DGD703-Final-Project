@@ -40,19 +40,19 @@ A gamepad is also supported in the Game scene (left stick move, right stick look
 
 ## 4. UI Vision
 
-- Feel: a Yamanote Line platform at rush hour. The interface is the station's own signage: the white enamel station-name sign, the black departure lightbox, the green line band. Every board hangs from the ceiling on rods and drops in with a small swing.
-- Inspirations: JR East station-name signs (station number badge, line band with a "you are here" block), departure boards with time and delay, the yellow 出口 exit sign. Game references by name only: Mini Metro (line colour carries information), Overcooked! 2 (information in the corners, chaos in the middle), Densha de GO!! (real line identity).
-- How UI helps: the HUD has three pieces in the corners (departure lightbox, shift plate, ability stand) so the centre of the screen and the doors stay clear. The departure timer is the largest element. Menus are lightbox compartments: the main action is the biggest one, so a new player is in the game with one click. Pause and the result screen are boards that drop from the ceiling; the screen behind them is not dimmed.
+- Feel: the doorway of a Yamanote Line E235 carriage at rush hour. The interface is the small LCD above the train door: a black screen with a fine LED dot grid in a stainless steel case. Screens change the way train doors do, with two steel leaves that close and open again.
+- Inspirations: the E235 door-top LCD (next stop, line map with stops), the round passenger door button, the red door-closing lamp, the scrolling LED line. Game references by name only: Mini Metro (line colour carries information), Overcooked! 2 (information in the corners, chaos in the middle), Densha de GO!! (real line identity).
+- How UI helps: while playing only seven things stay on screen, so the doors and the crowd stay clear. The departure box at the top has the seconds as the largest element and shows the car filling up in segments; the earnings counter is in the top right, the energy bar and the three door buttons (push, kick, whistle) in the bottom left. Everything else appears only when it happens: the door-closing lamp in the last three seconds, the red delay strip, the combo circle, the scrolling LED line for events, and the satisfaction and safety box when one of them is low. The main menu is a line map: Play, Settings and Quit are stops, and a small train runs to the selected one. The scene behind the boards is never dimmed.
 
 ## 5. Style Guide
 
 | Item | Choice |
 | --- | --- |
-| Font(s) | Murecho ExtraBold (titles, button labels, sign labels) and Murecho SemiBold (small labels); M PLUS 2 ExtraBold and Bold for all numbers and romaji. Static TTFs in `Assets/Fonts`, TextMesh Pro assets `Murecho_ExtraBold_SDF`, `Murecho_SemiBold_SDF`, `MPLUS2_ExtraBold_SDF`, `MPLUS2_Bold_SDF`. The setup script builds them with the Turkish letters (ç ğ ı İ ö ş ü) and the Japanese characters used on the station signs, and reports no missing character. Dark text on light plates uses a slightly widened material (`*_InkSmall`, `*_InkLarge`), because the project renders in linear colour space and dark strokes would look thinner than in the design. |
-| Colours | Sign black `#1C1E18` (lightboxes, frames, text), enamel white `#F7F6FB` (sign face, text on black), Yamanote green `#9ACD32` (line band, main button, done), warning red `#F62E36` (delay, last 3 seconds, failed), exit yellow `#F2D01F` (only the 出口 block on the Quit button). Not equal: black and white cover most of the screen, green is the accent, red and yellow are rare. |
-| Button style | "Lightbox compartment": a black compartment of the departure lightbox with a white label, no icons. The main action (Play, Resume, Next level; in Turkish: Oyna, Devam et, Sonraki bölüm) is 220 px tall with the green line band always lit. Hover and selected: the green band lights up with a white "you are here" block. Pressed: the compartment turns green with a black band and the label turns black. Sprite swap with 9-sliced sprites (`UI_Button_Play_Normal`, `UI_Button_Sign_Normal`, `UI_Button_Sign_Hover`, `UI_Button_Sign_Pressed`); one prefab, `Assets/Prefabs/UI/SignButton.prefab`. Every button punches on click. |
-| Reference resolution | 1920 × 1080, Match 0.5. Boards are anchored to the screen corners; checked at 16:10 (1920 × 1200) and 21:9 (2520 × 1080). |
-| Language | English by default, Turkish as the second language; the choice in Settings applies at once and is saved. All words are in one table (`Assets/Scripts/Loc.cs`). Japanese appears only as station sign decoration (station names, the 出口 exit block, signs in the 3D station), never as a translation line. |
+| Font(s) | M PLUS 2 ExtraBold (titles, the timer, numbers, main buttons) and BIZ UDPGothic Bold (labels, rows, key hints, the scrolling line). Static TTFs in `Assets/Fonts`, TextMesh Pro assets `MPLUS2_ExtraBold_SDF`, `MPLUS2_Bold_SDF`, `BIZUDPGothic_Bold_SDF`. The setup script builds them with the Turkish letters (ç ğ ı İ ö ş ü) and the Japanese characters used as decoration. Murecho ExtraBold stays only on the small plates over passengers. The logo is set in Archivo (see Credits). |
+| Colours | LCD black `#151417` (screens), LCD white `#E8E8EE` (text, button faces), steel `#C3C6CA` / `#8E9297` (cases, frames), Yamanote green `#9ACD32`, warning red `#F62E36` (door-closing lamp, delay, failed), exit yellow `#F2D01F` (only the combo circle). Not equal: black, white and steel cover the screen. After the playtest green is kept for three things only: the main action, the selected stop and bars that fill. |
+| Button style | "LCD button" (`LcdButton.cs`): the selected button is a solid green block with black letters, the others are a steel frame with white letters; mouse and keyboard share one selection, so two buttons never light at the same time. Pressing pushes the button 3 px in (45 ms), releasing lets it back (90 ms). One prefab, `Assets/Prefabs/UI/SignButton.prefab`. The three ability buttons in the HUD are round door buttons (`AbilityButton.cs`) with the same press. |
+| Reference resolution | 1920 × 1080, Match 0.5. Boards are anchored to the screen corners; on 21:9 the corner pieces stay inside the centred 16:9 area (`SafeArea16x9.cs`). Checked at 16:9, 16:10 (1920 × 1200) and 21:9 (2520 × 1080). |
+| Language | English by default, Turkish as the second language; the choice in Settings applies at once and is saved. All words are in one table (`Assets/Scripts/Loc.cs`). Japanese appears only as decoration (the 押し屋 mark, station names and signs in the 3D station), never as a translation line. |
 
 ## 6. Project Structure
 
@@ -60,17 +60,17 @@ A gamepad is also supported in the Game scene (left stick move, right stick look
 Assets/
 ├── Scenes/        Splash, MainMenu, Game
 ├── Scripts/       one script per class (GameSettings = saved settings, Loc = English and Turkish texts)
-│   ├── UI/        menu, HUD and juice scripts (ButtonPunch, BoardDrop, GameHud, SettingsPanel, SwitchPlate, ...)
+│   ├── UI/        menu, HUD and juice scripts (LcdBoard, LcdButton, DoorWings, Motion, GameHud, SettingsPanel, ...)
 │   └── Editor/    setup scripts that build the scenes and prefabs
 ├── Art/
-│   ├── UI/        sign sprites: buttons, line band, station badge, white plate (UI_*.png)
+│   ├── UI/        LCD sprites: steel case, LED dot tile, door button, icons, logo (UI_*.png)
 │   ├── Characters/  passenger models (.glb)
 │   ├── Animations/  idle, walk and run clips
 │   ├── Materials/
 │   └── Shaders/
 ├── Fonts/         font files, their licences and the TMP font assets
 ├── Prefabs/
-│   ├── UI/        SignButton (reusable sign button), WorldLabel (small pop-up plate)
+│   ├── UI/        SignButton (reusable LCD button), WorldLabel (small pop-up plate)
 │   └── Characters/  passenger prefabs
 ├── Audio/         sound effects (SFX_*.wav)
 ├── Resources/     balance settings, character catalogue, audio library
@@ -87,47 +87,46 @@ Naming: PascalCase, no spaces, no Turkish characters (e.g. `UI_Button_Play.png`,
 
 | # | Screen | What's on it | Goes to | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Splash / Loading | Station-name sign with the title Passenger Pusher that drops, grows and fades in; loading board with a status line, a Filled / Horizontal green line band and the percentage; the screen fades to black when the bar is full | Main Menu (automatic) | Done |
-| 2 | Main Menu | Live platform scene behind; station-name sign with the title; lightbox with Play (Oyna), Settings (Ayarlar), Quit (Çıkış); version plate | Game, Settings, Quit | Done |
-| 3 | Settings | Lightbox that pops and fades in where the menu box was, six controls in two columns: Volume slider, Mouse sensitivity slider, Station noise on/off, Full screen on/off, Quality drop-down (Low, Medium, High), Language / Dil (English, Türkçe); Back (Geri). The same box opens from Pause | Main Menu, Pause | Done |
-| 4 | Game HUD | Three boards in the corners: departure lightbox (time to departure, clock, train count, delay, combo), shift plate (level, earnings, satisfaction, safety, goals, pause row), ability stand (energy, push, kick, whistle). A banner sign for events and small plates over passengers | Pause, Game Over / Win | Done |
-| 5 | Pause | Board that drops from the ceiling, the screen is not dimmed: "Service suspended" header, Resume (Devam et), Settings (Ayarlar), Main menu (Ana menü) | Game, Settings, Main Menu | Done |
-| 6 | Game Over / Win | Result board: green "Level complete" or red "Level failed" header, goals, statistics, earnings; Next level (Sonraki bölüm, after a win), Retry (Tekrar oyna), Main menu (Ana menü). The same board shows the break between two shifts | Game (next level / retry), Main Menu | Done |
+| 1 | Splash / Loading | A door-top LCD with the Passenger Pusher logo, which grows and fades in; a Filled / Horizontal bar that runs station by station while the menu loads; the last station lights, the steel doors close and the screen goes black | Main Menu (automatic) | Done |
+| 2 | Main Menu | Live platform scene behind; one LCD with the logo and a line map where Play (Oyna), Settings (Ayarlar) and Quit (Çıkış) are stops and a small train runs to the selected one; version plate | Game, Settings, Quit | Done |
+| 3 | Settings | A box that comes down in the place of the menu board, six controls: Volume slider, Mouse sensitivity slider, Station noise on/off, Full screen on/off, Quality (Low, Medium, High), Language / Dil (English, Türkçe); Back (Geri). The same box opens from Pause | Main Menu, Pause | Done |
+| 4 | Game HUD | Departure box at the top (seconds left, the car filling in segments), earnings counter, energy bar and three round door buttons (push, kick, whistle). Shown only when they happen: door-closing lamp, delay strip, combo circle, scrolling LED line, satisfaction and safety box, a chip for the nearest door | Pause, Game Over / Win | Done |
+| 5 | Pause | LCD board over the running scene, the screen is not dimmed: the shift box with everything the HUD leaves out (goals, satisfaction, safety), Resume (Devam et), Settings (Ayarlar), Main menu (Ana menü) | Game, Settings, Main Menu | Done |
+| 6 | Game Over / Win | Result screen that comes on behind the closed doors: one big result ("Level complete" or "Level failed"), then the goals and the earnings, then Next level (Sonraki bölüm, after a win), Retry (Tekrar oyna), Main menu (Ana menü). Any key skips to the end. The same screen shows the break between two shifts | Game (next level / retry), Main Menu | Done |
 
 Status: Planned / Wireframed / In Unity / Done
 
 ## 8. Juice List
 
-At least 5 different effects across the project.
+At least 5 different effects across the project. The shared movements are defined once in `Motion.cs` and each kind of element has its own movement, instead of one punch for everything.
 
 | # | Where | Effect | Trigger | DOTween | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Every button (`ButtonPunch.cs`) | Punch scale and a short lamp flicker on the label | Click | `DOPunchScale(0.06, 0.22, 8, 0.6)` + `DOFade` | Done |
-| 2 | Title board (`TitleBreathing.cs`) | Slow breathing of the station-name sign, 1 to 1.03 | Always, loops | `DOScale(1.03, 1.6)` + `SetLoops(-1, LoopType.Yoyo)` | Done |
-| 3 | Splash line band (`SplashController.cs`) | The Filled / Horizontal green band fills with the real loading progress, its pointed tip rides on the end, the percentage counts, the track punches when full | Scene start | `DOFillAmount(progress, 0.35)`, then `DOPunchScale(0.12, 0.3, 6, 0.5)` | Done |
-| 4 | Hanging boards (`BoardDrop.cs`) | Boards drop from the ceiling and swing to rest, and rise again when they close: menu, settings, HUD, pause, result | Screen or board opens | `Sequence` with `DOAnchorPosY` (OutBack) + `DOLocalRotate` (OutElastic) | Done |
-| 5 | Departure timer (`DepartureBoardView.cs`) | Turns red and pulses on every full second | Time to departure ≤ 3 s | `DOScale(1.12, 0.125)` + `SetLoops(2, LoopType.Yoyo)` | Done |
-| 6 | Earnings (`ShiftPlateView.cs`, `ResultBoardView.cs`) | Counts up and punches | Money changes, result board opens | `DOTween.To` + `DOPunchScale(0.18)` | Done |
-| 7 | Result board rows (`ResultBoardView.cs`) | Rows open one after another, values count from zero | Level or shift ends | `Sequence` of `DOScaleY` + `DOTween.To` | Done |
-| 8 | Combo block, goal marks, delay bar (`DepartureBoardView.cs`, `ShiftPlateView.cs`) | Combo block punches; a goal square turns green with a punch; the red delay bar slides in from the left | Combo goes up, goal done, train is late | `DOPunchScale`, `DOSizeDelta` | Done |
-| 9 | Banner sign (`BannerSign.cs`) | An event line in the game language drops from the top, holds, rises | Game event (melody, doors closing, perfect departure, ...) | `Sequence` of `DOAnchorPosY` (OutBack, InQuad) | Done |
-| 10 | Menu and splash background (`PlatformBackdrop.cs`) | The camera drifts slowly along the live platform | Always, loops | `DOMoveX` (InOutSine) + `SetLoops(-1, LoopType.Yoyo)` | Done |
-| 11 | Game: push and kick | Hit-stop, camera shake | Push / kick lands | Custom code (not DOTween) | In Unity |
-| 12 | Title board on Splash and Main Menu (`BoardDrop.cs`) | The logo sign grows from 0.6 and fades in while it drops | Scene start | `DOScale(1, 0.35)` (OutBack) + `DOFade(1, 0.25)` + `DOAnchorPosY` | Done |
-| 13 | Splash exit (`SplashController.cs`) | The whole screen fades to black, then the menu opens | Loading bar full | `DOFade(1, 0.4)` (InOutSine) on a full screen `CanvasGroup` | Done |
-| 14 | Settings box (`BoardDrop.cs`) | Pops and fades in; closes clearly faster | Settings opened / closed | Open `DOScale(1, 0.35)` (OutBack) + `DOFade(1, 0.25)`; close 0.15 s `DOScale` + `DOFade(0)` | Done |
-| 15 | Switches and Quality list (`SwitchPlate.cs`, `SettingsPanel.cs`) | The block slides under the chosen word; the Quality plate punches | A setting changes | `DOAnchorPosX(x, 0.12)`, `DOPunchScale(0.08, 0.2, 8, 0.5)` | Done |
+| 1 | Every LCD button (`LcdButton.cs`) | The button sinks 3 px and comes back, like a real door button; the green block of the selected button snaps in | Press, release, selection | `Sequence` of `DOScale` + `DOAnchorPosY` (0.045 s InQuad, 0.09 s OutQuad); `DOScale(1, 0.11)` (OutExpo) | Done |
+| 2 | Screen changes (`DoorWings.cs`) | Two steel door leaves close over the screen with a small rebound and open again, slowing at the end | Scene or screen change | `Sequence` of `DOAnchorPosX` (0.3 s InCubic, rebound 3 × 0.03 s, open OutQuart) + `DOTween.To` on the black alpha | Done |
+| 3 | Splash logo and bar (`SplashController.cs`) | The logo grows and fades in on its LCD; the Filled / Horizontal bar runs with the real loading progress; the screen fades to black | Scene start, loading done | `DOScale(1, 0.45)` (OutCubic) + `DOFade(1, 0.45)`; `DOFillAmount(progress, 0.25)`; `DOFade(1)` | Done |
+| 4 | LCD boards (`LcdBoard.cs`, `Motion.cs`) | A screen lights band by band in hard steps, without in-between shades; the settings box comes down, the ability buttons rise, the warning box slides in from the right. Closing is about twice as fast as opening | A board opens or closes | `Sequence` with `DOTween.To` (stepped) and `DOAnchorPos` (OutQuart, OutCirc, OutCubic) | Done |
+| 5 | Menu line map (`TrainMarker.cs`) | The small train runs to the selected stop: it speeds up, brakes long, and the line behind it turns green | Selection changes | `DOTween.To` (InOutCubic) | Done |
+| 6 | Combo circle (`DepartureBoardView.cs`) | Pops in and out | Combo starts, ends | `DOScale(1, 0.11)` (OutQuint), `DOScale(0, 0.08)` (InQuint) | Done |
+| 7 | Scrolling LED line (`BannerSign.cs`) | The strip opens, a strip opens under the departure box, the line comes in and holds long enough to be read, and the strip closes | Game event (melody, doors closing, perfect departure, ...) | `Sequence` of `DOSizeDelta` (OutCubic) + `DOAnchorPosX` (Linear) | Done |
+| 8 | Switches and Quality row (`SwitchPlate.cs`, `SegmentSelector.cs`) | The green block slides to the chosen side or segment | A setting changes | `DOAnchorPosX(x, 0.13)` (OutExpo) | Done |
+| 9 | Ability buttons and energy bar (`AbilityButton.cs`, `AbilityStandView.cs`) | The round button presses 3 px in; the ring shows ready; the energy bar follows smoothly | Push, kick, whistle; energy changes | `Sequence` of `DOScale` + `DOAnchorPosY`; `DOSizeDelta(size, 0.3)` (OutSine) | Done |
+| 10 | Result screen (`ResultBoardView.cs`) | The result colour fills in, then goals, earnings and buttons come one after another | Level or shift ends | `Sequence` with `DOTween.To` on `fillAmount` (InOutSine) | Done |
+| 11 | Menu and splash background (`PlatformBackdrop.cs`) | The camera drifts slowly along the live platform | Always, loops | `DOMoveX` (InOutSine) + `SetLoops(-1, LoopType.Yoyo)` | Done |
+| 12 | Earnings counter (`DigitRoll.cs`) | Each digit that changes rolls in from below, like a ticket counter | Money changes | Custom code (not DOTween) | Done |
+| 13 | Door-closing lamp (`BlinkLamp.cs`) | Red lamp, hard on and off, 250 ms each | Time to departure ≤ 3 s | Custom code (not DOTween) | Done |
+| 14 | Game: push and kick | Hit-stop, camera shake | Push / kick lands | Custom code (not DOTween) | In Unity |
 
 All UI tweens use `SetUpdate(true)` and `SetLink`, so they also run while the game is paused and stop with their object.
 
 ## 9. Playtest
 
-(Filled in class on 17 December.)
+Played in class on 17 December.
 
-- Tester:
-- What confused them:
-- What they liked:
-- What I changed after the test:
+- Tester: classmates in the DGD703 class (names left out).
+- What confused them: nobody got stuck and nobody had to ask how to play. The one clear comment was about colour: there was too much green on the screen. The interface used the same green as the train stripe, in large panels.
+- What they liked: the general reaction was positive; they liked the game overall.
+- What I changed after the test: I cut the green down. The large green columns on the splash, the main menu and the departure box are now dark like the rest of the LCD with only a thin green line stripe, the settings header and the "Level complete" banner are dark too, the ability rings are steel with a thin green ring only when the ability is ready, and green is kept for the main action, the selected stop or choice, and bars that fill. After the test I also replaced the earlier station-sign interface with the door-top LCD one described above, with its own movement for each element, and added the logo. The class played the earlier interface.
 
 ## 10. AI Use
 
@@ -145,8 +144,9 @@ This project was made with heavy AI help, and I want to be clear about it.
 - **Unity packages:** Universal Render Pipeline, Input System, Unity UI with TextMesh Pro, glTFast (Unity Companion Licence; glTFast is Apache 2.0).
 - **Sound effects:** synthesized for this project with `Tools/generate_sounds.py`; no third-party recordings.
 - **Station environment:** made for this project.
-- **Fonts:** Murecho, Copyright 2021 The Murecho Project Authors (designer Neil Summerour), and M PLUS 2, Copyright 2021 The M+ FONTS Project Authors (Coji Morishita), both under the [SIL Open Font License 1.1](https://openfontlicense.org), from Google Fonts. Static weights were cut from the variable fonts; licence texts in `Assets/Fonts`. Liberation Sans (SIL OFL 1.1) comes with the TextMesh Pro essential resources.
-- **UI art:** the sprites in `Assets/Art/UI` (style "Tabela", station signage) were drawn with code for this project: flat shapes and real fonts, no generated images. The menu and splash background is the live 3D platform scene of the game, not an image. Measurements are in `Docs/UiStyle.json`.
+- **Fonts:** Murecho, Copyright 2021 The Murecho Project Authors (designer Neil Summerour), M PLUS 2, Copyright 2021 The M+ FONTS Project Authors (Coji Morishita), and BIZ UDPGothic, Copyright 2022 The BIZ UDGothic Project Authors, all under the [SIL Open Font License 1.1](https://openfontlicense.org), from Google Fonts. Static weights were cut from the variable fonts; licence texts in `Assets/Fonts`. Liberation Sans (SIL OFL 1.1) comes with the TextMesh Pro essential resources.
+- **UI art:** the sprites in `Assets/Art/UI` (style "door-top LCD") were drawn with code for this project, except the four icons (glove, shoe, whistle, door lamp), which were generated with an AI image model (Google Nano Banana) and cut out. The menu and splash background is the live 3D platform scene of the game, not an image. Measurements are in `Docs/UiStyle.json`.
+- **Logo:** the Passenger Pusher wordmark was built from the outlines of Archivo (Omnibus-Type, SIL Open Font License 1.1) with code and a layered Photoshop file; no generated image. In the project: `Assets/Art/UI/UI_Logo_Wide.png`.
 
 ### Moodboard references (Figma board only, not in the build)
 
