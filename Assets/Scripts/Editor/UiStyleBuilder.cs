@@ -790,6 +790,10 @@ namespace MetroKapisi.EditorAraclari
             foreach (string name in rowNames) rows.Add(screen.Find(name));
             rows.Add(back.transform);
             SetRows(box, rows.ToArray());
+            // The box is shown 60 ms after the call, so the rows start 200 ms after it with a wait of 140 ms.
+            var timing = new SerializedObject(box.GetComponent<LcdBoard>());
+            timing.FindProperty("rowDelay").floatValue = MetroKapisi.UI.Motion.SettingsRowsAfter - 0.06f;
+            timing.ApplyModifiedPropertiesWithoutUndo();
             return panel;
         }
 

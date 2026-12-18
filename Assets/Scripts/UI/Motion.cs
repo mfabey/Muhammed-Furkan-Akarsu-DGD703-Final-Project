@@ -20,6 +20,14 @@ namespace MetroKapisi.UI
         /// <summary>Main menu entrance: logo written in 6 hard steps, line stops lit 60 ms apart, train braking in 450 ms.</summary>
         public const float LogoWriteTime = 0.3f, StopStepTime = 0.06f, TrainEnterTime = 0.45f;
         public const int LogoSteps = 6;
+        /// <summary>Settings rows start this long after the box is called (the box itself waits 60 ms).</summary>
+        public const float SettingsRowsAfter = 0.2f;
+        /// <summary>Last seconds of the departure timer: each whole second the digits tick once (scale 1.08, 80 ms, OutQuint).</summary>
+        public const float TickScale = 1.08f, TickTime = 0.08f;
+        /// <summary>A goal square flashes white once for 120 ms when it lights.</summary>
+        public const float GoalFlashTime = 0.12f;
+        /// <summary>Banner line: runs in from the right, rests, runs out to the left in 400 ms (InQuad), then the strip closes.</summary>
+        public const float BannerExitTime = 0.4f;
 
         /// <summary>
         /// Calmer motion: a black fade instead of the door leaves, boards at once, a standing line, a steady lamp and

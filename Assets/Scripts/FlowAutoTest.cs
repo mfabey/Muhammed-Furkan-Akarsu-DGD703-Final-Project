@@ -439,7 +439,22 @@ namespace MetroKapisi
                     if (message.textInfo.lineCount > 1 || message.isTextOverflowing) problems.Add("\"" + one + "\" takes " + message.textInfo.lineCount + " lines");
                 }
             }
+            // A short line runs in from the right, rests and leaves to the left before the strip closes.
             banner.Clear();
+            banner.Show("OK", "");
+            float stripWidth = ((RectTransform)banner.transform).rect.width, high = float.MinValue, low = float.MaxValue, began = Time.realtimeSinceStartup;
+            int frames = 0;
+            while (Time.realtimeSinceStartup - began < 10f && banner.IsShowing)
+            {
+                float x = message.rectTransform.anchoredPosition.x;
+                high = Mathf.Max(high, x);
+                low = Mathf.Min(low, x);
+                frames++;
+                yield return null;
+            }
+            float shownFor = Time.realtimeSinceStartup - began;
+            banner.Clear();
+            Check("a short line runs in from the right and leaves to the left", high >= stripWidth - 1f && low < 0f && shownFor > 1.5f && shownFor < 5f, "x from " + F(high) + " to " + F(low) + " in " + F(shownFor) + " s, " + frames + " frames, time scale " + F(Time.timeScale));
             Check("every event line fits the strip, both languages", count == BannerLines.Length * 2 && problems.Count == 0, count + " lines" + (problems.Count > 0 ? ": " + string.Join("; ", problems) : ""));
         }
 
@@ -895,6 +910,7 @@ namespace MetroKapisi
 
             // Last seconds, doors closing, late train: door lamp, strip, red delay.
             int lamps = departure.LampCount, lines = banner.ShowCount, delays = departure.DelayCount;
+            int ticks = departure.TickCount;
             bool warningShot = false, lampShot = false;
             wait = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - wait < 45f && sim.G.mod == OyunModu.Oynaniyor)
@@ -908,6 +924,7 @@ namespace MetroKapisi
             if (!warningShot) Shot("GameHUDDelay");
             if (sim.G.mod == OyunModu.Oynaniyor) yield return InTurkish("GameHUDDelayNow");
             Check("door lamp comes on in the last seconds", departure.LampCount > lamps, "lamp " + (departure.LampCount - lamps));
+            Check("the digits tick when the last seconds begin", departure.TickCount > ticks, "ticks " + (departure.TickCount - ticks));
             Check("an event runs on the strip", banner.ShowCount > lines, "lines " + (banner.ShowCount - lines));
             Check("delay strip comes on when the train is late", departure.DelayCount > delays && warningShot, "shows " + (departure.DelayCount - delays));
 

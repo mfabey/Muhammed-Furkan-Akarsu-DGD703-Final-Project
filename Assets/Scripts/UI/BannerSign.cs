@@ -7,7 +7,7 @@ namespace MetroKapisi.UI
 {
     /// <summary>
     /// The scrolling LED line under the departure box. It is only on screen when something happens: the strip opens,
-    /// the words run in from the right at a fixed speed, stay long enough to be read and the strip closes.
+    /// the words run in from the right at a fixed speed, stay long enough to be read, run out to the left and the strip closes.
     /// Lines that arrive meanwhile wait their turn.
     /// </summary>
     public class BannerSign : MonoBehaviour
@@ -57,7 +57,7 @@ namespace MetroKapisi.UI
             words.sizeDelta = new Vector2(width + 4f, height);
             float room = strip.rect.width - padding * 2f;
             float start = strip.rect.width;
-            // A short line rests in the middle; a long one keeps running until its end has been seen.
+            // A short line rests in the middle (and leaves to the left later); a long one runs until its end has been seen.
             float rest = width <= room ? (strip.rect.width - width) * 0.5f : strip.rect.width - padding - width;
             float run = (start - rest) / speed;
             // Calmer motion: the words stand still, centred, and a long line is made to fit.
@@ -75,7 +75,10 @@ namespace MetroKapisi.UI
             sequence = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
             sequence.Append(strip.DOSizeDelta(new Vector2(strip.sizeDelta.x, height), 0.12f).SetEase(Ease.OutCubic));
             sequence.Join(words.DOAnchorPosX(rest, run).SetEase(Ease.Linear));
-            sequence.AppendInterval(Mathf.Max(shortestRest, showTime - run));
+            // The words leave to the left before the strip closes, also a short line that rested in the middle.
+            float exit = Motion.Reduced ? 0f : Motion.BannerExitTime;
+            sequence.AppendInterval(Mathf.Max(shortestRest, showTime - run - exit));
+            if (exit > 0f) sequence.Append(words.DOAnchorPosX(-words.sizeDelta.x - padding, exit).SetEase(Ease.InQuad));
             sequence.Append(strip.DOSizeDelta(new Vector2(strip.sizeDelta.x, 0f), 0.09f).SetEase(Ease.InQuad));
             sequence.OnComplete(() => { sequence = null; Next(); });
         }

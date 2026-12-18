@@ -27,13 +27,16 @@ namespace MetroKapisi.UI
         [SerializeField] TMP_Text comboValue;
 
         string timerText, delayShown;
-        int shownCombo;
+        int shownCombo, shownWhole = -1, litSegments = -1;
+        readonly float[] flashUntil = new float[16];
         Sequence comboSequence;
 
         /// <summary>How often the lamp, the delay strip and the combo circle came on. The flow test reads them.</summary>
         public int LampCount { get; private set; }
         public int DelayCount { get; private set; }
         public int ComboCount { get; private set; }
+        /// <summary>How many whole-second ticks the digits made. The flow test may read it.</summary>
+        public int TickCount { get; private set; }
 
         void Awake() { Clear(); }
 
@@ -85,6 +88,10 @@ namespace MetroKapisi.UI
             timer.color = warning ? UiPalette.Red : UiPalette.White;
             string shown = UiFormat.Decimal(remaining) + (warning ? "<size=40>" : "<size=40><color=#B9BCC2>") + Loc.T("unit.seconds");
             if (shown != timerText) { timerText = shown; timer.text = shown; }
+            // Each whole second of the last three the digits tick once, at the same moment as the lamp comes on.
+            int whole = Mathf.CeilToInt(remaining);
+            if (warning && counting && whole != shownWhole && whole >= 1) Tick();
+            shownWhole = counting ? whole : -1;
             if (doorLamp.activeSelf != warning)
             {
                 doorLamp.SetActive(warning);
@@ -97,6 +104,16 @@ namespace MetroKapisi.UI
             RefreshCombo(player.komboT > 0f ? player.kombo : 0);
         }
 
+        void Tick()
+        {
+            TickCount++;
+            if (Motion.Reduced) return;
+            RectTransform digits = timer.rectTransform;
+            digits.DOKill();
+            digits.localScale = Vector3.one * Motion.TickScale;
+            digits.DOScale(1f, Motion.TickTime).SetEase(Ease.OutQuint).SetUpdate(true).SetLink(gameObject);
+        }
+
         /// <summary>Nine segments stand for the boarding goal of the level.</summary>
         void RefreshSegments(Simulasyon sim)
         {
@@ -104,10 +121,14 @@ namespace MetroKapisi.UI
             foreach (Hedef goal in sim.Sv.hedefler)
                 if (goal.tur == HedefTuru.Binen) target = Mathf.RoundToInt(goal.deger);
             int lit = target > 0 ? Mathf.Clamp(count * segments.Length / target, 0, segments.Length) : 0;
+            // A square that has just lit flashes white once; when the goal is complete the whole row does.
+            if (litSegments >= 0 && lit > litSegments && !Motion.Reduced)
+                for (int i = lit >= segments.Length ? 0 : litSegments; i < lit && i < flashUntil.Length; i++) flashUntil[i] = Time.unscaledTime + Motion.GoalFlashTime;
+            litSegments = lit;
             for (int i = 0; i < segments.Length; i++)
             {
                 segments[i].enabled = target > 0;
-                segments[i].color = i < lit ? UiPalette.Green : UiPalette.Unlit;
+                segments[i].color = i < flashUntil.Length && Time.unscaledTime < flashUntil[i] ? UiPalette.White : i < lit ? UiPalette.Green : UiPalette.Unlit;
             }
             boarded.text = target > 0 ? count + "/" + target : count.ToString();
         }
