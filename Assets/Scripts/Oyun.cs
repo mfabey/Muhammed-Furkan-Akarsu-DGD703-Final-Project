@@ -86,7 +86,7 @@ namespace MetroKapisi
             if (G.mod == OyunModu.Menu) { if (baslat || test == null) { sim.SeviyeBaslat(0); Kilit(true); yutuldu = true; } }
             // ara ve sonuç: tabeladaki düğmeler karar verir, fare serbest kalır
             else if (G.mod == OyunModu.Ara || G.mod == OyunModu.Sonuc) { if (baslat) { sim.Devam(); his.SifirlaZaman(); Kilit(true); yutuldu = true; } else if (Cursor.lockState != CursorLockMode.None) Kilit(false); }
-            else if (cik) { if (!hud.Back()) { hud.PunchPauseRow(); if (duraklat) DevamEt(); else Duraklat(); } yutuldu = true; }
+            else if (cik) { if (!hud.Back()) { if (duraklat) DevamEt(); else Duraklat(); } yutuldu = true; }
             else if (!duraklat && tik && Cursor.lockState != CursorLockMode.Locked && test == null) { Kilit(true); yutuldu = true; }
 
             // komutlar: her oyuncu için bir tane. Şimdilik yalnızca yerel kaynak var.

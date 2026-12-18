@@ -19,8 +19,8 @@ namespace MetroKapisi
 {
     /// <summary>
     /// Automatic check of the six screens and their motion. Runs only when the game is started with "-flowTest folder".
-    /// Walks Splash -> MainMenu -> Settings -> Back -> Play -> Game HUD -> Pause -> Settings -> Resume -> Game Over
-    /// with a virtual mouse and keyboard, measures the tweens and writes flow_report.txt and one screenshot per screen.
+    /// Walks Splash -> MainMenu -> Settings -> Back -> Play -> Game HUD -> Pause -> Settings -> Resume -> Result
+    /// with a virtual mouse and keyboard, measures the movements and writes flow_report.txt and one screenshot per screen.
     /// The player's stored settings are put aside at the start and put back at the end.
     /// </summary>
     public class FlowAutoTest : MonoBehaviour
@@ -41,6 +41,8 @@ namespace MetroKapisi
             int index = Array.IndexOf(args, "-flowTest");
             if (index < 0 || index + 1 >= args.Length) return;
             StoreSettings();   // the test starts from the default settings
+            // Same walk with the calmer motion of the style guide ("reducedMotion"); motion checks then differ.
+            if (Array.IndexOf(args, "-reducedMotion") >= 0) MetroKapisi.UI.Motion.Reduced = true;
             var go = new GameObject("FlowAutoTest");
             DontDestroyOnLoad(go);
             go.AddComponent<FlowAutoTest>().outputFolder = args[index + 1];
@@ -130,38 +132,6 @@ namespace MetroKapisi
             Check("fonts have every letter " + screen, fonts.Count > 0 && missing.Count == 0, fonts.Count + " fonts, " + letters.Count + " letters" + (missing.Count > 0 ? ": " + string.Join("; ", missing) : ""));
         }
 
-        /// <summary>Drops every event line of both languages on the banner and checks that it stays clear of the boards.</summary>
-        IEnumerator BannerSweep(BannerSign banner, params RectTransform[] boards)
-        {
-            var problems = new List<string>();
-            int count = 0;
-            var lines = new List<string[]>(Loc.All);
-            foreach (string[] line in lines)
-            {
-                if (Array.IndexOf(BannerLines, line[0]) < 0) continue;
-                foreach (string one in line)
-                {
-                    banner.Show(string.Format(one, 12), "");
-                    yield return WaitRealtime(0.3f);
-                    count++;
-                    Rect plate = ScreenRect((RectTransform)banner.transform);
-                    foreach (RectTransform board in boards)
-                        if (plate.Overlaps(ScreenRect(board))) problems.Add("\"" + one + "\" covers " + board.name);
-                    TMP_Text message = banner.GetComponentInChildren<TMP_Text>();
-                    message.ForceMeshUpdate();
-                    if (message.textInfo.lineCount > 2 || message.isTextOverflowing) problems.Add("\"" + one + "\" takes " + message.textInfo.lineCount + " lines");
-                }
-            }
-            banner.Clear();
-            Check("every banner line fits, both languages", count == BannerLines.Length * 2 && problems.Count == 0, count + " banners" + (problems.Count > 0 ? ": " + string.Join("; ", problems) : ""));
-        }
-
-        static readonly string[] BannerLines =
-        {
-            Loc.En("sim.lastSecondSave"), Loc.En("sim.kickCount"), Loc.En("sim.melody"), Loc.En("sim.doorsClosing"), Loc.En("sim.perfectDeparture"),
-            Loc.En("sim.onTime"), Loc.En("sim.delay"), Loc.En("sim.lastSecondRunner")
-        };
-
         static string F(float value) => value.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
 
         static T Find<T>(string objectName) where T : Component
@@ -201,29 +171,13 @@ namespace MetroKapisi
         IEnumerator PressKey(Key key)
         {
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
-            yield return null; yield return null;
+            // Released on the next frame: a key held over a slow frame (a quality change) would repeat.
+            yield return null;
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-            yield return null;
-        }
-
-        /// <summary>Clicks a button with the virtual mouse; when the click does not arrive, invokes it and notes the fallback.</summary>
-        IEnumerator Press(Button button, [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
-        {
-            if (button == null) { Check("button to press exists", false, "line " + line); yield break; }
-            var punch = button.GetComponent<ButtonPunch>();
-            int before = punch != null ? punch.PunchCount : 0;
-            yield return Click((RectTransform)button.transform);
-            yield return null;
-            if (punch != null && punch.PunchCount == before) { fallbacks.Add(button.name); button.onClick.Invoke(); }
+            yield return null; yield return null;
         }
 
         static GameObject Selected => EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
-
-        static string SpriteName(Component button)
-        {
-            var image = button.GetComponent<Image>();
-            return image.overrideSprite != null ? image.overrideSprite.name : image.sprite != null ? image.sprite.name : "none";
-        }
 
         IEnumerator WaitRealtime(float seconds)
         {
@@ -235,15 +189,6 @@ namespace MetroKapisi
 
         static float RenderScale => GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp ? urp.renderScale : -1f;
 
-        static string SelectedPlace
-        {
-            get
-            {
-                if (Selected == null) return "none";
-                return Selected.name == "BtnBack" || Selected.transform.parent == null ? Selected.name : Selected.transform.parent.name.Replace("Cell", "");
-            }
-        }
-
         static float Alpha(Transform from)
         {
             float alpha = 1f;
@@ -253,7 +198,7 @@ namespace MetroKapisi
         }
 
         /// <summary>Screen rectangle of the letters that are really drawn (without the padding around the glyphs).</summary>
-        static bool LetterRect(TMP_Text text, out Rect area)
+        static bool LetterRect(TMP_Text text, out Rect area, List<Rect> each = null)
         {
             float xMin = float.MaxValue, yMin = float.MaxValue, xMax = float.MinValue, yMax = float.MinValue;
             TMP_TextInfo info = text.textInfo;
@@ -266,36 +211,10 @@ namespace MetroKapisi
                 Vector3 high = text.transform.TransformPoint(letter.topRight - new Vector3(trim, trim));
                 xMin = Mathf.Min(xMin, low.x); yMin = Mathf.Min(yMin, low.y);
                 xMax = Mathf.Max(xMax, high.x); yMax = Mathf.Max(yMax, high.y);
+                if (each != null) each.Add(Rect.MinMaxRect(low.x, low.y, high.x, high.y));
             }
             area = Rect.MinMaxRect(xMin, yMin, xMax, yMax);
             return xMax > xMin;
-        }
-
-        /// <summary>Every visible text must be inside the screen and no two texts may cover each other.</summary>
-        void Audit(string screen)
-        {
-            // Earnings are judged at rest, not in the middle of their punch.
-            foreach (ShiftPlateView plate in FindObjectsByType<ShiftPlateView>()) plate.transform.Find("Money").DOComplete();
-            var texts = new List<TMP_Text>();
-            var areas = new List<Rect>();
-            var problems = new List<string>();
-            GameObject list = GameObject.Find("Dropdown List");
-            foreach (TMP_Text text in FindObjectsByType<TMP_Text>())
-            {
-                if (list != null && !text.transform.IsChildOf(list.transform) && LetterRect(text, out Rect under) && under.Overlaps(ScreenRect((RectTransform)list.transform))) continue;
-                if (!text.enabled || string.IsNullOrEmpty(text.text) || Alpha(text.transform) < 0.5f) continue;
-                if (text.GetComponentInParent<Canvas>() == null || text.GetComponentInParent<WorldLabel>() != null) continue;
-                if (!LetterRect(text, out Rect area)) continue;
-                if (area.xMin < -1f || area.yMin < -1f || area.xMax > Screen.width + 1f || area.yMax > Screen.height + 1f) problems.Add(Where(text) + " leaves the screen");
-                for (int i = 0; i < areas.Count; i++)
-                    if (Mathf.Min(area.xMax, areas[i].xMax) - Mathf.Max(area.xMin, areas[i].xMin) > 1f && Mathf.Min(area.yMax, areas[i].yMax) - Mathf.Max(area.yMin, areas[i].yMin) > 1f)
-                        problems.Add(Where(text) + " covers " + Where(texts[i]));
-                // The event banner keeps the words it was shown with; the box with the language switch removes it first.
-                if (text.GetComponentInParent<BannerSign>() == null && OtherLanguage(text.text)) problems.Add(Where(text) + " is in the other language");
-                texts.Add(text);
-                areas.Add(area);
-            }
-            Check("layout " + screen, problems.Count == 0, texts.Count + " texts" + (problems.Count > 0 ? ": " + string.Join("; ", problems) : ""));
         }
 
         /// <summary>True when a text is a line of the language that is not chosen and of no line of the chosen one.</summary>
@@ -325,33 +244,6 @@ namespace MetroKapisi
             var corners = new Vector3[4];
             rect.GetWorldCorners(corners);
             return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
-        }
-
-        void CheckFits(string name, RectTransform box, RectTransform titleBoard)
-        {
-            Rect area = ScreenRect(box);
-            bool inside = area.xMin >= 0f && area.yMin >= 0f && area.xMax <= Screen.width && area.yMax <= Screen.height;
-            float gap = titleBoard != null && ScreenRect(titleBoard).xMax > area.xMin ? ScreenRect(titleBoard).yMin - area.yMax : 999f;
-            Check(name, inside && gap > 0f, "screen " + Screen.width + "x" + Screen.height + ", box " + F(area.xMin) + "," + F(area.yMin) + " .. " + F(area.xMax) + "," + F(area.yMax)
-                + (gap < 999f ? ", gap to title board " + F(gap) : ""));
-        }
-
-        /// <summary>Opens the quality list (mouse, or keyboard when already selected) and picks a row with the mouse.</summary>
-        IEnumerator PickQuality(TMP_Dropdown dropdown, int choice)
-        {
-            yield return Click((RectTransform)dropdown.transform);
-            yield return WaitRealtime(0.25f);
-            if (!dropdown.IsExpanded) { fallbacks.Add("quality list"); dropdown.Show(); yield return WaitRealtime(0.25f); }
-            Toggle[] rows = ListRows(dropdown);
-            if (rows.Length == 3) yield return Click((RectTransform)rows[choice].transform);
-            yield return WaitRealtime(0.4f);
-            if (dropdown.value != choice) { fallbacks.Add("quality row " + choice); dropdown.value = choice; dropdown.Hide(); yield return WaitRealtime(0.2f); }
-        }
-
-        static Toggle[] ListRows(TMP_Dropdown dropdown)
-        {
-            Transform list = dropdown.transform.Find("Dropdown List");
-            return list != null ? list.GetComponentsInChildren<Toggle>() : new Toggle[0];
         }
 
         static AudioSource AmbienceSource()
@@ -416,31 +308,222 @@ namespace MetroKapisi
             Application.Quit();
         }
 
+        /// <summary>Clicks a button with the virtual mouse; when the click does not arrive, invokes it and notes the fallback.</summary>
+        IEnumerator Press(Button button, [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
+        {
+            if (button == null) { Check("button to press exists", false, "line " + line); yield break; }
+            var look = button.GetComponent<LcdButton>();
+            int before = look != null ? look.PressCount : 0;
+            yield return Click((RectTransform)button.transform);
+            yield return null;
+            if (look != null && look.PressCount == before) { fallbacks.Add(button.name); button.onClick.Invoke(); }
+        }
+
+        /// <summary>The name of the row that has the focus, or the name of the button.</summary>
+        static string SelectedPlace
+        {
+            get
+            {
+                if (Selected == null) return "none";
+                Transform parent = Selected.transform.parent;
+                return parent != null && parent.name.EndsWith("Row") ? parent.name.Replace("Row", "") : Selected.name;
+            }
+        }
+
+        static T At<T>(Component root, string path) where T : Component
+        {
+            Transform found = root.transform.Find(path);
+            return found != null ? found.GetComponent<T>() : null;
+        }
+
+        static string Words(Component root, string path)
+        {
+            TMP_Text text = At<TMP_Text>(root, path);
+            return text != null ? text.text : "";
+        }
+
+        /// <summary>The words a button shows now (a menu stop has one set for selected and one for idle).</summary>
+        static string Label(Component button)
+        {
+            foreach (string path in new[] { "Label", "Selected/Chip/ChipLabel", "Idle/IdleLabel" })
+            {
+                Transform label = button.transform.Find(path);
+                if (label != null && label.gameObject.activeInHierarchy) return label.GetComponent<TMP_Text>().text;
+            }
+            return "";
+        }
+
+        static bool Shows(Component board, string line)
+        {
+            foreach (TMP_Text text in board.GetComponentsInChildren<TMP_Text>()) if (text.text == line) return true;
+            return false;
+        }
+
+        static bool InsideScreen(RectTransform rect)
+        {
+            Rect area = ScreenRect(rect);
+            return area.xMin >= -0.5f && area.yMin >= -0.5f && area.xMax <= Screen.width + 0.5f && area.yMax <= Screen.height + 0.5f;
+        }
+
+        static string Area(RectTransform rect)
+        {
+            Rect area = ScreenRect(rect);
+            return F(area.xMin) + "," + F(area.yMin) + " .. " + F(area.xMax) + "," + F(area.yMax) + " on " + Screen.width + "x" + Screen.height;
+        }
+
+        static bool Cover(Rect a, Rect b) => Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin) > 1f && Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin) > 1f;
+
+        /// <summary>Letter by letter: the tail of a comma may reach under a word that is beside it.</summary>
+        static bool Cover(List<Rect> a, List<Rect> b)
+        {
+            foreach (Rect one in a) foreach (Rect other in b) if (Cover(one, other)) return true;
+            return false;
+        }
+
+        /// <summary>Every visible text must be inside the screen and no two texts may cover each other.</summary>
+        void Audit(string screen)
+        {
+            var texts = new List<TMP_Text>();
+            var areas = new List<Rect>();
+            var glyphs = new List<List<Rect>>();
+            var problems = new List<string>();
+            foreach (TMP_Text text in FindObjectsByType<TMP_Text>())
+            {
+                if (!text.enabled || string.IsNullOrEmpty(text.text) || Alpha(text.transform) < 0.5f) continue;
+                if (text.GetComponentInParent<Canvas>() == null || text.GetComponentInParent<WorldLabel>() != null) continue;
+                text.ForceMeshUpdate();
+                var letters = new List<Rect>();
+                if (!LetterRect(text, out Rect area, letters)) continue;
+                // The running line is clipped by its strip: only the part inside the strip is on the screen.
+                BannerSign strip = text.GetComponentInParent<BannerSign>();
+                if (strip != null)
+                {
+                    Transform delay = strip.transform.parent.Find("DelayStrip");
+                    if (delay != null && delay.gameObject.activeInHierarchy) continue;   // the delay strip lies over the line
+                    Rect clip = ScreenRect((RectTransform)strip.transform);
+                    if (clip.height < 1f || !clip.Overlaps(area)) continue;
+                    area = Rect.MinMaxRect(Mathf.Max(area.xMin, clip.xMin), area.yMin, Mathf.Min(area.xMax, clip.xMax), area.yMax);
+                }
+                if (area.xMin < -1f || area.yMin < -1f || area.xMax > Screen.width + 1f || area.yMax > Screen.height + 1f) problems.Add(Where(text) + " leaves the screen");
+                for (int i = 0; i < areas.Count; i++)
+                    if (Cover(area, areas[i]) && Cover(letters, glyphs[i]))
+                        problems.Add(Where(text) + " covers " + Where(texts[i]));
+                // The event line keeps the words it was shown with.
+                if (strip == null && OtherLanguage(text.text)) problems.Add(Where(text) + " is in the other language");
+                texts.Add(text);
+                areas.Add(area);
+                glyphs.Add(letters);
+            }
+            Check("layout " + screen, problems.Count == 0, texts.Count + " texts" + (problems.Count > 0 ? ": " + string.Join("; ", problems) : ""));
+        }
+
+        /// <summary>Runs every event line of both languages on the strip and checks that it stays clear of the boards.</summary>
+        IEnumerator BannerSweep(BannerSign banner, params RectTransform[] boards)
+        {
+            var problems = new List<string>();
+            int count = 0;
+            var message = banner.GetComponentInChildren<TMP_Text>();
+            foreach (string[] line in new List<string[]>(Loc.All))
+            {
+                if (Array.IndexOf(BannerLines, line[0]) < 0) continue;
+                foreach (string one in line)
+                {
+                    banner.Clear();
+                    banner.Show(string.Format(one, 12), "");
+                    yield return WaitRealtime(0.25f);
+                    count++;
+                    Rect strip = ScreenRect((RectTransform)banner.transform);
+                    foreach (RectTransform board in boards)
+                        if (strip.Overlaps(ScreenRect(board))) problems.Add("\"" + one + "\" covers " + board.name);
+                    message.ForceMeshUpdate();
+                    if (message.textInfo.lineCount > 1 || message.isTextOverflowing) problems.Add("\"" + one + "\" takes " + message.textInfo.lineCount + " lines");
+                }
+            }
+            banner.Clear();
+            Check("every event line fits the strip, both languages", count == BannerLines.Length * 2 && problems.Count == 0, count + " lines" + (problems.Count > 0 ? ": " + string.Join("; ", problems) : ""));
+        }
+
+        static readonly string[] BannerLines =
+        {
+            Loc.En("sim.lastSecondSave"), Loc.En("sim.kickCount"), Loc.En("sim.melody"), Loc.En("sim.doorsClosing"), Loc.En("sim.perfectDeparture"),
+            Loc.En("sim.onTime"), Loc.En("sim.delay"), Loc.En("sim.lastSecondRunner")
+        };
+
         IEnumerator Run()
         {
             bool handOver = Array.IndexOf(Environment.GetCommandLineArgs(), "-otomatikTest") >= 0;
 
-            // ---------- Splash ----------
+            yield return SplashScreen();
+            yield return MenuScreens();
+
+            // ---------- play ----------
+            var play = Find<Button>("BtnPlay");
+            DoorWings menuDoors = Find<DoorWings>("DoorWings");
+            int closes = menuDoors.CloseCount;
+            yield return Press(play);
+            float playStart = Time.realtimeSinceStartup;
+            bool doorsShot = false;
+            while (SceneManager.GetActiveScene().name != SceneFlow.Game && Time.realtimeSinceStartup - playStart < 10f)
+            {
+                if (!doorsShot && menuDoors != null && menuDoors.CloseCount > closes && Time.realtimeSinceStartup - playStart > 0.3f) { doorsShot = true; Shot("MenuDoorsClosing"); }
+                yield return null;
+            }
+            Check("Play closes the doors and loads the Game scene", SceneManager.GetActiveScene().name == SceneFlow.Game, "after " + F(Time.realtimeSinceStartup - playStart) + " s");
+            float gameStart = Time.realtimeSinceStartup;
+            while ((Oyun.I == null || Oyun.I.sim == null || Oyun.I.sim.G.mod != OyunModu.Oynaniyor) && Time.realtimeSinceStartup - gameStart < 8f) yield return null;
+            bool playing = Oyun.I != null && Oyun.I.sim != null && Oyun.I.sim.G.mod == OyunModu.Oynaniyor;
+            Check("the shift starts without another prompt", playing, "after " + F(Time.realtimeSinceStartup - gameStart) + " s");
+            Check("scene order", string.Join(">", scenes) == "Splash>MainMenu>Game", string.Join(">", scenes));
+            if (!playing) yield break;
+            if (handOver)
+            {
+                // The gameplay bot drives the Game scene from here; pausing would disturb its measurements.
+                report.AppendLine("SKIP  in-game screens  (-otomatikTest takes over; run -flowTest alone for HUD, Pause and Result)");
+                yield return WaitRealtime(1.5f);
+                Shot("Game");
+                yield return WaitRealtime(0.4f);
+                yield break;
+            }
+            yield return WaitRealtime(0.7f);
+            var departure = Find<DepartureBoardView>("DepartureBoard");
+            var banner = Find<BannerSign>("Ticker");
+            Check("chosen language stays in the game scene", GameSettings.Language == Language.Turkish && banner.ShowCount > 0 && banner.Line.Contains(Loc.T(Oyun.I.sim.Vd.ad)),
+                "strip \"" + banner.Line + "\"");
+            GameSettings.Language = Language.English;
+            yield return null;
+            Check("chosen quality stays in the game scene", QualityName == "Low" && Mathf.Abs(RenderScale - 0.6f) < 0.001f, "level " + QualityName + ", render scale " + F(RenderScale));
+            yield return WaitRealtime(1.5f);
+            Shot("GameQualityLow");
+            yield return null;
+            yield return GameScreens();
+        }
+
+        // ---------- Splash ----------
+        IEnumerator SplashScreen()
+        {
             Check("first scene is Splash", SceneManager.GetActiveScene().name == SceneFlow.Splash, SceneManager.GetActiveScene().name);
             yield return null;
-            Image fill = Find<Image>("BandFill");
-            RectTransform track = Find<RectTransform>("BandTrack");
-            BoardDrop splashTitle = Find<BoardDrop>("TitleBoard");
-            CanvasGroup titleGroup = splashTitle.GetComponent<CanvasGroup>(), splashFade = Find<CanvasGroup>("ScreenFade");
+            var splash = Find<SplashController>("SplashController");
+            var fill = Find<Image>("BandFill");
+            var fader = Find<CanvasGroup>("ScreenFade");
+            var doors = Find<DoorWings>("DoorWings");
+            var status = Find<LcdBoard>("StatusRow");
+            var statusText = Find<TMP_Text>("StatusText");
+            var lastStation = Find<Image>("Station4");
             Check("loading bar is Filled / Horizontal", fill.type == Image.Type.Filled && fill.fillMethod == Image.FillMethod.Horizontal && fill.fillOrigin == (int)Image.OriginHorizontal.Left && fill.sprite != null,
                 "type " + fill.type + ", method " + fill.fillMethod + ", sprite " + (fill.sprite != null ? fill.sprite.name : "none"));
-            float fillMin = 9f, fillMax = 0f, trackPunch = 0f, splashStart = Time.realtimeSinceStartup;
-            float logoScaleMin = 9f, fillStarted = -1f, fillFull = -1f, fadeMax = 0f;
-            bool logoFaded = false, logoShot = false, midShot = false, fullShot = false, fadeShot = false;
-            int titleShows = -1, fadeSteps = 0;
-            while (SceneManager.GetActiveScene().name == SceneFlow.Splash && Time.realtimeSinceStartup - splashStart < 15f)
+
+            float start = Time.realtimeSinceStartup, fillMin = 9f, fillMax = 0f, scaleMin = 9f, scaleMax = 0f, fillStarted = -1f, fillFull = -1f, fadeMax = 0f, longest = 0f;
+            bool logoFaded = false, logoShot = false, midShot = false, fullShot = false, doorShot = false, lit = false;
+            int fadeSteps = 0, statusShows = 0, closes = 0;
+            string words = "";
+            while (SceneManager.GetActiveScene().name == SceneFlow.Splash && Time.realtimeSinceStartup - start < 20f)
             {
                 float now = Time.realtimeSinceStartup;
-                if (splashTitle != null)
+                if (splash != null)
                 {
-                    titleShows = splashTitle.ShowCount;
-                    float alpha = titleGroup.alpha, scale = splashTitle.transform.localScale.x;
-                    if (titleShows > 0) logoScaleMin = Mathf.Min(logoScaleMin, scale);
+                    float alpha = splash.LogoAlpha, scale = splash.LogoScale;
+                    scaleMin = Mathf.Min(scaleMin, scale); scaleMax = Mathf.Max(scaleMax, scale);
                     if (alpha > 0.02f && alpha < 0.98f) logoFaded = true;
                     if (!logoShot && alpha > 0.3f && alpha < 0.95f) { logoShot = true; Shot("SplashLogo"); }
                 }
@@ -452,57 +535,60 @@ namespace MetroKapisi
                     if (fillFull < 0f && amount >= 0.999f) fillFull = now;
                     if (!midShot && amount > 0.55f) { midShot = true; Shot("Splash"); }
                 }
-                if (track != null) trackPunch = Mathf.Max(trackPunch, Mathf.Abs(track.localScale.x - 1f));
-                float black = splashFade != null ? splashFade.alpha : -1f;
+                if (status != null) { statusShows = status.ShowCount; words = statusText.text; }
+                if (lastStation != null && fillFull > 0f && lastStation.color == UiPalette.Green) lit = true;
+                if (doors != null) closes = doors.CloseCount;
+                if (splash != null) longest = Mathf.Max(longest, Time.unscaledDeltaTime);
+                float black = fader != null ? fader.alpha : -1f;
                 if (black >= 0f) fadeMax = Mathf.Max(fadeMax, black);
                 if (black > 0.02f && black < 0.98f) fadeSteps++;
-                if (midShot && !fullShot && fillFull > 0f && now - fillFull > 0.12f) { fullShot = true; Shot("SplashFull"); Audit("Splash"); CheckFonts("on the splash"); }
-                else if (!fadeShot && black > 0.35f && black < 0.85f) { fadeShot = true; Shot("SplashFade"); }
+                if (!fullShot && fillFull > 0f && now - fillFull > 0.3f && closes == 0) { fullShot = true; Shot("SplashFull"); Audit("Splash"); CheckFonts("on the splash"); }
+                else if (!doorShot && closes > 0 && doors.IsMoving) { doorShot = true; Shot("SplashDoors"); }
                 yield return null;
             }
-            float splashTime = Time.realtimeSinceStartup - splashStart;
-            Check("splash board drops", titleShows == 1, "shows " + titleShows);
-            Check("logo grows and appears", logoScaleMin < 0.75f && logoFaded, "scale from " + F(logoScaleMin) + ", half transparent frames " + logoFaded);
-            Check("loading bar fills from empty to full in a few seconds", fillMin < 0.02f && fillMax > 0.999f && fillFull - fillStarted > 1.5f && fillFull - fillStarted < 4f,
+            float time = Time.realtimeSinceStartup - start;
+            Check("logo grows and appears", scaleMin < 0.95f && scaleMax > 0.999f && logoFaded, "scale " + F(scaleMin) + " -> " + F(scaleMax) + ", half transparent frames " + logoFaded + ", longest frame " + F(longest) + " s");
+            Check("loading bar fills from empty to full in a few seconds", fillMin < 0.02f && fillMax > 0.999f && fillFull - fillStarted > 1.5f && fillFull - fillStarted < 5f,
                 "fillAmount " + F(fillMin) + " -> " + F(fillMax) + " in " + F(fillFull - fillStarted) + " s");
-            Check("splash band punches when full", trackPunch > 0.03f, "max scale offset " + F(trackPunch));
-            Check("screen fades to black before the menu", fadeMax > 0.99f && fadeSteps > 3, "black up to " + F(fadeMax) + " over " + fadeSteps + " frames");
-            Check("splash goes to MainMenu by itself", SceneManager.GetActiveScene().name == SceneFlow.MainMenu, "after " + F(splashTime) + " s");
+            Check("the screen reacts when the bar is full", statusShows > 0 && words == Loc.En("splash.opening") && lit, "status \"" + words + "\", last station lit " + lit);
+            Check("doors close, then the screen goes black", closes == 1 && fadeMax > 0.99f && fadeSteps > 3, "door closes " + closes + ", black up to " + F(fadeMax) + " over " + fadeSteps + " frames");
+            Check("splash goes to MainMenu by itself", SceneManager.GetActiveScene().name == SceneFlow.MainMenu, "after " + F(time) + " s");
+        }
 
-            // ---------- MainMenu: boards drop, title breathes ----------
-            CanvasGroup menuFade = Find<CanvasGroup>("ScreenFade");
-            float menuBlack = menuFade.alpha;
-            yield return null;
-            RectTransform title = Find<RectTransform>("TitleBoard");
-            BoardDrop menuBox = Find<BoardDrop>("MenuBox"), settingsBox = Find<BoardDrop>("SettingsBox");
-            var play = Find<Button>("BtnPlay"); var settings = Find<Button>("BtnSettings"); var quit = Find<Button>("BtnQuit");
+        // ---------- MainMenu and Settings ----------
+        IEnumerator MenuScreens()
+        {
+            var doors = Find<DoorWings>("DoorWings");
+            bool closedFirst = doors.IsClosed || doors.IsMoving;
             var menu = Find<MainMenuController>("MenuController");
-            var menuGroup = menuBox.GetComponent<CanvasGroup>();
-            float titleMin = 9f, titleMax = 0f, menuStart = Time.realtimeSinceStartup, firstAlpha = menuGroup.alpha, dropFrom = 0f, swingMax = 0f;
-            var menuRect = (RectTransform)menuBox.transform; float restY = menuRect.anchoredPosition.y;
-            while (Time.realtimeSinceStartup - menuStart < 4.2f)
+            var menuBoard = Find<LcdBoard>("MenuBoard");
+            var settingsBox = Find<LcdBoard>("SettingsBoard");
+            var menuGroup = menuBoard.GetComponent<CanvasGroup>();
+            var settingsGroup = settingsBox.GetComponent<CanvasGroup>();
+            var play = Find<Button>("BtnPlay"); var settings = Find<Button>("BtnSettings"); var quit = Find<Button>("BtnQuit");
+            float start = Time.realtimeSinceStartup;
+            bool shotOpening = false;
+            while (Time.realtimeSinceStartup - start < 2f)
             {
-                titleMin = Mathf.Min(titleMin, title.localScale.x); titleMax = Mathf.Max(titleMax, title.localScale.x);
-                if (menuGroup.alpha > 0.01f)
-                {
-                    dropFrom = Mathf.Max(dropFrom, menuRect.anchoredPosition.y - restY);
-                    swingMax = Mathf.Max(swingMax, Mathf.Abs(Mathf.DeltaAngle(0f, menuRect.localEulerAngles.z)));
-                }
+                if (!shotOpening && doors.IsMoving) { shotOpening = true; yield return WaitRealtime(0.1f); Shot("MenuDoorsOpening"); }
                 yield return null;
             }
             Shot("MainMenu");
             Audit("MainMenu");
-            Check("menu opens from black", menuBlack > 0.9f && menuFade.alpha < 0.01f && !menuFade.blocksRaycasts, "black " + F(menuBlack) + " -> " + F(menuFade.alpha));
-            Check("title breathes", titleMin > 0.99f && titleMax > 1.02f && titleMax < 1.04f, "scale " + F(titleMin) + " .. " + F(titleMax));
-            Check("menu boards drop from above and swing", firstAlpha < 0.05f && menuGroup.alpha > 0.99f && dropFrom > 20f && swingMax > 0.5f && menu.IsIntroComplete
-                && Mathf.Abs(menuRect.anchoredPosition.y - restY) < 0.5f,
-                "alpha " + F(firstAlpha) + " -> " + F(menuGroup.alpha) + ", from +" + F(dropFrom) + " px, swing " + F(swingMax) + " deg");
-            Check("menu has the three buttons", play != null && settings != null && quit != null
+            Check("menu opens from behind the doors", closedFirst && doors.OpenCount == 1 && !doors.IsMoving && !doors.IsClosed, "closed at first " + closedFirst + ", opens " + doors.OpenCount);
+            Check("menu board lights up", menuBoard.ShowCount == 1 && menuBoard.IsOpen && menuGroup.alpha > 0.99f && menu.IsIntroComplete && menuBoard.Kind == LcdMotion.PowerOn, "shows " + menuBoard.ShowCount);
+            Check("menu has the three stops", play != null && settings != null && quit != null
                 && Label(play) == "Play" && Label(settings) == "Settings" && Label(quit) == "Quit" && GameSettings.Language == Language.English, Label(play) + " / " + Label(settings) + " / " + Label(quit));
+            Rect board = ScreenRect((RectTransform)menuBoard.transform.Find("Screen")), chip = ScreenRect((RectTransform)play.transform.Find("Selected/Chip"));
+            float margin = Mathf.Min(chip.xMin - board.xMin, chip.yMin - board.yMin, board.xMax - chip.xMax, board.yMax - chip.yMax);
+            Check("Play stays inside the board with room around it", margin >= 8f * Screen.width / 1920f, "smallest margin " + F(margin) + " px");
             CheckFonts("in the menu");
-            Check("Play is selected for keyboard and gamepad", Selected == play.gameObject, Selected != null ? Selected.name : "none");
+            Check("Play is selected for keyboard and gamepad", Selected == play.gameObject && play.GetComponent<LcdButton>().IsLit, Selected != null ? Selected.name : "none");
 
-            // ---------- keyboard navigation ----------
+            // ---------- keyboard navigation, the train follows ----------
+            var train = Find<TrainMarker>("LineTrack");
+            var trainRect = (RectTransform)train.transform.Find("TrainMarker");
+            float atPlay = trainRect.anchoredPosition.x;
             string route = "";
             foreach (Key key in new[] { Key.DownArrow, Key.RightArrow, Key.LeftArrow, Key.UpArrow })
             {
@@ -510,9 +596,16 @@ namespace MetroKapisi
                 yield return WaitRealtime(0.1f);
                 route += (route.Length > 0 ? ">" : "") + (Selected != null ? Selected.name : "none");
             }
-            Check("arrow keys move between the menu buttons", route == settings.name + ">" + quit.name + ">" + settings.name + ">" + play.name, route);
+            Check("arrow keys move between the stops", route == settings.name + ">" + quit.name + ">" + settings.name + ">" + play.name, route);
+            yield return PressKey(Key.RightArrow);
+            yield return WaitRealtime(0.6f);
+            float atSettings = trainRect.anchoredPosition.x;
+            Shot("MainMenuTrain");
+            Check("the train runs to the selected stop", train.MoveCount >= 4 && train.Stop == 1 && atSettings > atPlay + 100f, "x " + F(atPlay) + " -> " + F(atSettings) + ", moves " + train.MoveCount);
+            yield return PressKey(Key.LeftArrow);
 
-            // ---------- hover and pressed look ----------
+            // ---------- hover and press ----------
+            var settingsLook = settings.GetComponent<LcdButton>();
             MoveMouse(ScreenPoint((RectTransform)settings.transform), false);
             yield return WaitRealtime(0.3f);
             if (Selected != settings.gameObject)
@@ -522,145 +615,117 @@ namespace MetroKapisi
                 yield return WaitRealtime(0.2f);
             }
             Shot("MainMenuHover");
-            Check("hover lights the button", Selected == settings.gameObject && SpriteName(settings) == "UI_Button_Sign_Hover",
-                "selected " + (Selected != null ? Selected.name : "none") + ", sprite " + SpriteName(settings) + (fallbacks.Contains("hover") ? " (event fallback)" : " (virtual mouse)"));
-            var settingsRect = (RectTransform)settingsBox.transform; var settingsGroup = settingsBox.GetComponent<CanvasGroup>();
-            float settingsRest = settingsRect.anchoredPosition.y;   // before the click: a closed board rests in its place
-            TMP_Text settingsLabel = settings.transform.Find("Label").GetComponent<TMP_Text>();
-            Color restInk = settingsLabel.color;
+            Check("hover selects and lights the stop", Selected == settings.gameObject && settingsLook.IsLit && !play.GetComponent<LcdButton>().IsLit,
+                "selected " + (Selected != null ? Selected.name : "none") + (fallbacks.Contains("hover") ? " (event fallback)" : " (virtual mouse)"));
+            var settingsRect = (RectTransform)settingsBox.transform;
+            float rest = settingsRect.anchoredPosition.y;
+            int presses = settingsLook.PressCount;
             MoveMouse(ScreenPoint((RectTransform)settings.transform), true);
-            yield return null; yield return null; yield return null;
-            string pressedSprite = SpriteName(settings); Color pressedInk = settingsLabel.color;
+            yield return WaitRealtime(0.12f);
+            float deep = settings.transform.localScale.x;
             MoveMouse(ScreenPoint((RectTransform)settings.transform), false);
             yield return null; yield return null;
             MoveMouse(new Vector2(4f, 4f), false);
-            Check("pressed button turns its label black", pressedSprite == "UI_Button_Sign_Pressed" && pressedInk.r < 0.2f && restInk.r > 0.9f,
-                "sprite " + pressedSprite + ", ink " + ColorUtility.ToHtmlStringRGB(restInk) + " -> " + ColorUtility.ToHtmlStringRGB(pressedInk));
+            if (settingsLook.PressCount == presses) { fallbacks.Add("BtnSettings"); settings.onClick.Invoke(); }
+            Check("a held button sinks", deep < 0.99f, "scale " + F(deep));
 
-            // ---------- settings box (the click above already opened it when the virtual mouse works) ----------
-            var settingsPunch = settings.GetComponent<ButtonPunch>();
-            if (settingsPunch.PunchCount == 0) { fallbacks.Add("BtnSettings"); settings.onClick.Invoke(); }
-            float punchMax = 0f, openStart = Time.realtimeSinceStartup, settingsFrom = 0f, popMin = 9f, openEnd = openStart;
-            bool sawMenuLeave = false, popFaded = false;
-            while (Time.realtimeSinceStartup - openStart < 0.9f)
+            // ---------- settings box comes down ----------
+            var rows = new List<CanvasGroup>();
+            foreach (string name in new[] { "SoundHeading", "VolumeRow", "AmbienceRow", "DisplayHeading", "QualityRow", "FullscreenRow", "LanguageRow", "ControlsHeading", "SensitivityRow", "BtnBack" })
+                rows.Add(At<CanvasGroup>(settingsBox, "Screen/" + name));
+            float openStart = Time.realtimeSinceStartup, openEnd = openStart, from = 0f;
+            bool menuLeft = false, oneByOne = false, midShot = false;
+            while (Time.realtimeSinceStartup - openStart < 1.2f)
             {
-                punchMax = Mathf.Max(punchMax, Mathf.Abs(settings.transform.localScale.x - 1f));
-                if (menuGroup.alpha < 0.5f) sawMenuLeave = true;
-                if (settingsGroup.alpha > 0.01f)
+                if (menuGroup.alpha < 0.5f) menuLeft = true;
+                int shown = 0;
+                foreach (CanvasGroup row in rows) if (row.alpha > 0.5f) shown++;
+                if (settingsGroup.alpha > 0.5f)
                 {
-                    settingsFrom = Mathf.Max(settingsFrom, settingsRect.anchoredPosition.y - settingsRest);
-                    popMin = Mathf.Min(popMin, settingsRect.localScale.x);
+                    from = Mathf.Max(from, settingsRect.anchoredPosition.y - rest);
+                    if (shown > 0 && shown < rows.Count) oneByOne = true;
+                    if (!midShot && shown < rows.Count) { midShot = true; Shot("SettingsOpening"); }
                 }
-                if (settingsGroup.alpha > 0.02f && settingsGroup.alpha < 0.98f) popFaded = true;
-                if (settingsGroup.alpha < 0.99f || Mathf.Abs(settingsRect.localScale.x - 1f) > 0.005f) openEnd = Time.realtimeSinceStartup;
+                if (settingsGroup.alpha < 0.99f || shown < rows.Count || Mathf.Abs(settingsRect.anchoredPosition.y - rest) > 0.5f) openEnd = Time.realtimeSinceStartup;
                 yield return null;
             }
             Shot("Settings");
             Audit("Settings");
-            Check("button punches on click", settingsPunch.PunchCount == 1 && punchMax > 0.03f, "punches " + settingsPunch.PunchCount + ", max scale offset " + F(punchMax));
-            Check("settings box drops in place of the menu box", settingsBox.IsOpen && !menuBox.IsOpen && sawMenuLeave && settingsGroup.alpha > 0.99f && settingsFrom > 20f,
-                "menu alpha " + F(menuGroup.alpha) + ", settings alpha " + F(settingsGroup.alpha) + ", from +" + F(settingsFrom) + " px");
-            Check("settings box pops and fades in", popMin < 0.95f && popFaded, "scale from " + F(popMin) + ", half transparent frames " + popFaded);
-            CheckFits("settings box fits the screen", settingsRect, title);
+            Check("settings box comes down in place of the menu board", settingsBox.IsOpen && !menuBoard.IsOpen && menuLeft && settingsGroup.alpha > 0.99f && from > 20f && settingsBox.Kind == LcdMotion.Drop,
+                "menu alpha " + F(menuGroup.alpha) + ", settings alpha " + F(settingsGroup.alpha) + ", from +" + F(from) + " px");
+            Check("settings rows appear one after the other", oneByOne, "partly lit frames " + oneByOne);
+            Check("settings box fits the screen", InsideScreen(settingsRect), Area(settingsRect));
 
-            var panel = settingsBox.transform;
-            Slider slider = panel.Find("VolumeCell/ValueSlider").GetComponent<Slider>();
-            Slider look = panel.Find("SensitivityCell/ValueSlider").GetComponent<Slider>();
-            Toggle ambience = panel.Find("AmbienceCell/Switch").GetComponent<Toggle>();
-            Toggle fullscreen = panel.Find("FullscreenCell/Switch").GetComponent<Toggle>();
-            TMP_Dropdown quality = panel.Find("QualityCell/QualityList").GetComponent<TMP_Dropdown>();
-            Toggle language = panel.Find("LanguageCell/Switch").GetComponent<Toggle>();
-            var back = panel.Find("BtnBack").GetComponent<Button>();
-            TMP_Text volumeText = panel.Find("VolumeCell/Value").GetComponent<TMP_Text>(), lookText = panel.Find("SensitivityCell/Value").GetComponent<TMP_Text>();
-            Check("settings has six controls, volume selected first", Selected == slider.gameObject && ambience.isOn && !language.isOn && quality.options.Count == 3 && quality.value == 2
-                && quality.options[0].text == "Low" && quality.options[1].text == "Medium" && quality.options[2].text == "High" && look.value == 10f && lookText.text == "100%",
-                "selected " + SelectedPlace + ", quality " + quality.options[quality.value].text + ", sensitivity " + lookText.text);
+            Slider slider = At<Slider>(settingsBox, "Screen/VolumeRow/ValueSlider"), look = At<Slider>(settingsBox, "Screen/SensitivityRow/ValueSlider");
+            Toggle ambience = At<Toggle>(settingsBox, "Screen/AmbienceRow/Switch"), fullscreen = At<Toggle>(settingsBox, "Screen/FullscreenRow/Switch"), language = At<Toggle>(settingsBox, "Screen/LanguageRow/Switch");
+            SegmentSelector quality = At<SegmentSelector>(settingsBox, "Screen/QualityRow/QualitySelector");
+            var back = At<Button>(settingsBox, "Screen/BtnBack");
+            Check("settings has six controls, volume selected first", Selected == slider.gameObject && ambience.isOn && !language.isOn && quality.Count == 3 && quality.Value == 2
+                && quality.Label(0).text == "Low" && quality.Label(1).text == "Medium" && quality.Label(2).text == "High" && look.value == 10f && Words(settingsBox, "Screen/SensitivityRow/Value") == "1.0x",
+                "selected " + SelectedPlace + ", quality " + quality.Label(quality.Value).text + ", sensitivity " + Words(settingsBox, "Screen/SensitivityRow/Value"));
 
             // ---------- volume slider ----------
             yield return Click((RectTransform)slider.transform, 0.3f);
             yield return WaitRealtime(0.2f);
-            bool sliderByMouse = Mathf.Abs(slider.value - 0.3f) < 0.1f;
-            if (!sliderByMouse) { fallbacks.Add("volume slider"); slider.value = 0.3f; yield return null; }
+            bool byMouse = Mathf.Abs(slider.value - 0.3f) < 0.1f;
+            if (!byMouse) { fallbacks.Add("volume slider"); slider.value = 0.3f; yield return null; }
             Shot("SettingsVolume");
             Check("volume slider changes the volume", Mathf.Abs(AudioListener.volume - slider.value) < 0.001f && Mathf.Abs(GameSettings.MasterVolume - slider.value) < 0.001f && slider.value < 0.45f
-                && volumeText.text == UiFormat.Percent(slider.value),
-                "slider " + F(slider.value) + ", listener " + F(AudioListener.volume) + ", label " + volumeText.text + (sliderByMouse ? " (virtual mouse)" : " (set from code)"));
+                && Words(settingsBox, "Screen/VolumeRow/Value") == UiFormat.Percent(slider.value),
+                "slider " + F(slider.value) + ", listener " + F(AudioListener.volume) + ", label " + Words(settingsBox, "Screen/VolumeRow/Value") + (byMouse ? " (virtual mouse)" : " (set from code)"));
 
             // ---------- keyboard order ----------
             EventSystem.current.SetSelectedGameObject(slider.gameObject);
             yield return null;
-            float volumeBeforeKey = slider.value;
+            float volumeBefore = slider.value;
             yield return PressKey(Key.RightArrow);
-            float volumeAfterKey = slider.value;
-            Check("left and right change the slider value", volumeAfterKey > volumeBeforeKey + 0.01f && Mathf.Abs(AudioListener.volume - slider.value) < 0.001f, "slider " + F(volumeBeforeKey) + " > " + F(volumeAfterKey));
-            string walk = SelectedPlace; int lit = 0;
+            float volumeAfter = slider.value;
+            Check("left and right change the slider value", volumeAfter > volumeBefore + 0.01f && Mathf.Abs(AudioListener.volume - slider.value) < 0.001f, "slider " + F(volumeBefore) + " > " + F(volumeAfter));
+            string walk = SelectedPlace; int litRows = 0;
             for (int i = 0; i < 7; i++)
             {
                 yield return PressKey(Key.DownArrow);
                 walk += ">" + SelectedPlace;
                 int bands = 0;
                 foreach (FocusBand band in settingsBox.GetComponentsInChildren<FocusBand>()) if (band.IsLit) bands++;
-                if (Selected != back.gameObject && bands == 1) lit++;
+                if (Selected != back.gameObject && bands == 1) litRows++;
                 if (i == 1) Shot("SettingsFocus");
             }
-            Check("up and down walk through every row", walk == "Volume>Ambience>Quality>Sensitivity>Fullscreen>Language>BtnBack>Volume", walk);
-            Check("the focused row is lit", lit == 6, lit + " of 6 rows lit one at a time");
-            yield return PressKey(Key.DownArrow);
-            yield return PressKey(Key.RightArrow);
-            string across = SelectedPlace;
-            yield return PressKey(Key.LeftArrow);
-            across += ">" + SelectedPlace;
-            yield return PressKey(Key.UpArrow);
-            across += ">" + SelectedPlace;
-            yield return PressKey(Key.DownArrow);
-            yield return PressKey(Key.DownArrow);
-            yield return PressKey(Key.RightArrow);
-            across += ">" + SelectedPlace;
-            yield return PressKey(Key.LeftArrow);
-            across += ">" + SelectedPlace;
-            Check("left and right change columns on the other rows", across == "Fullscreen>Ambience>Volume>Language>Quality", across);
+            Check("up and down walk through every row", walk == "Volume>Ambience>Quality>Fullscreen>Language>Sensitivity>BtnBack>Volume", walk);
+            Check("the focused row is lit", litRows == 6, litRows + " of 6 rows lit one at a time");
 
             // ---------- station ambience ----------
             EventSystem.current.SetSelectedGameObject(ambience.gameObject);
             yield return null;
+            var block = (RectTransform)ambience.transform.Find("Block");
+            float onX = block.anchoredPosition.x;
             yield return PressKey(Key.Enter);
             yield return WaitRealtime(0.3f);
             bool offStored = !GameSettings.Ambience && !ambience.isOn;
-            Shot("SettingsAmbienceOff");
-            var block = (RectTransform)ambience.transform.Find("Block");
             float offX = block.anchoredPosition.x;
+            Shot("SettingsAmbienceOff");
+            yield return PressKey(Key.RightArrow);
+            yield return WaitRealtime(0.3f);
+            bool rightOn = GameSettings.Ambience && ambience.isOn;
+            yield return PressKey(Key.LeftArrow);
+            yield return WaitRealtime(0.3f);
+            bool leftOff = !GameSettings.Ambience && !ambience.isOn;
             yield return Click((RectTransform)ambience.transform);
             yield return WaitRealtime(0.3f);
             if (!ambience.isOn) { fallbacks.Add("ambience switch"); ambience.isOn = true; yield return WaitRealtime(0.3f); }
-            Check("ambience switch slides and is stored", offStored && GameSettings.Ambience && block.anchoredPosition.x > offX + 20f, "off x " + F(offX) + ", on x " + F(block.anchoredPosition.x));
+            Check("ambience switch slides and is stored", offStored && rightOn && leftOff && GameSettings.Ambience && Mathf.Abs(block.anchoredPosition.x - onX) < 1f && Mathf.Abs(onX - offX) > 20f,
+                "on x " + F(onX) + ", off x " + F(offX) + ", right arrow on " + rightOn + ", left arrow off " + leftOff);
 
             // ---------- quality ----------
             EventSystem.current.SetSelectedGameObject(quality.gameObject);
             yield return null;
-            yield return PressKey(Key.Enter);
-            yield return WaitRealtime(0.4f);
-            Toggle[] rows = ListRows(quality);
-            Shot("SettingsDropdown");
-            bool listOpen = quality.IsExpanded && rows.Length == 3, listInside = true, ownArt = true;
-            foreach (Toggle row in rows)
-            {
-                Rect area = ScreenRect((RectTransform)row.transform);
-                listInside &= area.xMin >= 0f && area.yMin >= 0f && area.xMax <= Screen.width && area.yMax <= Screen.height;
-                foreach (Image image in row.GetComponentsInChildren<Image>()) ownArt &= image.sprite == null;
-            }
-            Check("quality list opens with three rows on the screen", listOpen && listInside && ownArt, "rows " + rows.Length + ", inside " + listInside + ", no default sprite " + ownArt);
-            yield return PressKey(Key.Escape);
-            yield return WaitRealtime(0.6f);
-            Check("Esc closes the open list and keeps the settings box", !quality.IsExpanded && settingsBox.IsOpen && settingsGroup.alpha > 0.99f && Selected == quality.gameObject,
-                "expanded " + quality.IsExpanded + ", box open " + settingsBox.IsOpen + ", selected " + SelectedPlace);
-            yield return PressKey(Key.Enter);
-            yield return WaitRealtime(0.4f);
-            yield return PressKey(Key.UpArrow);
-            yield return PressKey(Key.Enter);
-            yield return WaitRealtime(0.5f);
-            Check("quality can be chosen with the keyboard", quality.value == 1 && GameSettings.Quality == 1 && QualityName == "Medium" && Mathf.Abs(RenderScale - 0.85f) < 0.001f,
+            yield return PressKey(Key.LeftArrow);
+            yield return WaitRealtime(0.3f);
+            Check("quality can be chosen with the keyboard", quality.Value == 1 && GameSettings.Quality == 1 && QualityName == "Medium" && Mathf.Abs(RenderScale - 0.85f) < 0.001f,
                 "level " + QualityName + ", render scale " + F(RenderScale));
-            yield return PickQuality(quality, 0);
+            yield return Click((RectTransform)quality.transform, 0.17f);
+            yield return WaitRealtime(0.3f);
+            if (quality.Value != 0) { fallbacks.Add("quality segment"); EventSystem.current.SetSelectedGameObject(quality.gameObject); yield return PressKey(Key.LeftArrow); yield return WaitRealtime(0.3f); }
             Check("quality Low lowers the picture", GameSettings.Quality == 0 && QualityName == "Low" && Mathf.Abs(RenderScale - 0.6f) < 0.001f, "level " + QualityName + ", render scale " + F(RenderScale));
 
             // ---------- mouse sensitivity ----------
@@ -669,230 +734,208 @@ namespace MetroKapisi
             yield return PressKey(Key.RightArrow);
             yield return PressKey(Key.RightArrow);
             yield return PressKey(Key.RightArrow);
-            Check("sensitivity slider is stored", look.value == 13f && Mathf.Abs(GameSettings.MouseSensitivity - 1.3f) < 0.001f && lookText.text == "130%",
-                "slider " + F(look.value) + ", stored " + F(GameSettings.MouseSensitivity) + ", label " + lookText.text);
+            Check("sensitivity slider is stored", look.value == 13f && Mathf.Abs(GameSettings.MouseSensitivity - 1.3f) < 0.001f && Words(settingsBox, "Screen/SensitivityRow/Value") == "1.3x",
+                "slider " + F(look.value) + ", stored " + F(GameSettings.MouseSensitivity) + ", label " + Words(settingsBox, "Screen/SensitivityRow/Value"));
 
             // ---------- full screen (the test runs in a window) ----------
-            int width = Screen.width, height = Screen.height;
-            bool startedFull = Screen.fullScreen;
-            EventSystem.current.SetSelectedGameObject(fullscreen.gameObject);
-            yield return null;
-            yield return PressKey(Key.Enter);
-            yield return WaitRealtime(2.5f);
-            bool wentFull = Screen.fullScreen; string fullSize = Screen.width + "x" + Screen.height;
-            string before = "selected " + SelectedPlace + ", switch " + fullscreen.isOn + ", focused " + Application.isFocused;
-            yield return PressKey(Key.Enter);
-            yield return WaitRealtime(2.5f);
-            bool cameBack = !Screen.fullScreen;
-            string second = before + " > switch " + fullscreen.isOn + ", stored " + GameSettings.Fullscreen + ", mode " + Screen.fullScreenMode + ", focused " + Application.isFocused;
-            Screen.SetResolution(width, height, FullScreenMode.Windowed);
-            yield return WaitRealtime(2f);
-            Check("full screen switch works both ways", !startedFull && wentFull && cameBack, "full " + wentFull + " (" + fullSize + "), windowed again " + cameBack + ", window " + Screen.width + "x" + Screen.height + "; " + second);
+            // A locked screen cannot leave full screen again, and every later picture would have the wrong size:
+            // "-keepWindow" skips this one check and says so in the report.
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-keepWindow") >= 0) report.AppendLine("SKIP  full screen switch works both ways  -keepWindow");
+            else
+            {
+                int width = Screen.width, height = Screen.height;
+                bool startedFull = Screen.fullScreen;
+                EventSystem.current.SetSelectedGameObject(fullscreen.gameObject);
+                yield return null;
+                yield return PressKey(Key.Enter);
+                yield return WaitRealtime(2.5f);
+                bool wentFull = Screen.fullScreen; string fullSize = Screen.width + "x" + Screen.height;
+                string before = "selected " + SelectedPlace + ", switch " + fullscreen.isOn + ", focused " + Application.isFocused;
+                yield return PressKey(Key.Enter);
+                yield return WaitRealtime(2.5f);
+                bool cameBack = !Screen.fullScreen;
+                string second = before + " > switch " + fullscreen.isOn + ", stored " + GameSettings.Fullscreen + ", mode " + Screen.fullScreenMode + ", focused " + Application.isFocused;
+                Screen.SetResolution(width, height, FullScreenMode.Windowed);
+                yield return WaitRealtime(2f);
+                Check("full screen switch works both ways", !startedFull && wentFull && cameBack, "full " + wentFull + " (" + fullSize + "), windowed again " + cameBack + ", window " + Screen.width + "x" + Screen.height + "; " + second);
+            }
 
             // ---------- language, applied while the box is open ----------
-            TMP_Text boxTitle = null;
-            foreach (LocalizedText text in settingsBox.GetComponentsInChildren<LocalizedText>(true)) if (text.Key == "settings.title") boxTitle = text.GetComponent<TMP_Text>();
-            EventSystem.current.SetSelectedGameObject(language.gameObject);
-            yield return null;
             yield return Click((RectTransform)language.transform);
             yield return WaitRealtime(0.4f);
             if (!language.isOn) { fallbacks.Add("language switch"); language.isOn = true; yield return WaitRealtime(0.4f); }
-            string ambienceOn = ambience.transform.Find("OnText").GetComponent<TMP_Text>().text;
-            Check("language switch turns the open screens to Turkish", GameSettings.Language == Language.Turkish && boxTitle != null && boxTitle.text == "Ayarlar"
-                && quality.options[0].text == "Düşük" && quality.options[1].text == "Orta" && quality.options[2].text == "Yüksek" && quality.captionText.text == "Düşük"
-                && ambienceOn == "Açık" && lookText.text == "%130" && Label(play) == "Oyna" && Label(settings) == "Ayarlar" && Label(quit) == "Çıkış",
-                "title " + (boxTitle != null ? boxTitle.text : "none") + ", quality " + quality.captionText.text + ", sensitivity " + lookText.text + ", menu " + Label(play) + " / " + Label(settings) + " / " + Label(quit));
+            string title = Words(settingsBox, "Screen/TitleStrip/Title"), ambienceWord = Words(ambience, "OnText");
+            Check("language switch turns the open screens to Turkish", GameSettings.Language == Language.Turkish && title == "Ayarlar"
+                && quality.Label(0).text == "Düşük" && quality.Label(1).text == "Orta" && quality.Label(2).text == "Yüksek"
+                && ambienceWord == "Açık" && Words(settingsBox, "Screen/SensitivityRow/Value") == "1,3x" && Label(play) == "Oyna" && Label(settings) == "Ayarlar" && Label(quit) == "Çıkış",
+                "title " + title + ", sensitivity " + Words(settingsBox, "Screen/SensitivityRow/Value") + ", menu " + Label(play) + " / " + Label(settings) + " / " + Label(quit));
             yield return InTurkish("Settings");
             GameSettings.Language = Language.Turkish;
-            yield return Click((RectTransform)quality.transform);
-            yield return WaitRealtime(0.4f);
-            yield return InTurkish("SettingsDropdown");
-            GameSettings.Language = Language.Turkish;
-            yield return PressKey(Key.Escape);
-            yield return WaitRealtime(0.6f);
+            yield return WaitRealtime(0.3f);
 
             // ---------- closing with Esc is quicker than opening ----------
             EventSystem.current.SetSelectedGameObject(back.gameObject);
             yield return null;
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
-            float pressed = Time.realtimeSinceStartup, closedAt = -1f, hideAt = -1f, shrink = 1f;
+            float pressed = Time.realtimeSinceStartup, closedAt = -1f, hideAt = -1f, lifted = 0f;
             while (Time.realtimeSinceStartup - pressed < 1f)
             {
                 if (hideAt < 0f && !settingsBox.IsOpen) hideAt = Time.realtimeSinceStartup;
-                if (hideAt >= 0f) shrink = Mathf.Min(shrink, settingsRect.localScale.x > 0.999f && settingsGroup.alpha < 0.01f ? shrink : settingsRect.localScale.x);
+                if (hideAt >= 0f && settingsGroup.alpha > 0.01f) lifted = Mathf.Max(lifted, settingsRect.anchoredPosition.y - rest);
                 if (hideAt >= 0f && closedAt < 0f && settingsGroup.alpha <= 0.001f) closedAt = Time.realtimeSinceStartup;
                 yield return null;
             }
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             yield return null;
             float openTime = openEnd - openStart, closeTime = closedAt - hideAt;
-            Check("Esc closes the box, faster than it opened", !settingsBox.IsOpen && menuBox.IsOpen && closedAt > 0f && closeTime < openTime * 0.8f && shrink < 0.99f && Selected == settings.gameObject,
-                "open " + F(openTime) + " s, close " + F(closeTime) + " s, shrinks to " + F(shrink));
+            Check("Esc closes the box, faster than it opened", !settingsBox.IsOpen && menuBoard.IsOpen && closedAt > 0f && closeTime < openTime * 0.8f && lifted > 20f && Selected == settings.gameObject,
+                "open " + F(openTime) + " s, close " + F(closeTime) + " s, lifts " + F(lifted) + " px");
 
             // ---------- back button, values survive closing ----------
             yield return WaitRealtime(0.5f);
             yield return Press(settings);
-            yield return WaitRealtime(0.8f);
-            bool kept = settingsBox.IsOpen && quality.value == 0 && look.value == 13f && ambience.isOn && Mathf.Abs(slider.value - volumeAfterKey) < 0.001f;
+            yield return WaitRealtime(0.9f);
+            bool kept = settingsBox.IsOpen && quality.Value == 0 && look.value == 13f && ambience.isOn && Mathf.Abs(slider.value - volumeAfter) < 0.001f;
             yield return Press(back);
-            yield return WaitRealtime(0.7f);
-            Check("back returns to the menu box", !settingsBox.IsOpen && menuBox.IsOpen && menuGroup.alpha > 0.99f && settingsGroup.alpha < 0.01f && Selected == settings.gameObject,
+            yield return WaitRealtime(0.9f);
+            Check("back returns to the menu board", !settingsBox.IsOpen && menuBoard.IsOpen && menuGroup.alpha > 0.99f && settingsGroup.alpha < 0.01f && Selected == settings.gameObject,
                 "menu alpha " + F(menuGroup.alpha) + ", settings alpha " + F(settingsGroup.alpha) + ", selected " + (Selected != null ? Selected.name : "none"));
             Check("the box shows the stored values again", kept, "kept " + kept);
             GameSettings.MasterVolume = 0.8f;
             yield return WaitRealtime(0.3f);
             yield return InTurkish("MainMenu");
             GameSettings.Language = Language.Turkish;
-
-            // ---------- play ----------
-            yield return Press(play);
-            float playStart = Time.realtimeSinceStartup;
-            while (SceneManager.GetActiveScene().name != SceneFlow.Game && Time.realtimeSinceStartup - playStart < 10f) yield return null;
-            Check("Play loads the Game scene", SceneManager.GetActiveScene().name == SceneFlow.Game, "after " + F(Time.realtimeSinceStartup - playStart) + " s");
-            float gameStart = Time.realtimeSinceStartup;
-            while ((Oyun.I == null || Oyun.I.sim == null || Oyun.I.sim.G.mod != OyunModu.Oynaniyor) && Time.realtimeSinceStartup - gameStart < 8f) yield return null;
-            bool playing = Oyun.I != null && Oyun.I.sim != null && Oyun.I.sim.G.mod == OyunModu.Oynaniyor;
-            Check("the shift starts without another prompt", playing, "after " + F(Time.realtimeSinceStartup - gameStart) + " s");
-            Check("scene order", string.Join(">", scenes) == "Splash>MainMenu>Game", string.Join(">", scenes));
-            if (!playing) yield break;
-            if (handOver)
-            {
-                // The gameplay bot drives the Game scene from here; pausing would disturb its measurements.
-                report.AppendLine("SKIP  in-game screens  (-otomatikTest takes over; run -flowTest alone for HUD, Pause and Game Over)");
-                yield return WaitRealtime(1.5f);
-                Shot("Game");
-                yield return WaitRealtime(0.4f);
-                yield break;
-            }
-            var shiftLabel = Find<BoardDrop>("ShiftPlate").transform;
-            yield return WaitRealtime(0.5f);
-            Check("chosen language stays in the game scene", GameSettings.Language == Language.Turkish && Shows(shiftLabel, Loc.T(Oyun.I.sim.Vd.ad)) && Loc.T(Oyun.I.sim.Vd.ad) != Loc.En(Oyun.I.sim.Vd.ad),
-                "shift " + Loc.T(Oyun.I.sim.Vd.ad));
-            GameSettings.Language = Language.English;
-            yield return null;
-            Check("chosen quality stays in the game scene", QualityName == "Low" && Mathf.Abs(RenderScale - 0.6f) < 0.001f, "level " + QualityName + ", render scale " + F(RenderScale));
-            yield return WaitRealtime(1.5f);
-            Shot("GameQualityLow");
-            yield return null;
-            yield return GameScreens();
+            yield return WaitRealtime(0.2f);
         }
 
-        static bool Shows(Transform board, string line)
-        {
-            foreach (TMP_Text text in board.GetComponentsInChildren<TMP_Text>()) if (text.text == line) return true;
-            return false;
-        }
-
-        static string Label(Component button)
-        {
-            Transform label = button.transform.Find("Label");
-            return label != null ? label.GetComponent<TMP_Text>().text : "";
-        }
-
-        /// <summary>Game HUD, Pause, in-game Settings and the three result boards.</summary>
+        /// <summary>Game HUD, Pause, in-game Settings and the three results.</summary>
         IEnumerator GameScreens()
         {
             Oyun game = Oyun.I; Simulasyon sim = game.sim; GameHud hud = game.hud;
-            BoardDrop departureBoard = Find<BoardDrop>("DepartureBoard"), shiftPlate = Find<BoardDrop>("ShiftPlate"), abilityStand = Find<BoardDrop>("AbilityStand");
-            BoardDrop pauseBoard = Find<BoardDrop>("PauseBoard"), settingsBox = Find<BoardDrop>("SettingsBox"), resultBoard = Find<BoardDrop>("ResultBoard");
-            var departure = departureBoard.GetComponent<DepartureBoardView>(); var shift = shiftPlate.GetComponent<ShiftPlateView>();
-            var result = resultBoard.GetComponent<ResultBoardView>(); var banner = Find<BannerSign>("Pankart");
+            var departureBoard = Find<LcdBoard>("DepartureBoard"); var moneyBoard = Find<LcdBoard>("MoneyBoard"); var stand = Find<LcdBoard>("AbilityStand");
+            var warningBoard = Find<LcdBoard>("WarningBoard"); var pauseBoard = Find<LcdBoard>("PauseMenu"); var shiftBox = Find<LcdBoard>("ShiftBox"); var settingsBox = Find<LcdBoard>("SettingsBoard");
+            var departure = departureBoard.GetComponent<DepartureBoardView>(); var shift = moneyBoard.GetComponent<ShiftView>(); var ability = stand.GetComponent<AbilityStandView>();
+            var pauseView = shiftBox.GetComponent<PauseBoardView>(); var result = Find<ResultBoardView>("ResultBoard"); var banner = Find<BannerSign>("Ticker");
+            var doors = Find<DoorWings>("DoorWings");
+            var doorLamp = departureBoard.transform.parent.Find("DoorLamp").gameObject;
+            var delayStrip = departureBoard.transform.parent.Find("DelayStrip").gameObject;
+            var combo = (RectTransform)departureBoard.transform.parent.Find("ComboBadge");
+            var player = sim.oyuncular[game.yerel];
 
             // ---------- Game HUD ----------
-            yield return WaitRealtime(1.2f);
-            Check("HUD is three boards", hud.Current == GameHud.View.Play && departureBoard.IsOpen && shiftPlate.IsOpen && abilityStand.IsOpen && !pauseBoard.IsOpen && !resultBoard.IsOpen
-                && FindObjectsByType<Canvas>().Length == 1,
-                "view " + hud.Current + ", boards " + departureBoard.ShowCount + "/" + shiftPlate.ShowCount + "/" + abilityStand.ShowCount);
+            float wait = Time.realtimeSinceStartup;
+            while (banner.IsShowing && Time.realtimeSinceStartup - wait < 12f) yield return null;
+            Check("HUD is three boards on one canvas", hud.Current == GameHud.View.Play && departureBoard.IsOpen && moneyBoard.IsOpen && stand.IsOpen && !pauseBoard.IsOpen && !shiftBox.IsOpen
+                && FindObjectsByType<Canvas>().Length == 1, "view " + hud.Current + ", boards " + departureBoard.ShowCount + "/" + moneyBoard.ShowCount + "/" + stand.ShowCount);
+            Check("event parts are away while nothing happens", !doorLamp.activeSelf && !delayStrip.activeSelf && !combo.gameObject.activeSelf && !warningBoard.IsOpen && !ability.IsChipShown && !banner.IsShowing,
+                "lamp " + doorLamp.activeSelf + ", delay " + delayStrip.activeSelf + ", combo " + combo.gameObject.activeSelf + ", warning " + warningBoard.IsOpen + ", chip " + ability.IsChipShown + ", strip " + banner.IsShowing);
+            var moneyRect = (RectTransform)moneyBoard.transform; var standRect = (RectTransform)stand.transform;
+            Check("corner parts stay on the screen", InsideScreen(moneyRect) && InsideScreen((RectTransform)ability.Push.transform) && InsideScreen((RectTransform)ability.Whistle.transform),
+                "money " + Area(moneyRect));
 
             // Nobody pushes in this test. Money and combo are fed in by hand so their boards can be measured.
-            float wait = Time.realtimeSinceStartup;
+            wait = Time.realtimeSinceStartup;
             while (sim.tren.durum != TrenDurum.Bindirme && Time.realtimeSinceStartup - wait < 25f) yield return null;
             yield return WaitRealtime(1f);
-            int moneyPunches = shift.MoneyPunchCount, comboPunches = departure.ComboPunchCount;
+            int rolls = shift.Money.RollCount, combos = departure.ComboCount;
             sim.G.para += 260;
-            var player = sim.oyuncular[game.yerel];
-            player.kombo = 2; player.komboT = 60f;
-            yield return WaitRealtime(0.5f);
-            player.kombo = 3;
-            float comboMax = 0f, moneyMax = 0f, fedAt = Time.realtimeSinceStartup;
-            RectTransform comboBlock = Find<RectTransform>("ComboBlock"), money = (RectTransform)shiftPlate.transform.Find("Money");
-            while (Time.realtimeSinceStartup - fedAt < 0.6f)
-            {
-                comboMax = Mathf.Max(comboMax, Mathf.Abs(comboBlock.localScale.x - 1f)); moneyMax = Mathf.Max(moneyMax, Mathf.Abs(money.localScale.x - 1f));
-                yield return null;
-            }
-            Check("money counts up and punches", shift.MoneyPunchCount > moneyPunches && moneyMax > 0.03f && money.GetComponent<TMP_Text>().text.StartsWith("¥"),
-                "punches " + (shift.MoneyPunchCount - moneyPunches) + ", max scale offset " + F(moneyMax) + ", label " + money.GetComponent<TMP_Text>().text);
-            Check("combo block punches", departure.ComboPunchCount > comboPunches && comboBlock.gameObject.activeInHierarchy && comboMax > 0.03f,
-                "punches " + (departure.ComboPunchCount - comboPunches) + ", max scale offset " + F(comboMax));
+            player.kombo = 3; player.komboT = 60f;
+            float comboMax = 0f, fedAt = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - fedAt < 0.6f) { comboMax = Mathf.Max(comboMax, Mathf.Abs(combo.localScale.x - 1f)); yield return null; }
+            var moneyText = shift.Money.GetComponent<TMP_Text>();
+            Check("money rolls up like a counter", shift.Money.RollCount > rolls && moneyText.text == UiFormat.Money(shift.Money.Value), "rolls " + (shift.Money.RollCount - rolls) + ", label " + moneyText.text);
+            Check("combo circle pops when there is a combo", departure.ComboCount > combos && combo.gameObject.activeInHierarchy && comboMax > 0.03f,
+                "shows " + (departure.ComboCount - combos) + ", max scale offset " + F(comboMax));
+            Shot("GameHUDCombo");
 
-            // The design frame shows the board with 7,6 s to departure.
+            // ---------- the three door buttons answer the keys ----------
+            MoveMouse(new Vector2(4f, 4f), false);
+            int pushes = ability.Push.PressCount, whistles = ability.Whistle.PressCount;
+            yield return PressKey(Key.Space);
+            yield return WaitRealtime(0.3f);
+            yield return PressKey(Key.F);
+            yield return WaitRealtime(0.5f);
+            Shot("GameHUDButtons");
+            Check("Space presses the Push button", ability.Push.PressCount > pushes, "presses " + (ability.Push.PressCount - pushes));
+            Check("F presses the Whistle button and it recharges", ability.Whistle.PressCount > whistles && !ability.Whistle.IsReady, "presses " + (ability.Whistle.PressCount - whistles) + ", ready " + ability.Whistle.IsReady);
+
+            // The picture of the design: a calm platform with 7,6 s to departure.
             wait = Time.realtimeSinceStartup;
-            while (sim.tren.durum == TrenDurum.Bindirme && sim.tren.kalkisSayaci > 7.6f && Time.realtimeSinceStartup - wait < 30f) { player.komboT = 60f; yield return null; }
+            while (banner.IsShowing && Time.realtimeSinceStartup - wait < 8f) yield return null;
+            wait = Time.realtimeSinceStartup;
+            while (sim.tren.durum == TrenDurum.Bindirme && sim.tren.kalkisSayaci > 7.6f && Time.realtimeSinceStartup - wait < 30f) yield return null;
             Shot("GameHUD");
             Audit("GameHUD");
             yield return null;
             yield return InTurkish("GameHUD");
 
-            // Last seconds, doors closing, late train: timer pulse, banner drop, red delay bar.
-            int pulses = departure.PulseCount, banners = banner.ShowCount, slides = departure.DelaySlideCount;
-            bool warningShot = false; RectTransform delayBar = (RectTransform)departureBoard.transform.Find("DelayBar");
+            // ---------- low satisfaction brings the warning box ----------
+            int warnings = shift.WarningCount;
+            float satisfaction = sim.G.memnuniyet;
+            sim.G.memnuniyet = 25;
+            yield return WaitRealtime(0.8f);
+            bool warned = warningBoard.IsOpen && shift.IsWarning && shift.WarningCount == warnings + 1;
+            Shot("GameHUDLowSatisfaction");
+            Audit("GameHUDLowSatisfaction");
+            yield return InTurkish("GameHUDLowSatisfaction");
+            sim.G.memnuniyet = 90;
+            yield return WaitRealtime(0.6f);
+            Check("warning box comes on when satisfaction is low and leaves when it is fine", warned && !warningBoard.IsOpen && !shift.IsWarning, "came " + warned + ", left " + !warningBoard.IsOpen);
+            sim.G.memnuniyet = satisfaction;
+
+            // Last seconds, doors closing, late train: door lamp, strip, red delay.
+            int lamps = departure.LampCount, lines = banner.ShowCount, delays = departure.DelayCount;
+            bool warningShot = false, lampShot = false;
             wait = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - wait < 45f && sim.G.mod == OyunModu.Oynaniyor)
             {
-                player.komboT = 0f;
-                if (!warningShot && delayBar.gameObject.activeInHierarchy && banner.IsShowing && departure.DelaySlideCount > slides) { yield return WaitRealtime(0.35f); warningShot = true; Shot("GameHUDWarning"); }
-                if (warningShot && departure.PulseCount > pulses) break;
+                if (!lampShot && doorLamp.activeSelf) { lampShot = true; yield return WaitRealtime(0.1f); Shot("GameHUDLastSeconds"); }
+                if (!warningShot && delayStrip.activeSelf) { yield return WaitRealtime(0.35f); warningShot = true; Shot("GameHUDDelay"); Audit("GameHUDDelay"); }
+                if (warningShot && departure.LampCount > lamps) break;
                 if (sim.tren.durum == TrenDurum.Kalkiyor || sim.tren.durum == TrenDurum.Uzakta) break;
                 yield return null;
             }
-            if (!warningShot) Shot("GameHUDWarning");
-            if (sim.G.mod == OyunModu.Oynaniyor) yield return InTurkish("GameHUDWarning");
-            Check("timer pulses in the last seconds", departure.PulseCount > pulses, "pulses " + (departure.PulseCount - pulses));
-            Check("banner drops on an event", banner.ShowCount > banners, "banners " + (banner.ShowCount - banners));
-            Check("red delay bar slides in when the train is late", departure.DelaySlideCount > slides && warningShot, "slides " + (departure.DelaySlideCount - slides));
+            if (!warningShot) Shot("GameHUDDelay");
+            if (sim.G.mod == OyunModu.Oynaniyor) yield return InTurkish("GameHUDDelayNow");
+            Check("door lamp comes on in the last seconds", departure.LampCount > lamps, "lamp " + (departure.LampCount - lamps));
+            Check("an event runs on the strip", banner.ShowCount > lines, "lines " + (banner.ShowCount - lines));
+            Check("delay strip comes on when the train is late", departure.DelayCount > delays && warningShot, "shows " + (departure.DelayCount - delays));
 
             // ---------- Pause ----------
-            var pauseRect = (RectTransform)pauseBoard.transform; float pauseRest = pauseRect.anchoredPosition.y;
-            var pauseRowPunch = Find<ButtonPunch>("PauseRow"); int rowPunches = pauseRowPunch.PunchCount;
             MoveMouse(new Vector2(4f, 4f), false);   // away from the boards: a button under the pointer would take the selection
             yield return null;
+            var resume = At<Button>(pauseBoard, "Screen/BtnResume"); var pauseSettings = At<Button>(pauseBoard, "Screen/BtnSettings"); var pauseMenu = At<Button>(pauseBoard, "Screen/BtnMainMenu");
             yield return PressKey(Key.Escape);
-            float pausedAt = Time.realtimeSinceStartup, pauseFrom = 0f; double simTime = sim.G.zaman;
+            bool hudGone = departureBoard.GetComponent<CanvasGroup>().alpha < 0.01f && stand.GetComponent<CanvasGroup>().alpha < 0.01f;
+            float pausedAt = Time.realtimeSinceStartup; double simTime = sim.G.zaman;
+            bool lighting = false;
             while (Time.realtimeSinceStartup - pausedAt < 0.9f)
             {
-                if (pauseBoard.GetComponent<CanvasGroup>().alpha > 0.01f) pauseFrom = Mathf.Max(pauseFrom, pauseRect.anchoredPosition.y - pauseRest);
+                if (pauseBoard.IsMoving) lighting = true;
                 yield return null;
             }
             Shot("Pause");
             Audit("Pause");
-            var resume = Find<Button>("BtnResume"); var pauseSettings = (Button)null; var pauseMenu = (Button)null;
-            foreach (Button b in pauseBoard.GetComponentsInChildren<Button>(true)) { if (b.name == "BtnSettings") pauseSettings = b; if (b.name == "BtnMainMenu") pauseMenu = b; }
-            Check("Esc pauses the game", game.duraklat && Time.timeScale == 0f && hud.Current == GameHud.View.Pause && Math.Abs(sim.G.zaman - simTime) < 0.001 && pauseRowPunch.PunchCount == rowPunches + 1,
-                "timeScale " + F(Time.timeScale) + ", view " + hud.Current + ", pause row punches " + (pauseRowPunch.PunchCount - rowPunches));
-            Check("pause board drops while time stands still", pauseBoard.IsOpen && !departureBoard.IsOpen && !abilityStand.IsOpen && shiftPlate.IsOpen && pauseFrom > 20f
-                && Mathf.Abs(pauseRect.anchoredPosition.y - pauseRest) < 0.5f, "from +" + F(pauseFrom) + " px at timeScale " + F(Time.timeScale));
+            Check("Esc pauses the game", game.duraklat && Time.timeScale == 0f && hud.Current == GameHud.View.Pause && Math.Abs(sim.G.zaman - simTime) < 0.001, "timeScale " + F(Time.timeScale) + ", view " + hud.Current);
+            Check("pause boards light up while time stands still", hudGone && lighting && pauseBoard.IsOpen && shiftBox.IsOpen && !departureBoard.IsOpen && !stand.IsOpen && !moneyBoard.IsOpen,
+                "HUD off at once " + hudGone + ", lighting seen " + lighting);
+            Check("pause lists the goals and the train", pauseView.Goals.Length == 3 && pauseView.Status.Length > 0 && Shows(shiftBox, Loc.T(sim.Sv.ad)), pauseView.Status);
             Check("pause has the three buttons", Label(resume) == "Resume" && Label(pauseSettings) == "Settings" && Label(pauseMenu) == "Main menu" && Selected == resume.gameObject,
                 Label(resume) + " / " + Label(pauseSettings) + " / " + Label(pauseMenu) + ", selected " + (Selected != null ? Selected.name : "none"));
             yield return InTurkish("Pause");
 
             // ---------- Settings inside the game ----------
-            var pausePunch = pauseSettings.GetComponent<ButtonPunch>();
             yield return Press(pauseSettings);
-            float pressedAt = Time.realtimeSinceStartup, pausePunchMax = 0f;
-            while (Time.realtimeSinceStartup - pressedAt < 0.8f) { pausePunchMax = Mathf.Max(pausePunchMax, Mathf.Abs(pauseSettings.transform.localScale.x - 1f)); yield return null; }
+            yield return WaitRealtime(1f);
             Shot("PauseSettings");
-            Check("buttons punch while paused", pausePunch.PunchCount == 1 && pausePunchMax > 0.03f && Time.timeScale == 0f, "punches " + pausePunch.PunchCount + ", max scale offset " + F(pausePunchMax));
-            Check("settings box replaces the pause board", hud.Current == GameHud.View.Settings && settingsBox.IsOpen && !pauseBoard.IsOpen, "view " + hud.Current);
+            Check("settings box replaces the pause boards", hud.Current == GameHud.View.Settings && settingsBox.IsOpen && !pauseBoard.IsOpen && !shiftBox.IsOpen && Time.timeScale == 0f, "view " + hud.Current);
             Audit("PauseSettings");
-            var panel = settingsBox.transform;
-            CheckFits("settings box fits the screen while paused", (RectTransform)panel, null);
-            Slider slider = panel.Find("VolumeCell/ValueSlider").GetComponent<Slider>();
-            Slider look = panel.Find("SensitivityCell/ValueSlider").GetComponent<Slider>();
-            Toggle ambience = panel.Find("AmbienceCell/Switch").GetComponent<Toggle>();
-            TMP_Dropdown quality = panel.Find("QualityCell/QualityList").GetComponent<TMP_Dropdown>();
-            Check("in-game settings show the stored values", quality.value == 0 && look.value == 13f && ambience.isOn && Selected == slider.gameObject,
-                "quality " + quality.value + ", sensitivity " + F(look.value) + ", selected " + SelectedPlace);
+            Check("settings box fits the screen while paused", InsideScreen((RectTransform)settingsBox.transform), Area((RectTransform)settingsBox.transform));
+            Slider slider = At<Slider>(settingsBox, "Screen/VolumeRow/ValueSlider"), look = At<Slider>(settingsBox, "Screen/SensitivityRow/ValueSlider");
+            Toggle ambience = At<Toggle>(settingsBox, "Screen/AmbienceRow/Switch"), language = At<Toggle>(settingsBox, "Screen/LanguageRow/Switch");
+            SegmentSelector quality = At<SegmentSelector>(settingsBox, "Screen/QualityRow/QualitySelector");
+            Check("in-game settings show the stored values", quality.Value == 0 && look.value == 13f && ambience.isOn && Selected == slider.gameObject,
+                "quality " + quality.Value + ", sensitivity " + F(look.value) + ", selected " + SelectedPlace);
             float volumeBefore = GameSettings.MasterVolume;
             yield return Click((RectTransform)slider.transform, 0.6f);
             yield return WaitRealtime(0.2f);
@@ -909,31 +952,25 @@ namespace MetroKapisi
             yield return WaitRealtime(0.3f);
             Check("ambience switch silences the station hum", humBefore && humMuted && hum != null && !hum.mute, "playing " + humBefore + ", muted " + humMuted);
 
-            Toggle language = panel.Find("LanguageCell/Switch").GetComponent<Toggle>();
             yield return Click((RectTransform)language.transform);
             yield return WaitRealtime(0.4f);
             if (!language.isOn) { fallbacks.Add("language switch in game"); language.isOn = true; yield return WaitRealtime(0.4f); }
-            bool pausedTurkish = GameSettings.Language == Language.Turkish && Label(resume) == "Devam et" && Label(pauseMenu) == "Ana menü" && Shows(shiftPlate.transform, Loc.T(sim.Vd.ad));
+            bool pausedTurkish = GameSettings.Language == Language.Turkish && Label(resume) == "Devam et" && Label(pauseMenu) == "Ana menü" && Words(settingsBox, "Screen/TitleStrip/Title") == "Ayarlar";
             yield return InTurkish("PauseSettings");
             GameSettings.Language = Language.Turkish;
             yield return Click((RectTransform)language.transform);
             yield return WaitRealtime(0.4f);
             if (language.isOn) { fallbacks.Add("language switch back"); language.isOn = false; yield return WaitRealtime(0.4f); }
-            Check("language changes inside the game, both ways", pausedTurkish && GameSettings.Language == Language.English && Label(resume) == "Resume" && Shows(shiftPlate.transform, Loc.En(sim.Vd.ad)),
-                "Turkish " + pausedTurkish + ", back " + Label(resume));
+            Check("language changes inside the game, both ways", pausedTurkish && GameSettings.Language == Language.English && Label(resume) == "Resume", "Turkish " + pausedTurkish + ", back " + Label(resume));
 
-            yield return PickQuality(quality, 2);
+            yield return Click((RectTransform)quality.transform, 0.83f);
+            yield return WaitRealtime(0.3f);
+            if (quality.Value != 2) { fallbacks.Add("quality segment in game"); EventSystem.current.SetSelectedGameObject(quality.gameObject); yield return PressKey(Key.RightArrow); yield return PressKey(Key.RightArrow); yield return WaitRealtime(0.3f); }
             Check("quality changes inside the game", QualityName == "High" && Mathf.Abs(RenderScale - 1f) < 0.001f, "level " + QualityName + ", render scale " + F(RenderScale));
-            yield return Click((RectTransform)quality.transform);
-            yield return WaitRealtime(0.4f);
-            Shot("PauseSettingsDropdown");
-            yield return PressKey(Key.Escape);
-            yield return WaitRealtime(0.6f);
-            Check("Esc closes the list first while paused", !quality.IsExpanded && hud.Current == GameHud.View.Settings && settingsBox.IsOpen, "view " + hud.Current);
             MoveMouse(new Vector2(4f, 4f), false);
             yield return null;
             yield return PressKey(Key.Escape);
-            yield return WaitRealtime(0.7f);
+            yield return WaitRealtime(0.9f);
             Check("Esc closes the settings box, not the pause", hud.Current == GameHud.View.Pause && game.duraklat && pauseBoard.IsOpen && !settingsBox.IsOpen && Selected == pauseSettings.gameObject,
                 "view " + hud.Current + ", selected " + (Selected != null ? Selected.name : "none"));
 
@@ -942,9 +979,9 @@ namespace MetroKapisi
             yield return WaitRealtime(0.1f);
             bool resumeSelected = Selected == resume.gameObject;
             yield return PressKey(Key.Enter);
-            yield return WaitRealtime(0.8f);
+            yield return WaitRealtime(0.9f);
             Check("arrow up and Enter work while paused", resumeSelected, "selected before Enter: " + (resumeSelected ? resume.name : "other"));
-            Check("Resume resumes the shift", !game.duraklat && Time.timeScale > 0f && hud.Current == GameHud.View.Play && departureBoard.IsOpen && abilityStand.IsOpen && !pauseBoard.IsOpen && sim.G.zaman > simTime,
+            Check("Resume resumes the shift", !game.duraklat && Time.timeScale > 0f && hud.Current == GameHud.View.Play && departureBoard.IsOpen && stand.IsOpen && moneyBoard.IsOpen && !pauseBoard.IsOpen && !shiftBox.IsOpen && sim.G.zaman > simTime,
                 "timeScale " + F(Time.timeScale) + ", view " + hud.Current);
 
             // ---------- mouse sensitivity moves the view ----------
@@ -956,54 +993,60 @@ namespace MetroKapisi
             Check("mouse sensitivity changes the look speed", Cursor.lockState == CursorLockMode.Locked && slow > 0.01f && Mathf.Abs(fast / slow - 4f) < 0.2f,
                 "100 px turns " + F(fast) + " rad at 200%, " + F(slow) + " rad at 50%");
 
-            // ---------- Game Over: lost ----------
+            // ---------- Result: lost ----------
             // The quickest honest way to lose: safety runs out, the simulation ends the level by its own rule.
             MoveMouse(new Vector2(4f, 4f), false);
+            int reveals = result.RevealCount, closes = doors.CloseCount;
             sim.G.guvenlik = -5;
             float lostAt = Time.realtimeSinceStartup;
             while (sim.G.mod != OyunModu.Sonuc && Time.realtimeSinceStartup - lostAt < 3f) yield return null;
-            int reveals = result.RevealCount; bool sawRevealing = false; float resultStart = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - resultStart < 4f) { if (result.IsRevealing) sawRevealing = true; else if (sawRevealing) break; yield return null; }
-            yield return WaitRealtime(0.5f);
-            Shot("GameOverLose");
-            Audit("GameOverLose");
-            Button retry = null, loseMenu = null, next = null, winRetry = null, winMenu = null;
-            foreach (Button b in resultBoard.GetComponentsInChildren<Button>(true))
+            var primary = At<Button>(result, "ResultButtons/BtnPrimary"); var second = At<Button>(result, "ResultButtons/BtnSecond"); var third = At<Button>(result, "ResultButtons/BtnThird");
+            var buttons = At<CanvasGroup>(result, "ResultButtons");
+            bool sawRevealing = false, buttonsLate = false, lostShot = false;
+            float resultStart = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - resultStart < 4f)
             {
-                bool inNext = b.transform.parent.name == "NextActions";
-                if (b.name == "BtnNext") next = b;
-                else if (b.name == "BtnRetry") { if (inNext) winRetry = b; else retry = b; }
-                else if (b.name == "BtnMainMenu") { if (inNext) winMenu = b; else loseMenu = b; }
+                if (result.IsRevealing)
+                {
+                    sawRevealing = true;
+                    if (buttons.alpha < 0.01f) buttonsLate = true;
+                    if (!lostShot && Time.realtimeSinceStartup - resultStart > 0.7f) { lostShot = true; Shot("ResultLoseRevealing"); }
+                }
+                else if (sawRevealing) break;
+                yield return null;
             }
-            string header = resultBoard.transform.Find("Header/Result").GetComponent<TMP_Text>().text;
-            Check("lost level shows the result board", hud.Current == GameHud.View.Result && resultBoard.IsOpen && !departureBoard.IsOpen && header == "Level failed"
-                && retry.gameObject.activeInHierarchy && loseMenu.gameObject.activeInHierarchy && !next.gameObject.activeInHierarchy && Label(retry) == "Retry" && Label(loseMenu) == "Main menu",
-                header + ": " + Label(retry) + " / " + Label(loseMenu) + ", reason " + resultBoard.transform.Find("Reason").GetComponent<TMP_Text>().text);
-            Check("result rows open one after another", result.RevealCount == reveals + 1 && sawRevealing && !result.IsRevealing && Selected == retry.gameObject,
-                "reveals " + (result.RevealCount - reveals) + ", selected " + (Selected != null ? Selected.name : "none"));
-
-            yield return InTurkish("GameOverLose", () => { result.Show(sim); result.Finish(); });
+            yield return WaitRealtime(0.6f);
+            Shot("ResultLose");
+            Audit("ResultLose");
+            Check("lost level shows one big result", hud.Current == GameHud.View.Result && result.Title == "Level failed" && !departureBoard.IsOpen
+                && primary.gameObject.activeInHierarchy && second.gameObject.activeInHierarchy && !third.gameObject.activeInHierarchy && Label(primary) == "Retry" && Label(second) == "Main menu",
+                result.Title + ": " + Label(primary) + " / " + Label(second) + ", " + Words(result, "ResultBanner/Screen/Words/Subline"));
+            Check("result opens behind the doors, then step by step", doors.CloseCount > closes && result.RevealCount == reveals + 1 && sawRevealing && buttonsLate && !result.IsRevealing && Selected == primary.gameObject,
+                "door closes " + (doors.CloseCount - closes) + ", reveals " + (result.RevealCount - reveals) + ", selected " + (Selected != null ? Selected.name : "none"));
+            Action redraw = () => { result.Show(sim, 0f); result.Finish(); };
+            yield return InTurkish("ResultLose", redraw);
 
             // ---------- Retry, then a won level ----------
-            yield return Press(retry);
-            yield return WaitRealtime(1.0f);
-            Check("Retry restarts the level", sim.G.mod == OyunModu.Oynaniyor && sim.G.seviye == 0 && sim.G.para == 0 && hud.Current == GameHud.View.Play && departureBoard.IsOpen,
+            yield return WaitRealtime(0.3f);
+            yield return Press(primary);
+            yield return WaitRealtime(1.2f);
+            Check("Retry restarts the level", sim.G.mod == OyunModu.Oynaniyor && sim.G.seviye == 0 && sim.G.para == 0 && hud.Current == GameHud.View.Play && departureBoard.IsOpen && !doors.IsClosed,
                 "mode " + sim.G.mod + ", view " + hud.Current);
 
-            // Break between two shifts and a won level cannot be played out by a test that does not push.
+            // The break between two shifts and a won level cannot be played out by a test that does not push.
             // The end-of-shift and end-of-level rules of the simulation are called directly; the numbers on these two boards are test data.
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
             typeof(Simulasyon).GetMethod("VardiyaBitti", flags).Invoke(sim, null);
-            yield return WaitRealtime(2.6f);
+            yield return WaitRealtime(3f);
             Shot("ShiftBreak");
             Audit("ShiftBreak");
-            Check("break between shifts uses the same board", sim.G.mod == OyunModu.Ara && hud.Current == GameHud.View.Result && Label(retry) == "Continue"
-                && resultBoard.transform.Find("Header/Result").GetComponent<TMP_Text>().text == "Shift over", resultBoard.transform.Find("Header/Result").GetComponent<TMP_Text>().text + ": " + Label(retry));
-            yield return InTurkish("ShiftBreak", () => { result.Show(sim); result.Finish(); });
+            Check("break between shifts uses the same screen", sim.G.mod == OyunModu.Ara && hud.Current == GameHud.View.Result && Label(primary) == "Next shift" && result.Title == "Shift complete",
+                result.Title + ": " + Label(primary));
+            yield return InTurkish("ShiftBreak", redraw);
             yield return WaitRealtime(0.3f);
-            yield return Press(retry);
-            yield return WaitRealtime(1.0f);
-            Check("Continue starts the next shift", sim.G.mod == OyunModu.Oynaniyor && sim.G.vardiya == 1 && hud.Current == GameHud.View.Play, "shift " + sim.G.vardiya + ", view " + hud.Current);
+            yield return Press(primary);
+            yield return WaitRealtime(1.2f);
+            Check("Next shift starts the next shift", sim.G.mod == OyunModu.Oynaniyor && sim.G.vardiya == 1 && hud.Current == GameHud.View.Play, "shift " + sim.G.vardiya + ", view " + hud.Current);
 
             foreach (Hedef goal in sim.Sv.hedefler)
             {
@@ -1016,17 +1059,16 @@ namespace MetroKapisi
             }
             sim.G.ist.azamiKombo = 5; sim.G.ist.tekme = 2; sim.G.para = 940;
             typeof(Simulasyon).GetMethod("SeviyeBitir", flags).Invoke(sim, new object[] { false, "" });
-            yield return WaitRealtime(2.8f);
-            Shot("GameOverWin");
-            Audit("GameOverWin");
-            header = resultBoard.transform.Find("Header/Result").GetComponent<TMP_Text>().text;
-            Check("won level offers the next one", !sim.G.basarisiz && header == "Level complete" && next.gameObject.activeInHierarchy && winRetry.gameObject.activeInHierarchy && winMenu.gameObject.activeInHierarchy
-                && !retry.gameObject.activeInHierarchy && Label(next) == "Next level" && Label(winRetry) == "Retry" && Label(winMenu) == "Main menu" && Selected == next.gameObject,
-                header + ": " + Label(next) + " / " + Label(winRetry) + " / " + Label(winMenu) + ", money " + resultBoard.transform.Find("Money").GetComponent<TMP_Text>().text);
-            yield return InTurkish("GameOverWin", () => { result.Show(sim); result.Finish(); });
+            yield return WaitRealtime(3.2f);
+            Shot("ResultWin");
+            Audit("ResultWin");
+            Check("won level offers the next one", !sim.G.basarisiz && result.Title == "Level complete" && third.gameObject.activeInHierarchy
+                && Label(primary) == "Next level" && Label(second) == "Retry" && Label(third) == "Main menu" && Selected == primary.gameObject && result.Earnings.Value == 940,
+                result.Title + ": " + Label(primary) + " / " + Label(second) + " / " + Label(third) + ", earnings " + result.Earnings.Value);
+            yield return InTurkish("ResultWin", redraw);
             yield return WaitRealtime(0.3f);
-            yield return Press(next);
-            yield return WaitRealtime(1.0f);
+            yield return Press(primary);
+            yield return WaitRealtime(1.2f);
             Check("Next level starts level 2", sim.G.mod == OyunModu.Oynaniyor && sim.G.seviye == 1 && hud.Current == GameHud.View.Play, "level " + (sim.G.seviye + 1) + ", view " + hud.Current);
 
             // ---------- the longest values the boards can get ----------
@@ -1036,45 +1078,55 @@ namespace MetroKapisi
             player = sim.oyuncular[game.yerel];
             sim.G.para = 98500; player.kombo = 12; player.komboT = 60f;
             sim.G.ist.binen = 135; sim.G.ist.itilen = 128; sim.G.ist.durdurulanKosucu = 112; sim.G.ist.kusursuzItis = 104; sim.G.ist.azamiGecikme = 12.4f;
+            sim.G.memnuniyet = 12; sim.G.guvenlik = 9;
             yield return WaitRealtime(1.0f);
+            banner.Clear();
             Shot("StressHUD");
             Audit("StressHUD");
             yield return null;
             yield return InTurkish("StressHUD");
-            yield return BannerSweep(banner, (RectTransform)departureBoard.transform, (RectTransform)shiftPlate.transform);
+            yield return BannerSweep(banner, (RectTransform)departureBoard.transform, moneyRect);
             sim.tren.gecikme = 12.4f;
-            yield return WaitRealtime(0.6f);
+            yield return WaitRealtime(0.3f);
+            banner.Clear();
+            yield return null;
             Shot("StressHUDDelay");
             Audit("StressHUDDelay");
             yield return null;
             yield return InTurkish("StressHUDDelay");
+            yield return PressKey(Key.Escape);
+            yield return WaitRealtime(1f);
+            Shot("StressPause");
+            Audit("StressPause");
+            yield return InTurkish("StressPause");
+            yield return PressKey(Key.Escape);
+            yield return WaitRealtime(0.9f);
+            sim.G.memnuniyet = 80; sim.G.guvenlik = 80;
             sim.G.ist.azamiKombo = 12; sim.G.ist.tekme = 112;
             typeof(Simulasyon).GetMethod("SeviyeBitir", flags).Invoke(sim, new object[] { false, "" });
-            yield return WaitRealtime(2.8f);
+            yield return WaitRealtime(3.2f);
             Shot("StressResult");
             Audit("StressResult");
-            yield return InTurkish("StressResult", () => { result.Show(sim); result.Finish(); });
+            yield return InTurkish("StressResult", redraw);
             yield return WaitRealtime(0.3f);
-            yield return Press(winRetry.gameObject.activeInHierarchy ? winRetry : retry);
-            yield return WaitRealtime(1.0f);
+            yield return Press(third.gameObject.activeInHierarchy ? second : primary);
+            yield return WaitRealtime(1.2f);
 
             // ---------- back to the main menu from Pause ----------
             yield return PressKey(Key.Escape);
-            yield return WaitRealtime(0.8f);
+            yield return WaitRealtime(0.9f);
             yield return Press(pauseMenu);
             float leaveStart = Time.realtimeSinceStartup;
             while (SceneManager.GetActiveScene().name != SceneFlow.MainMenu && Time.realtimeSinceStartup - leaveStart < 8f) yield return null;
-            yield return WaitRealtime(1.2f);
+            yield return WaitRealtime(1.6f);
             Check("Main menu returns to the main menu", SceneManager.GetActiveScene().name == SceneFlow.MainMenu && Time.timeScale == 1f && Cursor.lockState == CursorLockMode.None,
                 "scene " + SceneManager.GetActiveScene().name + ", timeScale " + F(Time.timeScale));
 
             var menu = Find<MainMenuController>("MenuController");
-            var settings = Find<Button>("BtnSettings");
-            yield return Press(settings);
-            yield return WaitRealtime(0.8f);
-            Transform box = Find<BoardDrop>("SettingsBox").transform;
-            int shownQuality = box.Find("QualityCell/QualityList").GetComponent<TMP_Dropdown>().value;
-            Check("settings are still there back in the menu", menu.IsIntroComplete && shownQuality == 2 && QualityName == "High", "quality " + QualityName);
+            yield return Press(Find<Button>("BtnSettings"));
+            yield return WaitRealtime(0.9f);
+            SegmentSelector shown = At<SegmentSelector>(Find<LcdBoard>("SettingsBoard"), "Screen/QualityRow/QualitySelector");
+            Check("settings are still there back in the menu", menu.IsIntroComplete && shown.Value == 2 && QualityName == "High", "quality " + QualityName);
         }
     }
 }

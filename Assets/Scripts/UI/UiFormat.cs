@@ -25,7 +25,7 @@ namespace MetroKapisi.UI
 
         public static string PercentOf(int percent) { return Loc.Turkish ? "%" + percent : percent + "%"; }
 
-        public static string Money(int value) { return "¥" + value; }
+        public static string Money(int value) { return "¥" + value.ToString("N0", Loc.Turkish ? Turkish : NumberFormatInfo.InvariantInfo); }
 
         public static string Combo(int value) { return "×" + value; }
 

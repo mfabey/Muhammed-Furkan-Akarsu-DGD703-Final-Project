@@ -1,17 +1,17 @@
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace MetroKapisi.UI
 {
     /// <summary>
-    /// The look of an on/off switch: a sign plate with two windows. The block slides under the chosen word,
-    /// white under "Off" and line green under "On".
-    /// A choice between two equals (the language) keeps the green block on both sides.
+    /// The look of an on/off switch: two framed windows. The green block slides under the chosen word.
+    /// Left and right choose a window, a click or Enter changes it.
     /// </summary>
     [RequireComponent(typeof(Toggle))]
-    public class SwitchPlate : MonoBehaviour
+    public class SwitchPlate : MonoBehaviour, IMoveHandler
     {
         [SerializeField] RectTransform block;
         [SerializeField] TMP_Text offText;
@@ -21,7 +21,6 @@ namespace MetroKapisi.UI
         [SerializeField] AudioClip clickSound;
         [SerializeField] float offX = 4f;
         [SerializeField] float onX = 110f;
-        [SerializeField] bool alwaysLit;
 
         Toggle toggle;
         AudioSource source;
@@ -39,6 +38,13 @@ namespace MetroKapisi.UI
             Draw(Toggle.isOn, false);
         }
 
+        public void OnMove(AxisEventData data)
+        {
+            if (!Toggle.IsInteractable()) return;
+            if (data.moveDir == MoveDirection.Left) Toggle.isOn = false;
+            else if (data.moveDir == MoveDirection.Right) Toggle.isOn = true;
+        }
+
         /// <summary>Shows a stored value: no event, no animation.</summary>
         public void Set(bool on)
         {
@@ -50,14 +56,13 @@ namespace MetroKapisi.UI
         {
             float x = on ? onX : offX;
             block.DOKill();
-            if (animate) block.DOAnchorPosX(x, 0.12f).SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
+            if (animate) block.DOAnchorPosX(x, 0.13f).SetEase(Ease.OutExpo).SetUpdate(true).SetLink(gameObject);
             else block.anchoredPosition = new Vector2(x, block.anchoredPosition.y);
-            block.GetComponent<Image>().color = on || alwaysLit ? UiPalette.Green : UiPalette.White;
             Ink(onText, on);
             Ink(offText, !on);
         }
 
-        /// <summary>Dark ink on the block, white letters on the black window.</summary>
+        /// <summary>Dark ink on the block, white letters on the dark window.</summary>
         void Ink(TMP_Text text, bool onBlock)
         {
             text.color = onBlock ? UiPalette.Black : UiPalette.White;

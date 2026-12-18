@@ -4,18 +4,19 @@ using UnityEngine.UI;
 
 namespace MetroKapisi.UI
 {
-    /// <summary>Lights the green band under a settings cell while its control (or its open list) has the focus.</summary>
+    /// <summary>Lights the row of the control that has the focus: a darker ground with a green bar on its left.</summary>
     public class FocusBand : MonoBehaviour
     {
         [SerializeField] Image band;
 
-        public bool IsLit { get { return band.enabled; } }
+        public bool IsLit { get { return band.gameObject.activeSelf; } }
 
         void LateUpdate()
         {
             EventSystem events = EventSystem.current;
             GameObject selected = events != null ? events.currentSelectedGameObject : null;
-            band.enabled = selected != null && selected.transform.IsChildOf(transform);
+            bool lit = selected != null && selected.transform.IsChildOf(transform);
+            if (band.gameObject.activeSelf != lit) band.gameObject.SetActive(lit);
         }
     }
 }

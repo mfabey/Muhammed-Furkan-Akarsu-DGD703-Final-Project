@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MetroKapisi.UI;
 using TMPro;
 using UnityEngine;
@@ -6,16 +7,11 @@ using UnityEngine.UI;
 namespace MetroKapisi.EditorAraclari
 {
     /// <summary>
-    /// Builds the in-game interface of the Game scene: HUD boards, pause board, settings box and result board.
-    /// Everything is a named scene object taken from the style guide (Docs/UiStyle.json) through UiStyleBuilder.
+    /// Builds the in-game interface of the Game scene: HUD boxes, pause boards, settings box, result screen and the
+    /// door leaves. Everything is a named scene object taken from the style guide (Docs/UiStyle.json).
     /// </summary>
     public static class GameHudBuilder
     {
-        const string Hud = "Screen_GameHUD";
-        const string Warning = "Screen_GameHUD_Warning";
-        const string Pause = "Screen_Pause";
-        const string Win = "Screen_GameOver_Win";
-        const string Lose = "Screen_GameOver_Lose";
         static readonly Vector2 Centre = new Vector2(0.5f, 0.5f);
 
         /// <summary>Call UiStyleBuilder.Prepare() first. The scene with the game object must be open.</summary>
@@ -28,58 +24,48 @@ namespace MetroKapisi.EditorAraclari
             RectTransform worldLayer = UiStyleBuilder.Node("WorldLayer", canvas);
             UiStyleBuilder.Stretch(worldLayer);
             BuildCrosshair(canvas);
-            BuildAbilityStand(canvas);
+            foreach (object item in UiStyleBuilder.Elements("Screen_GameHUD"))
+                UiStyleBuilder.Build((Dictionary<string, object>)item, canvas);
+
+            RectTransform boards = UiStyleBuilder.MakeSafeArea("BoardArea", canvas);
+            RectTransform pauseMenu = UiStyleBuilder.Build("Screen_Pause", "PauseMenu", boards);
+            RectTransform shiftBox = UiStyleBuilder.Build("Screen_Pause", "ShiftBox", boards);
+            RectTransform settingsBox = UiStyleBuilder.Build("Screen_Settings", "SettingsBoard", boards);
+            RectTransform resultBoard = UiStyleBuilder.Build("Screen_Result", "ResultBoard", canvas);
+            DoorWings doors = UiStyleBuilder.MakeDoors(canvas, false);
+
             BuildDepartureBoard(canvas);
-            BuildShiftPlate(canvas);
+            BuildShift(canvas);
+            BuildAbilityStand(canvas);
             BuildBanner(canvas);
-            RectTransform pauseBoard = UiStyleBuilder.Build(Pause, "PauseBoard", canvas);
-            UiStyleBuilder.MakeBoard(pauseBoard, false, 0f);
-            RectTransform settingsBox = BuildSettingsBox(canvas, pauseBoard);
-            RectTransform resultBoard = BuildResultBoard(canvas);
-
-            var resume = Button(pauseBoard, "BtnResume");
-            var settings = Button(pauseBoard, "BtnSettings");
-            var pauseMenu = Button(pauseBoard, "BtnMainMenu");
-            UiStyleBuilder.Navigate(resume, null, settings, null, null);
-            UiStyleBuilder.Navigate(settings, resume, null, null, pauseMenu);
-            UiStyleBuilder.Navigate(pauseMenu, resume, null, settings, null);
-
+            BuildPause(pauseMenu, shiftBox);
             SettingsPanel panel = UiStyleBuilder.MakeSettingsPanel(settingsBox);
-
-            var next = Button(resultBoard, "NextActions/BtnNext");
-            var nextRetry = Button(resultBoard, "NextActions/BtnRetry");
-            var nextMenu = Button(resultBoard, "NextActions/BtnMainMenu");
-            UiStyleBuilder.Navigate(next, null, nextRetry, null, null);
-            UiStyleBuilder.Navigate(nextRetry, next, null, null, nextMenu);
-            UiStyleBuilder.Navigate(nextMenu, next, null, nextRetry, null);
-            var main = Button(resultBoard, "RetryActions/BtnRetry");
-            var retryMenu = Button(resultBoard, "RetryActions/BtnMainMenu");
-            UiStyleBuilder.Navigate(main, null, retryMenu, null, null);
-            UiStyleBuilder.Navigate(retryMenu, main, null, null, null);
+            BuildResult(resultBoard);
+            foreach (RectTransform hidden in new[] { pauseMenu, shiftBox, settingsBox, resultBoard, (RectTransform)canvas.Find("CornerArea/WarningBoard") })
+                UiStyleBuilder.GetOrAdd<CanvasGroup>(hidden.gameObject).alpha = 0f;
 
             UiStyleBuilder.NewEventSystem(null);
 
             UiStyleBuilder.SetReference(labels, "labelPrefab", UiStyleBuilder.WorldLabelPrefab.GetComponent<WorldLabel>());
             UiStyleBuilder.SetReference(labels, "layer", worldLayer);
             UiStyleBuilder.Wire(hud, canvas,
-                "canvas", ".", "worldLabels", ".", "crosshair", "Crosshair", "banner", "Pankart",
-                "departureBoard", "DepartureBoard", "shiftPlate", "ShiftPlate", "abilityStand", "AbilityStand",
-                "pauseBoard", "PauseBoard", "settingsBox", "SettingsBox", "resultBoard", "ResultBoard",
-                "departure", "DepartureBoard", "shift", "ShiftPlate", "ability", "AbilityStand", "result", "ResultBoard",
-                "pauseClock", "PauseBoard/StatusRow/Clock", "pauseTrainCount", "PauseBoard/StatusRow/TrainCount",
-                "pauseRowButton", "ShiftPlate/PauseRow", "resumeButton", "PauseBoard/BtnResume", "settingsButton", "PauseBoard/BtnSettings",
-                "backButton", "SettingsBox/BtnBack", "nextButton", "ResultBoard/NextActions/BtnNext", "mainButton", "ResultBoard/RetryActions/BtnRetry");
-            UiStyleBuilder.SetReferences(hud, "retryButtons", new Object[] { nextRetry });
-            UiStyleBuilder.SetReferences(hud, "mainMenuButtons", new Object[] { pauseMenu, nextMenu, retryMenu });
+                "canvas", ".", "worldLabels", ".", "crosshair", "Crosshair", "doors", "DoorWings",
+                "departureBoard", "DepartureBoard", "moneyBoard", "CornerArea/MoneyBoard", "abilityStand", "CornerArea/AbilityStand",
+                "banner", "Ticker", "departure", "DepartureBoard", "shift", "CornerArea/MoneyBoard", "ability", "CornerArea/AbilityStand",
+                "pauseMenu", "BoardArea/PauseMenu", "shiftBox", "BoardArea/ShiftBox", "pause", "BoardArea/ShiftBox",
+                "settingsBox", "BoardArea/SettingsBoard", "result", "ResultBoard",
+                "resumeButton", "BoardArea/PauseMenu/Screen/BtnResume", "settingsButton", "BoardArea/PauseMenu/Screen/BtnSettings",
+                "leaveButton", "BoardArea/PauseMenu/Screen/BtnMainMenu", "backButton", "BoardArea/SettingsBoard/Screen/BtnBack",
+                "primaryButton", "ResultBoard/ResultButtons/BtnPrimary", "secondButton", "ResultBoard/ResultButtons/BtnSecond",
+                "thirdButton", "ResultBoard/ResultButtons/BtnThird");
+            UiStyleBuilder.SetReferences(hud, "playGroups", new Object[]
+            {
+                canvas.Find("DepartureBoard").GetComponent<CanvasGroup>(),
+                canvas.Find("CornerArea/MoneyBoard").GetComponent<CanvasGroup>(),
+                canvas.Find("CornerArea/AbilityStand").GetComponent<CanvasGroup>(),
+            });
             UiStyleBuilder.SetReference(hud, "settingsPanel", panel);
             UiStyleBuilder.SetReference(game, "hud", hud);
-        }
-
-        static Button Button(Transform root, string path)
-        {
-            Transform found = root.Find(path);
-            if (found == null) throw new System.Exception("Button not found: " + root.name + "/" + path);
-            return found.GetComponent<Button>();
         }
 
         static Image Flat(string name, Transform parent, Vector2 size, Color color)
@@ -108,120 +94,115 @@ namespace MetroKapisi.EditorAraclari
             UiStyleBuilder.SetReferences(plate.gameObject.AddComponent<Crosshair>(), "marks", marks);
         }
 
-        static void BuildDepartureBoard(Transform canvas)
+        static void BuildDepartureBoard(RectTransform canvas)
         {
-            RectTransform board = UiStyleBuilder.Build(Hud, "DepartureBoard", canvas);
-            // The red delay bar of the warning frame lies over the quiet delay row and is switched on when the train is late.
-            RectTransform bar = UiStyleBuilder.Build(Warning, "DepartureBoard/DelayBar", board);
-            bar.SetSiblingIndex(board.Find("ComboBlock").GetSiblingIndex());
-            // Pulse and punch scale around the pivot: keep the number on its right edge and the combo block in place.
-            UiStyleBuilder.SetPivot((RectTransform)board.Find("Timer"), new Vector2(1f, 0.5f));
-            UiStyleBuilder.SetPivot((RectTransform)board.Find("ComboBlock"), Centre);
-            UiStyleBuilder.MakeBoard(board, false, 0f);
+            var view = canvas.Find("DepartureBoard").gameObject.AddComponent<DepartureBoardView>();
+            UiStyleBuilder.Wire(view, canvas,
+                "departLabel", "DepartureBoard/Screen/DepartColumn/DepartLabel", "timer", "DepartureBoard/Screen/Timer",
+                "segments", "DepartureBoard/Screen/Segment*", "boarded", "DepartureBoard/Screen/Boarded",
+                "doorLamp", "DoorLamp", "delayStrip", "DelayStrip", "delayText", "DelayStrip/DelayText",
+                "combo", "ComboBadge", "comboValue", "ComboBadge/ComboValue");
+            foreach (string item in new[] { "DoorLamp", "DelayStrip", "ComboBadge" }) canvas.Find(item).gameObject.SetActive(false);
+        }
 
-            var view = board.gameObject.AddComponent<DepartureBoardView>();
-            UiStyleBuilder.Wire(view, board,
-                "departLabel", "DepartLabel", "timer", "Timer", "timerUnit", "TimerUnit",
-                "clock", "Clock", "trainCount", "TrainCount", "countdownBand", "CountdownBand",
-                "quietDelayValue", "DelayValue", "delayBar", "DelayBar",
-                "delayBarLabel", "DelayBar/DelayLabel", "delayBarValue", "DelayBar/DelayValue",
-                "comboBlock", "ComboBlock", "comboValue", "ComboBlock/ComboValue");
-            UiStyleBuilder.SetReferences(view, "quietDelayRow", new Object[]
+        static void BuildShift(RectTransform canvas)
+        {
+            Transform money = canvas.Find("CornerArea/MoneyBoard");
+            var roll = money.Find("Screen/Money").gameObject.AddComponent<DigitRoll>();
+            var view = money.gameObject.AddComponent<ShiftView>();
+            UiStyleBuilder.SetReference(view, "money", roll);
+            UiStyleBuilder.Wire(view, canvas.Find("CornerArea/WarningBoard"),
+                "warning", ".", "satisfactionValue", "Screen/SatisfactionValue", "satisfactionFill", "Screen/SatisfactionTrack/SatisfactionFill",
+                "safetyValue", "Screen/SafetyValue", "safetyFill", "Screen/SafetyTrack/SafetyFill");
+        }
+
+        static void BuildAbilityStand(RectTransform canvas)
+        {
+            Transform stand = canvas.Find("CornerArea/AbilityStand");
+            foreach (string name in new[] { "PushButton", "KickButton", "WhistleButton" })
             {
-                board.Find("DelayLabel").gameObject, board.Find("DelayValue").gameObject,
-            });
-        }
-
-        static void BuildShiftPlate(Transform canvas)
-        {
-            RectTransform plate = UiStyleBuilder.Build(Hud, "ShiftPlate", canvas);
-            UiStyleBuilder.SetPivot((RectTransform)plate.Find("Money"), new Vector2(1f, 0.5f));
-            for (int i = 1; plate.Find("Goal" + i + "Mark") != null; i++) UiStyleBuilder.SetPivot((RectTransform)plate.Find("Goal" + i + "Mark"), Centre);
-            var pauseRow = (RectTransform)plate.Find("PauseRow");
-            UiStyleBuilder.MakeSimpleButton(pauseRow, pauseRow.Find("PauseLabel").GetComponent<TMP_Text>());
-            UiStyleBuilder.MakeBoard(plate, false, 0f);
-
-            var view = plate.gameObject.AddComponent<ShiftPlateView>();
-            UiStyleBuilder.Wire(view, plate,
-                "levelName", "LevelName", "shiftName", "ShiftName", "money", "Money",
-                "satisfactionValue", "SatisfactionValue", "satisfactionFill", "SatisfactionBar/Fill",
-                "safetyValue", "SafetyValue", "safetyFill", "SafetyBar/Fill",
-                "goalMarks", "Goal*Mark", "goalTexts", "Goal*Text", "goalValues", "Goal*Value");
-        }
-
-        static void BuildAbilityStand(Transform canvas)
-        {
-            RectTransform stand = UiStyleBuilder.Build(Hud, "AbilityStand", canvas);
-            // The frame shows a waiting kick and a ready whistle. Each skill needs both states, so each gets the part it lacks.
-            UiStyleBuilder.Build(Hud, "AbilityStand/SegWhistle/ReadyBand", stand.Find("SegKick"));
-            UiStyleBuilder.Build(Hud, "AbilityStand/SegKick/Cooldown", stand.Find("SegWhistle"));
-            // The stand rises from the floor on its legs: it comes from below and does not swing.
-            UiStyleBuilder.MakeBoard(stand, false, 0f, -60f, 0f);
-
+                Transform button = stand.Find(name);
+                UiStyleBuilder.Wire(button.gameObject.AddComponent<AbilityButton>(), button, "face", "Face", "ring", "Ring");
+            }
             var view = stand.gameObject.AddComponent<AbilityStandView>();
             UiStyleBuilder.Wire(view, stand,
-                "energyFill", "EnergyBar/Fill", "energyThreshold", "EnergyBar/Threshold", "energyValue", "EnergyValue",
-                "action", "SegContext/Action", "actionKeyPlate", "SegContext/ActionKey", "actionKey", "SegContext/ActionKey/Key",
-                "doorLabel", "SegContext/DoorLabel", "doorValue", "SegContext/DoorValue", "pushProgress", "SegContext/PushProgress",
-                "kickLabel", "SegKick/Label", "kickKeyPlate", "SegKick/Key", "kickCooldown", "SegKick/Cooldown", "kickReadyBand", "SegKick/ReadyBand",
-                "whistleLabel", "SegWhistle/Label", "whistleKeyPlate", "SegWhistle/Key", "whistleCooldown", "SegWhistle/Cooldown", "whistleReadyBand", "SegWhistle/ReadyBand");
+                "energyFill", "EnergyTrack/EnergyFill", "energyLost", "EnergyTrack/EnergyLost",
+                "push", "PushButton", "kick", "KickButton", "whistle", "WhistleButton", "pushKey", "PushButton/KeyPlate/Key",
+                "chip", "DoorChip", "chipText", "DoorChip/ChipText", "chipKey", "DoorChip/ChipKey",
+                "chipBar", "DoorChip/ChipBarTrack/ChipBar", "chipBarTrack", "DoorChip/ChipBarTrack");
+            stand.Find("DoorChip").gameObject.SetActive(false);
         }
 
-        static void BuildBanner(Transform canvas)
+        static void BuildBanner(RectTransform canvas)
         {
-            RectTransform banner = UiStyleBuilder.Build(Warning, "Pankart", canvas);
-            banner.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
-            var sign = banner.gameObject.AddComponent<BannerSign>();
-            UiStyleBuilder.Wire(sign, banner, "message", "Message");
+            var strip = (RectTransform)canvas.Find("Ticker");
+            var sign = strip.gameObject.AddComponent<BannerSign>();
+            UiStyleBuilder.Wire(sign, strip, "message", "Message");
+            strip.sizeDelta = new Vector2(strip.sizeDelta.x, 0f);
         }
 
-        /// <summary>The settings box of the main menu, hung where the pause board hangs.</summary>
-        static RectTransform BuildSettingsBox(Transform canvas, RectTransform pauseBoard)
+        static void BuildPause(RectTransform menu, RectTransform shiftBox)
         {
-            RectTransform box = UiStyleBuilder.Build("Screen_Settings", "SettingsBox", canvas);
-            box.anchorMin = box.anchorMax = pauseBoard.anchorMin;
-            // Same left edge and same top edge as the pause board.
-            float left = pauseBoard.anchoredPosition.x - pauseBoard.sizeDelta.x * pauseBoard.pivot.x;
-            box.anchoredPosition = new Vector2(left + box.sizeDelta.x * box.pivot.x, pauseBoard.anchoredPosition.y);
-            var pauseRod = (RectTransform)pauseBoard.Find("Rod1");
-            foreach (string rodName in new[] { "Rod1", "Rod2" })
+            var resume = menu.Find("Screen/BtnResume").GetComponent<Button>();
+            var settings = menu.Find("Screen/BtnSettings").GetComponent<Button>();
+            var leave = menu.Find("Screen/BtnMainMenu").GetComponent<Button>();
+            UiStyleBuilder.Navigate(resume, leave, settings, null, null);
+            UiStyleBuilder.Navigate(settings, resume, leave, null, null);
+            UiStyleBuilder.Navigate(leave, settings, resume, null, null);
+            UiStyleBuilder.SetRows(menu, resume.transform, settings.transform, leave.transform);
+
+            Transform screen = shiftBox.Find("Screen");
+            foreach (string name in new[] { "Goal1", "Goal2", "Goal3" }) Goal((RectTransform)screen.Find(name), true);
+            var view = shiftBox.gameObject.AddComponent<PauseBoardView>();
+            UiStyleBuilder.Wire(view, screen,
+                "levelName", "LevelName", "money", "Money", "status", "Status", "goals", "Goal*",
+                "satisfaction", "SatisfactionValue", "safety", "SafetyValue");
+        }
+
+        static void Goal(RectTransform row, bool withBar)
+        {
+            var goal = row.gameObject.AddComponent<GoalRow>();
+            UiStyleBuilder.Wire(goal, row, "met", "Met", "open", "Open", "label", "Label", "value", "Value");
+            if (withBar) UiStyleBuilder.Wire(goal, row, "barTrack", "BarTrack", "barFill", "BarTrack/BarFill");
+        }
+
+        static void BuildResult(RectTransform board)
+        {
+            Transform banner = board.Find("ResultBanner/Screen"), details = board.Find("DetailBox/Screen"), buttons = board.Find("ResultButtons");
+            var goalGroups = new List<Object>();
+            foreach (string name in new[] { "Goal1", "Goal2", "Goal3" })
             {
-                var rod = (RectTransform)box.Find(rodName);
-                rod.sizeDelta = new Vector2(rod.sizeDelta.x, pauseRod.sizeDelta.y);
-                rod.anchoredPosition = new Vector2(rod.anchoredPosition.x, pauseRod.anchoredPosition.y);
+                Goal((RectTransform)details.Find(name), false);
+                goalGroups.Add(details.Find(name).GetComponent<CanvasGroup>());
             }
-            UiStyleBuilder.MakeBoard(box, false, 0f, popScale: MenuSceneBuilder.SettingsPopScale);
-            return box;
-        }
-
-        /// <summary>
-        /// One board for a won level, a lost level and the break between shifts. The two button layouts of the
-        /// win and lose frames live in two groups; the view switches one of them on.
-        /// </summary>
-        static RectTransform BuildResultBoard(Transform canvas)
-        {
-            RectTransform board = UiStyleBuilder.Build(Win, "ResultBoard", canvas);
-            UiStyleBuilder.SetPivot((RectTransform)board.Find("Money"), new Vector2(1f, 0.5f));
-
-            RectTransform nextActions = UiStyleBuilder.Node("NextActions", board);
-            UiStyleBuilder.Stretch(nextActions);
-            foreach (string item in new[] { "BtnNext", "DivH3", "BtnRetry", "DivV2", "BtnMainMenu" }) board.Find(item).SetParent(nextActions, false);
-
-            RectTransform retryActions = UiStyleBuilder.Node("RetryActions", board);
-            UiStyleBuilder.Stretch(retryActions);
-            foreach (string item in new[] { "BtnRetry", "DivH3", "BtnMainMenu" }) UiStyleBuilder.Build(Lose, "ResultBoard/" + item, retryActions);
-            retryActions.gameObject.SetActive(false);
-
-            UiStyleBuilder.MakeBoard(board, false, 0f);
+            var earnings = details.Find("EarningsWindow/Earnings").gameObject.AddComponent<DigitRoll>();
             var view = board.gameObject.AddComponent<ResultBoardView>();
-            UiStyleBuilder.Wire(view, board,
-                "header", "Header", "result", "Header/Result", "level", "Header/Level", "day", "Header/Day",
-                "reason", "Reason", "goalStates", "Goal*State", "goalStateTexts", "Goal*State/State", "goalTexts", "Goal*Text", "goalValues", "Goal*Value",
-                "money", "Money", "statLabels", "Stat*Label", "statValues", "Stat*Value",
-                "nextActions", "NextActions", "retryActions", "RetryActions",
-                "nextButton", "NextActions/BtnNext", "mainButton", "RetryActions/BtnRetry",
-                "mainLabel", "RetryActions/BtnRetry/Label");
-            return board;
+            UiStyleBuilder.Wire(view, banner, "colourFill", "ColourFill", "words", "Words", "title", "Words/Title", "subline", "Words/Subline");
+            UiStyleBuilder.Wire(view, details, "goals", "Goal*");
+            UiStyleBuilder.SetReferences(view, "goalGroups", goalGroups.ToArray());
+            UiStyleBuilder.SetReference(view, "earnings", earnings);
+            UiStyleBuilder.Wire(view, buttons,
+                "buttons", ".", "primaryButton", "BtnPrimary", "primaryLabel", "BtnPrimary/Label",
+                "secondButton", "BtnSecond", "secondLabel", "BtnSecond/Label", "thirdButton", "BtnThird");
+
+            // Light letters are for the red board, dark ink for the green one.
+            TMP_Text title = banner.Find("Words/Title").GetComponent<TMP_Text>(), subline = banner.Find("Words/Subline").GetComponent<TMP_Text>();
+            TMP_FontAsset display = title.font, small = subline.font;
+            UiStyleBuilder.SetReference(view, "lightInk", display.material);
+            UiStyleBuilder.SetReference(view, "darkInk", FontAssetBuilder.Ink(display, title.fontSize));
+            UiStyleBuilder.SetReference(view, "lightSmallInk", small.material);
+            UiStyleBuilder.SetReference(view, "darkSmallInk", FontAssetBuilder.Ink(small, subline.fontSize));
+
+            // The first two buttons get their words from the result, not from a fixed key.
+            foreach (string name in new[] { "BtnPrimary", "BtnSecond" })
+                Object.DestroyImmediate(buttons.Find(name + "/Label").GetComponent<LocalizedText>(), true);
+
+            var primary = buttons.Find("BtnPrimary").GetComponent<Button>();
+            var second = buttons.Find("BtnSecond").GetComponent<Button>();
+            var third = buttons.Find("BtnThird").GetComponent<Button>();
+            UiStyleBuilder.Navigate(primary, third, second, null, second);
+            UiStyleBuilder.Navigate(second, primary, third, primary, null);
+            UiStyleBuilder.Navigate(third, second, primary, primary, null);
         }
     }
 }

@@ -1,6 +1,6 @@
 using System;
 using System.Collections;
-using TMPro;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -8,9 +8,9 @@ using UnityEngine.UI;
 namespace MetroKapisi.UI
 {
     /// <summary>
-    /// The in-game interface: decides which sign boards hang on screen (play, pause, settings, result),
-    /// passes the game state to them and reports button presses to the game.
-    /// Boards drop from the ceiling; nothing dims the scene behind them.
+    /// The in-game interface: decides what is on screen (play, pause, settings, result), passes the game state to
+    /// the views and reports button presses to the game. While playing only seven things stay on screen; the rest
+    /// appears when it happens. The scene behind the boards is never dimmed.
     /// </summary>
     public class GameHud : MonoBehaviour
     {
@@ -19,38 +19,42 @@ namespace MetroKapisi.UI
         [SerializeField] Canvas canvas;
         [SerializeField] WorldLabels worldLabels;
         [SerializeField] Crosshair crosshair;
+        [SerializeField] DoorWings doors;
+
+        [Header("While playing")]
+        [SerializeField] CanvasGroup[] playGroups;
+        [SerializeField] LcdBoard departureBoard;
+        [SerializeField] LcdBoard moneyBoard;
+        [SerializeField] LcdBoard abilityStand;
         [SerializeField] BannerSign banner;
+        [SerializeField] DepartureBoardView departure;
+        [SerializeField] ShiftView shift;
+        [SerializeField] AbilityStandView ability;
 
         [Header("Boards")]
-        [SerializeField] BoardDrop departureBoard;
-        [SerializeField] BoardDrop shiftPlate;
-        [SerializeField] BoardDrop abilityStand;
-        [SerializeField] BoardDrop pauseBoard;
-        [SerializeField] BoardDrop settingsBox;
+        [SerializeField] LcdBoard pauseMenu;
+        [SerializeField] LcdBoard shiftBox;
+        [SerializeField] PauseBoardView pause;
+        [SerializeField] LcdBoard settingsBox;
         [SerializeField] SettingsPanel settingsPanel;
-        [SerializeField] BoardDrop resultBoard;
-
-        [Header("Board contents")]
-        [SerializeField] DepartureBoardView departure;
-        [SerializeField] ShiftPlateView shift;
-        [SerializeField] AbilityStandView ability;
         [SerializeField] ResultBoardView result;
-        [SerializeField] TMP_Text pauseClock;
-        [SerializeField] TMP_Text pauseTrainCount;
 
         [Header("Buttons")]
-        [SerializeField] Button pauseRowButton;
         [SerializeField] Button resumeButton;
         [SerializeField] Button settingsButton;
+        [SerializeField] Button leaveButton;
         [SerializeField] Button backButton;
-        [SerializeField] Button nextButton;
-        [SerializeField] Button mainButton;
-        [SerializeField] Button[] retryButtons;
-        [SerializeField] Button[] mainMenuButtons;
-        [Tooltip("Seconds the Main menu button waits, so its punch and click sound can finish.")]
-        [SerializeField] float leaveDelay = 0.25f;
+        [SerializeField] Button primaryButton;
+        [SerializeField] Button secondButton;
+        [SerializeField] Button thirdButton;
+        [Tooltip("Seconds the Main menu button waits, so the doors can close.")]
+        [SerializeField] float leaveDelay = 0.4f;
 
-        bool settingsOpen, leaving;
+        bool settingsOpen, leaving, opened;
+        Istatistik announced;
+        int announcedShift = -1;
+        TrenDurum trainState;
+        Sequence transition;
 
         public event Action PauseRequested, ResumeRequested, RetryRequested, NextRequested, MainMenuRequested;
 
@@ -68,14 +72,21 @@ namespace MetroKapisi.UI
         void Awake()
         {
             crosshair.gameObject.SetActive(false);
-            pauseRowButton.onClick.AddListener(() => { if (Current == View.Play) Raise(PauseRequested); else if (Current == View.Pause || Current == View.Settings) Raise(ResumeRequested); });
+            SetPlayGroups(false);
             resumeButton.onClick.AddListener(() => Raise(ResumeRequested));
             settingsButton.onClick.AddListener(() => settingsOpen = true);
             backButton.onClick.AddListener(() => settingsOpen = false);
-            nextButton.onClick.AddListener(() => Raise(NextRequested));
-            mainButton.onClick.AddListener(() => Raise(result.MainContinues ? NextRequested : RetryRequested));
-            foreach (Button button in retryButtons) button.onClick.AddListener(() => Raise(RetryRequested));
-            foreach (Button button in mainMenuButtons) button.onClick.AddListener(() => { if (!leaving) StartCoroutine(Leave()); });
+            leaveButton.onClick.AddListener(ToMainMenu);
+            primaryButton.onClick.AddListener(() => Do(result.Primary));
+            secondButton.onClick.AddListener(() => Do(result.Second));
+            thirdButton.onClick.AddListener(ToMainMenu);
+        }
+
+        void Do(ResultAction action)
+        {
+            if (action == ResultAction.Next) Raise(NextRequested);
+            else if (action == ResultAction.Retry) Raise(RetryRequested);
+            else ToMainMenu();
         }
 
         void Raise(Action request)
@@ -83,9 +94,12 @@ namespace MetroKapisi.UI
             if (!leaving && request != null) request();
         }
 
+        void ToMainMenu() { if (!leaving) StartCoroutine(Leave()); }
+
         IEnumerator Leave()
         {
             leaving = true;
+            doors.Close();
             yield return new WaitForSecondsRealtime(leaveDelay);
             if (MainMenuRequested != null) MainMenuRequested();
         }
@@ -93,18 +107,11 @@ namespace MetroKapisi.UI
         /// <summary>Esc: closes the in-game settings and returns true; false when there was nothing to close.</summary>
         public bool Back()
         {
+            if (Current == View.Pause) resumeButton.GetComponent<LcdButton>().Play();
             if (Current != View.Settings) return false;
-            // Escape first closes the open quality list, then the box.
-            if (settingsPanel.ConsumeEscape()) return true;
+            backButton.GetComponent<LcdButton>().Play();
             settingsOpen = false;
             return true;
-        }
-
-        /// <summary>The pause row answers the Esc key the same way it answers a click.</summary>
-        public void PunchPauseRow()
-        {
-            var punch = pauseRowButton.GetComponent<ButtonPunch>();
-            if (punch != null) punch.Play();
         }
 
         public void OnEvent(SimOlay e)
@@ -130,8 +137,8 @@ namespace MetroKapisi.UI
                     if (e.sayi >= 2) MaxCombo = Mathf.Max(MaxCombo, e.sayi);
                     crosshair.Hit(true);
                     break;
-                case OlayTuru.Itis: crosshair.Hit(true); break;
-                case OlayTuru.BosItis: crosshair.Hit(false); break;
+                case OlayTuru.Itis: crosshair.Hit(true); ability.Push.Press(); break;
+                case OlayTuru.BosItis: crosshair.Hit(false); ability.Push.Press(); break;
             }
         }
 
@@ -142,6 +149,8 @@ namespace MetroKapisi.UI
         public void Refresh(Simulasyon sim, Camera view, YolcuGorunumleri passengers, int localPlayer, bool paused)
         {
             if (canvas.enabled == Hidden) canvas.enabled = !Hidden;
+            // The scene was entered through closing doors; they open on the platform.
+            if (!opened) { opened = true; doors.Open(); }
             OyunModu mode = sim.G.mod;
             if (!paused) settingsOpen = false;
             View wanted = mode == OyunModu.Menu ? View.None
@@ -154,11 +163,39 @@ namespace MetroKapisi.UI
             {
                 departure.Refresh(sim, localPlayer);
                 ability.Refresh(sim, localPlayer);
+                string reached = shift.Refresh(sim);
+                Announce(sim);
+                if (reached != null) banner.Show(Loc.F("hud.goalDone", reached), "kusursuz");
                 worldLabels.Refresh(sim, view, passengers, canvas.scaleFactor);
             }
-            if (Current == View.Play || Current == View.Pause || Current == View.Settings) shift.Refresh(sim);
-            if (Current == View.Pause) ShowTrainCount(sim);
+            if (Current == View.Pause) pause.Refresh(sim);
             KeepSelection();
+        }
+
+        /// <summary>The lines the HUD writes itself: a new shift and an arriving train.</summary>
+        void Announce(Simulasyon sim)
+        {
+            OyunDurumu state = sim.G;
+            if (!ReferenceEquals(announced, state.ist) || announcedShift != state.vardiya)
+            {
+                announced = state.ist;
+                announcedShift = state.vardiya;
+                banner.Show(Loc.F("hud.shiftStart", Loc.T(sim.Sv.ad), Loc.T(sim.Vd.ad)), "");
+            }
+            TrenDurum now = sim.tren.durum;
+            if (now == TrenDurum.Geliyor && trainState != TrenDurum.Geliyor)
+                banner.Show(Loc.F("hud.trainArriving", Mathf.Min(state.trenSayaci + 1, sim.Vd.trenSayisi), sim.Vd.trenSayisi), "");
+            trainState = now;
+        }
+
+        void SetPlayGroups(bool visible)
+        {
+            foreach (CanvasGroup item in playGroups)
+            {
+                item.alpha = visible ? 1f : 0f;
+                item.interactable = false;
+                item.blocksRaycasts = false;
+            }
         }
 
         void Switch(View wanted, Simulasyon sim)
@@ -166,34 +203,60 @@ namespace MetroKapisi.UI
             View from = Current;
             Current = wanted;
             bool play = wanted == View.Play;
-            // A board that takes the place of another one waits until the old one has gone up.
-            float swap = from == View.None ? 0f : 0.12f;
-            Set(departureBoard, play, swap);
-            Set(shiftPlate, play || wanted == View.Pause || wanted == View.Settings, 0.06f);
-            Set(abilityStand, play, 0.12f);
-            Set(pauseBoard, wanted == View.Pause, swap);
-            if (wanted == View.Settings) settingsPanel.Refresh();
-            Set(settingsBox, wanted == View.Settings, swap);
-            Set(resultBoard, wanted == View.Result, swap);
+            bool paused = from == View.Pause || from == View.Settings;
+            if (transition != null && transition.IsActive()) transition.Kill();
 
             crosshair.gameObject.SetActive(play);
-            if (!play) { banner.Clear(); worldLabels.Clear(); }
-            if (wanted == View.Pause)
+            if (from == View.Result)
             {
-                pauseClock.text = UiFormat.Clock(sim.G.saat);
-                ShowTrainCount(sim);
+                result.Hide();
+                doors.Snap(true);
+                doors.Open();
             }
-            if (wanted == View.Result) result.Show(sim);
+
+            if (play)
+            {
+                SetPlayGroups(true);
+                float after = paused ? 0.12f : 0f;   // the pause boards go dark first
+                departureBoard.Show(after);
+                moneyBoard.Show(after);
+                abilityStand.Show(after + 0.12f);
+            }
+            else if (wanted == View.Result)
+            {
+                // The shift is over: the doors close over the HUD and open on the result.
+                doors.Close();
+                transition = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
+                transition.AppendInterval(DoorWings.CloseTime);
+                transition.AppendCallback(HidePlay);
+                transition.AppendInterval(0.1f);
+                transition.AppendCallback(() => doors.Open());
+                result.Show(sim, DoorWings.CloseTime + 0.1f);
+            }
+            else HidePlay();
+
+            Set(pauseMenu, wanted == View.Pause, from == View.Settings ? 0.12f : 0f);
+            Set(shiftBox, wanted == View.Pause, (from == View.Settings ? 0.12f : 0f) + 0.08f);
+            if (wanted == View.Pause) pause.Refresh(sim);
+            if (wanted == View.Settings) settingsPanel.Refresh();
+            Set(settingsBox, wanted == View.Settings, 0.06f);
+
             Select(wanted == View.Pause ? (from == View.Settings ? settingsButton : resumeButton) : wanted == View.Settings ? settingsPanel.First : null);
         }
 
-        // Written every frame while paused, so it follows a change of language.
-        void ShowTrainCount(Simulasyon sim)
+        void HidePlay()
         {
-            pauseTrainCount.text = Loc.F("train.count", Mathf.Min(sim.G.trenSayaci + 1, sim.Vd.trenSayisi), sim.Vd.trenSayisi);
+            departureBoard.Snap(false);
+            moneyBoard.Snap(false);
+            abilityStand.Snap(false);
+            banner.Clear();
+            departure.Clear();
+            shift.HideWarning();
+            worldLabels.Clear();
+            SetPlayGroups(false);
         }
 
-        static void Set(BoardDrop board, bool open, float delay)
+        static void Set(LcdBoard board, bool open, float delay)
         {
             if (open && !board.IsOpen) board.Show(delay);
             else if (!open && board.IsOpen) board.Hide();
@@ -208,7 +271,7 @@ namespace MetroKapisi.UI
         void KeepSelection()
         {
             EventSystem events = EventSystem.current;
-            if (events == null) return;
+            if (events == null || leaving) return;
             if (Current == View.Result)
             {
                 if (result.IsRevealing) { if (events.currentSelectedGameObject != null) events.SetSelectedGameObject(null); }

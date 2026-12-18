@@ -1,6 +1,6 @@
 namespace MetroKapisi.UI
 {
-    /// <summary>Texts of a level goal, shared by the shift plate and the result board.</summary>
+    /// <summary>Texts of a level goal, shared by the pause and result boards.</summary>
     public static class GoalText
     {
         /// <summary>What the goal asks for: "Board 35 passengers".</summary>
@@ -17,11 +17,11 @@ namespace MetroKapisi.UI
             }
         }
 
-        /// <summary>Where the player stands: "21/35", or the worst delay so far ("4,2") for the delay goal.</summary>
+        /// <summary>Where the player stands: "21/35", or the worst delay so far ("4,2 sn") for the delay goal.</summary>
         public static string Value(Simulasyon sim, Hedef goal)
         {
             float progress = sim.HedefIlerleme(goal);
-            if (goal.tur == HedefTuru.AzamiGecikme) return UiFormat.Decimal(progress);
+            if (goal.tur == HedefTuru.AzamiGecikme) return UiFormat.Seconds(progress);
             return progress.ToString("0") + "/" + goal.deger.ToString("0");
         }
     }

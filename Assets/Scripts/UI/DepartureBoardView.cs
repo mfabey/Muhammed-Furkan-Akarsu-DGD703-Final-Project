@@ -6,134 +6,110 @@ using UnityEngine.UI;
 namespace MetroKapisi.UI
 {
     /// <summary>
-    /// The departure light box of the HUD: time to departure, clock, train count, delay and combo.
-    /// Juice: TimerPulse (last 3 seconds), DelayBarSlide (red bar grows from the left), ComboPunch.
+    /// The departure box at the top of the HUD: what the train is doing, the seconds left and the car filling up in
+    /// nine segments. Three things join it only when they happen: the door-closing lamp (last three seconds), the
+    /// red delay strip and the combo circle.
     /// </summary>
     public class DepartureBoardView : MonoBehaviour
     {
-        [Header("Top row")]
+        [Header("Box")]
         [SerializeField] TMP_Text departLabel;
         [SerializeField] TMP_Text timer;
-        [SerializeField] TMP_Text timerUnit;
-        [SerializeField] TMP_Text clock;
-        [SerializeField] TMP_Text trainCount;
-        [SerializeField] Image countdownBand;
-        [SerializeField] float bandWidth = 740f;
-        [SerializeField] float bandMinWidth = 40f;
+        [SerializeField] Image[] segments;
+        [SerializeField] TMP_Text boarded;
         [SerializeField] float warningSeconds = 3f;
 
-        [Header("Delay")]
-        [SerializeField] GameObject[] quietDelayRow;
-        [SerializeField] TMP_Text quietDelayValue;
-        [SerializeField] RectTransform delayBar;
-        [SerializeField] TMP_Text delayBarLabel;
-        [SerializeField] TMP_Text delayBarValue;
-
-        [Header("Combo")]
-        [SerializeField] RectTransform comboBlock;
+        [Header("Only when it happens")]
+        [SerializeField] GameObject doorLamp;
+        [SerializeField] GameObject delayStrip;
+        [SerializeField] TMP_Text delayText;
+        [SerializeField] RectTransform combo;
         [SerializeField] TMP_Text comboValue;
 
-        const float LabelGap = 20f;
-        // Space between the red bar's label and its number; the label's length depends on the language.
-        const float BarValueGap = 20f;
-        float labelSize, labelWidth, barFullWidth;
-        string labelText, timerText;
-        int lastWhole = -1, lastCombo;
-        bool barShown, warning;
+        string timerText, delayShown;
+        int shownCombo;
+        Sequence comboSequence;
 
-        /// <summary>How many times the timer pulsed and the delay bar slid in. The flow test reads them.</summary>
-        public int PulseCount { get; private set; }
-        public int DelaySlideCount { get; private set; }
-        public int ComboPunchCount { get; private set; }
+        /// <summary>How often the lamp, the delay strip and the combo circle came on. The flow test reads them.</summary>
+        public int LampCount { get; private set; }
+        public int DelayCount { get; private set; }
+        public int ComboCount { get; private set; }
 
-        void Awake()
+        void Awake() { Clear(); }
+
+        /// <summary>Takes the event elements off the screen at once.</summary>
+        public void Clear()
         {
-            labelSize = departLabel.fontSize;
-            labelWidth = departLabel.rectTransform.sizeDelta.x;
-            barFullWidth = delayBar.sizeDelta.x;
-            delayBar.gameObject.SetActive(false);
-            comboBlock.gameObject.SetActive(false);
+            if (comboSequence != null && comboSequence.IsActive()) comboSequence.Kill();
+            combo.gameObject.SetActive(false);
+            doorLamp.SetActive(false);
+            delayStrip.SetActive(false);
+        }
+
+        /// <summary>The label of the train's state, the seconds the board shows and whether they are running down.</summary>
+        static string State(Simulasyon sim, out float remaining, out bool counting)
+        {
+            Tren train = sim.tren;
+            remaining = Mathf.Max(0.01f, sim.Sv.bekleme);
+            counting = false;
+            switch (train.durum)
+            {
+                case TrenDurum.Uzakta: remaining = Mathf.Max(0f, train.t); return "train.next";
+                case TrenDurum.Geliyor: return "train.arriving";
+                case TrenDurum.Indirme: return "train.unloading";
+                case TrenDurum.Bindirme: remaining = Mathf.Max(0f, train.kalkisSayaci); counting = true; return "train.departsIn";
+                case TrenDurum.Kapaniyor: remaining = Mathf.Max(0f, train.kalkisSayaci); return "train.closing";
+                case TrenDurum.Kalkiyor: remaining = 0f; return "train.departing";
+                default: remaining = 0f; return "train.next";
+            }
+        }
+
+        /// <summary>The same in one phrase, for the pause board: "Departs in 7.6 s", "Doors closing".</summary>
+        public static string StatusPhrase(Simulasyon sim)
+        {
+            float remaining;
+            bool counting;
+            string key = State(sim, out remaining, out counting);
+            return counting ? Loc.T(key) + " " + UiFormat.Seconds(remaining) : Loc.T(key);
         }
 
         public void Refresh(Simulasyon sim, int localPlayer)
         {
-            OyunDurumu state = sim.G;
-            Tren train = sim.tren;
-            float total = Mathf.Max(0.01f, sim.Sv.bekleme);
-            float remaining = total, ratio = 1f;
-            string label;
-            bool counting = false, late = false;
-            switch (train.durum)
+            float remaining;
+            bool counting;
+            string label = Loc.T(State(sim, out remaining, out counting));
+            if (departLabel.text != label) departLabel.text = label;
+
+            // Last seconds: red digits and the blinking lamp of a door that is about to close.
+            bool warning = sim.tren.durum == TrenDurum.Kapaniyor || (counting && remaining <= warningSeconds);
+            timer.color = warning ? UiPalette.Red : UiPalette.White;
+            string shown = UiFormat.Decimal(remaining) + (warning ? "<size=40>" : "<size=40><color=#B9BCC2>") + Loc.T("unit.seconds");
+            if (shown != timerText) { timerText = shown; timer.text = shown; }
+            if (doorLamp.activeSelf != warning)
             {
-                case TrenDurum.Uzakta:
-                    label = Loc.T("train.next");
-                    remaining = Mathf.Max(0f, train.t);
-                    ratio = remaining / Mathf.Max(sim.A.trenArasi, sim.A.ilkTrenBekleme);
-                    break;
-                case TrenDurum.Geliyor: label = Loc.T("train.arriving"); break;
-                case TrenDurum.Indirme: label = Loc.T("train.unloading"); break;
-                case TrenDurum.Bindirme:
-                    label = Loc.T("train.departsIn");
-                    remaining = Mathf.Max(0f, train.kalkisSayaci);
-                    ratio = remaining / total;
-                    counting = true;
-                    break;
-                case TrenDurum.Kapaniyor:
-                    label = Loc.T("train.closing");
-                    remaining = Mathf.Max(0f, train.kalkisSayaci);
-                    ratio = remaining / total;
-                    late = true;
-                    break;
-                case TrenDurum.Kalkiyor: label = Loc.T("train.departing"); remaining = 0f; ratio = 0f; break;
-                default: label = Loc.T("train.next"); remaining = 0f; ratio = 0f; break;
+                doorLamp.SetActive(warning);
+                if (warning) LampCount++;
             }
 
-            // Last seconds: red, and the big number jumps on every full second (TimerPulse).
-            warning = late || (counting && remaining <= warningSeconds);
-            Color tone = warning ? UiPalette.Red : UiPalette.White;
-            timer.color = tone;
-            timerUnit.color = tone;
-            countdownBand.color = warning ? UiPalette.Red : UiPalette.Green;
-            int whole = Mathf.CeilToInt(remaining);
-            if (counting && remaining <= warningSeconds && remaining > 0f && whole != lastWhole && lastWhole >= 0) Pulse();
-            lastWhole = counting ? whole : -1;
-
-            string shown = UiFormat.Decimal(remaining);
-            bool refit = false;
-            if (shown != timerText) { refit = timerText == null || shown.Length != timerText.Length; timerText = shown; timer.text = shown; }
-            if (label != labelText) { labelText = label; departLabel.text = label; refit = true; }
-            if (refit) FitLabel();
-
-            var band = countdownBand.rectTransform;
-            countdownBand.enabled = ratio > 0f;   // at zero only the arrow tip would be left behind
-            band.sizeDelta = new Vector2(Mathf.Max(bandMinWidth, bandWidth * Mathf.Clamp01(ratio)), band.sizeDelta.y);
-
-            clock.text = UiFormat.Clock(state.saat);
-            trainCount.text = Loc.F("train.count", Mathf.Min(state.trenSayaci + 1, sim.Vd.trenSayisi), sim.Vd.trenSayisi);
-
+            RefreshSegments(sim);
             RefreshDelay(sim);
             OyuncuDurumu player = sim.oyuncular[localPlayer];
             RefreshCombo(player.komboT > 0f ? player.kombo : 0);
         }
 
-        /// <summary>The label must not run into the big number: it shrinks when the number gets longer.</summary>
-        void FitLabel()
+        /// <summary>Nine segments stand for the boarding goal of the level.</summary>
+        void RefreshSegments(Simulasyon sim)
         {
-            var timerRect = timer.rectTransform;
-            float timerLeft = timerRect.anchoredPosition.x - timerRect.pivot.x * timerRect.sizeDelta.x + timerRect.sizeDelta.x - timer.GetPreferredValues(timer.text).x;
-            float room = Mathf.Max(labelWidth, timerLeft - LabelGap - departLabel.rectTransform.anchoredPosition.x);
-            departLabel.fontSize = labelSize;
-            float width = departLabel.GetPreferredValues(departLabel.text).x;
-            if (width > room) departLabel.fontSize = Mathf.Max(20f, labelSize * room / width);
-        }
-
-        void Pulse()
-        {
-            PulseCount++;
-            var rect = timer.rectTransform;
-            rect.DOKill();
-            rect.localScale = Vector3.one;
-            rect.DOScale(1.12f, 0.125f).SetLoops(2, LoopType.Yoyo).SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
+            int count = sim.G.ist.binen, target = 0;
+            foreach (Hedef goal in sim.Sv.hedefler)
+                if (goal.tur == HedefTuru.Binen) target = Mathf.RoundToInt(goal.deger);
+            int lit = target > 0 ? Mathf.Clamp(count * segments.Length / target, 0, segments.Length) : 0;
+            for (int i = 0; i < segments.Length; i++)
+            {
+                segments[i].enabled = target > 0;
+                segments[i].color = i < lit ? UiPalette.Green : UiPalette.Unlit;
+            }
+            boarded.text = target > 0 ? count + "/" + target : count.ToString();
         }
 
         void RefreshDelay(Simulasyon sim)
@@ -142,58 +118,43 @@ namespace MetroKapisi.UI
             bool late = delay > 0.05f;
             bool crowded = !late && sim.G.kalabalikT > 0.5f;
             bool show = late || crowded;
-            if (show != barShown)
+            if (delayStrip.activeSelf != show)
             {
-                barShown = show;
-                delayBar.gameObject.SetActive(show);
-                foreach (GameObject item in quietDelayRow) item.SetActive(!show);
-                if (show)
-                {
-                    DelaySlideCount++;
-                    // DelayBarSlide: the red bar grows from the left edge.
-                    delayBar.DOKill();
-                    delayBar.DOSizeDelta(new Vector2(barFullWidth, delayBar.sizeDelta.y), 0.2f).From(new Vector2(0f, delayBar.sizeDelta.y))
-                        .SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
-                }
+                delayStrip.SetActive(show);
+                if (show) DelayCount++;
             }
-            if (!show) { quietDelayValue.text = UiFormat.Seconds(Mathf.Max(0f, delay)); return; }
-
-            if (late)
-            {
-                SetBar(Loc.T("hud.delay"), "+" + UiFormat.Seconds(delay));
-            }
-            else
-            {
-                // The platform is over its capacity; this is the time left before the level is lost.
-                float left = Mathf.Max(0f, sim.A.kalabalikBasarisizlik - sim.G.kalabalikT);
-                SetBar(Loc.T("hud.crowded"), UiFormat.Seconds(left));
-            }
+            if (!show) return;
+            // A platform over its capacity counts down to losing the level.
+            string line = late
+                ? Loc.T("hud.delay") + "  +" + UiFormat.Seconds(delay)
+                : Loc.T("hud.crowded") + "  " + UiFormat.Seconds(Mathf.Max(0f, sim.A.kalabalikBasarisizlik - sim.G.kalabalikT));
+            if (line != delayShown) { delayShown = line; delayText.text = line; }
         }
 
-        void SetBar(string label, string value)
+        /// <summary>A new combo step holds for two frames at 130%, settles, and leaves after two seconds.</summary>
+        void RefreshCombo(int value)
         {
-            bool sameLayout = delayBarLabel.text == label && delayBarValue.text.Length == value.Length;
-            delayBarValue.text = value;
-            if (sameLayout) return;
-            delayBarLabel.text = label;
-            float x = delayBarLabel.rectTransform.anchoredPosition.x + delayBarLabel.GetPreferredValues(label).x + BarValueGap;
-            delayBarValue.rectTransform.anchoredPosition = new Vector2(x, delayBarValue.rectTransform.anchoredPosition.y);
-        }
-
-        void RefreshCombo(int combo)
-        {
-            // The red bar uses the same row, so the combo block waits while it is shown.
-            bool show = combo >= 2 && !barShown;
-            if (comboBlock.gameObject.activeSelf != show) comboBlock.gameObject.SetActive(show);
-            if (show) comboValue.text = UiFormat.Combo(combo);
-            if (show && combo > lastCombo)
+            if (value < 2)
             {
-                ComboPunchCount++;
-                comboBlock.DOKill();
-                comboBlock.localScale = Vector3.one;
-                comboBlock.DOPunchScale(Vector3.one * 0.25f, 0.25f, 8, 0.5f).SetUpdate(true).SetLink(gameObject);
+                shownCombo = 0;
+                return;
             }
-            lastCombo = combo;
+            if (value == shownCombo) return;
+            shownCombo = value;
+            ComboCount++;
+            comboValue.text = UiFormat.Combo(value);
+            if (comboSequence != null && comboSequence.IsActive()) comboSequence.Kill();
+            combo.gameObject.SetActive(true);
+            combo.localScale = Vector3.one * (Motion.Reduced ? 1f : 1.3f);
+            comboSequence = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
+            if (!Motion.Reduced)
+            {
+                comboSequence.AppendInterval(0.033f);
+                comboSequence.Append(combo.DOScale(1f, 0.11f).SetEase(Ease.OutQuint));
+            }
+            comboSequence.AppendInterval(2f);
+            if (!Motion.Reduced) comboSequence.Append(combo.DOScale(0f, 0.08f).SetEase(Ease.InQuint));
+            comboSequence.AppendCallback(() => combo.gameObject.SetActive(false));
         }
     }
 }

@@ -1,3 +1,4 @@
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,44 +6,39 @@ using UnityEngine.UI;
 namespace MetroKapisi.UI
 {
     /// <summary>
-    /// The standing board at the bottom of the HUD: energy, what the nearest door asks for, kick and whistle.
-    /// A skill that is not ready is dimmed and shows the seconds left; a ready one has a green band under it.
+    /// The bottom left of the HUD: the energy bar and the three door buttons. Above them a small chip appears only
+    /// when the nearest door asks for something: a stuck bag to free, or a squeezed passenger being pushed in.
     /// </summary>
     public class AbilityStandView : MonoBehaviour
     {
         [Header("Energy")]
-        [SerializeField] Image energyFill;
-        [SerializeField] RectTransform energyThreshold;
-        [SerializeField] TMP_Text energyValue;
-        [SerializeField] float energyBarWidth = 410f;
+        [SerializeField] RectTransform energyFill;
+        [Tooltip("White part behind the green one: what was just spent.")]
+        [SerializeField] RectTransform energyLost;
+        [SerializeField] float energyWidth = 488f;
 
-        [Header("Door prompt")]
-        [SerializeField] TMP_Text action;
-        [SerializeField] Image actionKeyPlate;
-        [SerializeField] TMP_Text actionKey;
-        [SerializeField] TMP_Text doorLabel;
-        [SerializeField] TMP_Text doorValue;
-        [SerializeField] RectTransform pushProgress;
-        [SerializeField] float pushWidth = 300f;
+        [Header("Buttons")]
+        [SerializeField] AbilityButton push;
+        [SerializeField] AbilityButton kick;
+        [SerializeField] AbilityButton whistle;
+        [SerializeField] TMP_Text pushKey;
 
-        [Header("Kick")]
-        [SerializeField] TMP_Text kickLabel;
-        [SerializeField] Image kickKeyPlate;
-        [SerializeField] TMP_Text kickCooldown;
-        [SerializeField] GameObject kickReadyBand;
+        [Header("Door chip")]
+        [SerializeField] GameObject chip;
+        [SerializeField] TMP_Text chipText;
+        [SerializeField] GameObject chipKey;
+        [SerializeField] RectTransform chipBar;
+        [SerializeField] GameObject chipBarTrack;
+        [SerializeField] float chipBarWidth = 268f;
 
-        [Header("Whistle")]
-        [SerializeField] TMP_Text whistleLabel;
-        [SerializeField] Image whistleKeyPlate;
-        [SerializeField] TMP_Text whistleCooldown;
-        [SerializeField] GameObject whistleReadyBand;
+        float shownEnergy = -1f;
+        string keyShown, chipShown;
+        Tween lost;
 
-        [SerializeField] float dimAlpha = 0.3f;
-
-        // Spacing of the prompt row. Fixed, because the words change with the language.
-        const float ActionGap = 28f, KeyPadding = 24f, DoorGap = 20f;
-
-        string shownAction, shownKey, shownDoor;
+        public AbilityButton Push { get { return push; } }
+        public AbilityButton Kick { get { return kick; } }
+        public AbilityButton Whistle { get { return whistle; } }
+        public bool IsChipShown { get { return chip.activeSelf; } }
 
         public void Refresh(Simulasyon sim, int localPlayer)
         {
@@ -50,81 +46,51 @@ namespace MetroKapisi.UI
             DengeAyarlari balance = sim.A;
 
             float energy = Mathf.Clamp01(player.dayaniklilik / balance.dayaniklilik);
-            bool canPush = player.dayaniklilik >= balance.itisDayaniklilik;
-            bool canKick = energy >= balance.tekmeDayaniklilikOran;
-            energyFill.rectTransform.sizeDelta = new Vector2(energyBarWidth * energy, energyFill.rectTransform.sizeDelta.y);
-            energyFill.color = canPush ? UiPalette.Green : UiPalette.Red;
-            energyThreshold.anchoredPosition = new Vector2(energyBarWidth * balance.tekmeDayaniklilikOran - energyThreshold.sizeDelta.x * 0.5f, energyThreshold.anchoredPosition.y);
-            energyValue.text = UiFormat.Percent(energy);
+            RefreshEnergy(energy);
+            push.SetState(0f, 1f, player.dayaniklilik >= balance.itisDayaniklilik);
+            kick.SetState(player.tekmeBekleme, balance.tekmeBekleme, energy >= balance.tekmeDayaniklilikOran);
+            whistle.SetState(player.dudukBekleme, balance.dudukBekleme, true);
 
-            RefreshPrompt(sim, player);
-            SetSkill(kickLabel, kickKeyPlate, kickCooldown, kickReadyBand, player.tekmeBekleme, canKick);
-            SetSkill(whistleLabel, whistleKeyPlate, whistleCooldown, whistleReadyBand, player.dudukBekleme, true);
+            string key = Loc.T("action.push") + "  " + Loc.T("key.space");
+            if (key != keyShown)
+            {
+                keyShown = key;
+                pushKey.text = key;
+                var plate = (RectTransform)pushKey.transform.parent;
+                plate.sizeDelta = new Vector2(pushKey.GetPreferredValues(key).x + 20f, plate.sizeDelta.y);
+            }
+            RefreshChip(sim, player);
         }
 
-        void RefreshPrompt(Simulasyon sim, OyuncuDurumu player)
+        /// <summary>Green drops at once; the spent part stays white and melts away.</summary>
+        void RefreshEnergy(float energy)
+        {
+            float width = energyWidth * energy, height = energyFill.sizeDelta.y;
+            energyFill.sizeDelta = new Vector2(width, height);
+            if (shownEnergy >= 0f && energy < shownEnergy - 0.01f)
+            {
+                if (lost != null && lost.IsActive()) lost.Kill();
+                energyLost.sizeDelta = new Vector2(energyWidth * shownEnergy, height);
+                lost = energyLost.DOSizeDelta(new Vector2(width, height), 0.3f).SetEase(Ease.OutSine).SetUpdate(true).SetLink(gameObject);
+            }
+            else if (lost == null || !lost.IsActive()) energyLost.sizeDelta = new Vector2(width, height);
+            shownEnergy = energy;
+        }
+
+        void RefreshChip(Simulasyon sim, OyuncuDurumu player)
         {
             Kapi door = sim.EnYakinKapi(player);
-            string word = Loc.T("action.push"), key = Loc.T("key.space");
-            bool live = false;
-            float push = 0f;
-            if (door != null)
-            {
-                if (door.esya) { word = Loc.T("action.rescue"); key = "E"; live = true; }
-                else if (door.sikisan != null) { live = true; push = door.sikisan.itilme; }
-                else if (door.kuyruk.Count > 0 && player.tekmeBekleme <= 0f && sim.tren.durum != TrenDurum.Indirme) { word = Loc.T("action.kick"); key = "C"; live = true; }
-            }
+            bool rescue = door != null && door.esya;
+            bool stuck = door != null && !rescue && door.sikisan != null;
+            bool show = rescue || stuck;
+            if (chip.activeSelf != show) chip.SetActive(show);
+            if (!show) return;
 
-            if (word != shownAction || key != shownKey)
-            {
-                shownAction = word; shownKey = key;
-                action.text = word;
-                actionKey.text = key;
-                var plate = actionKeyPlate.rectTransform;
-                plate.anchoredPosition = new Vector2(action.rectTransform.anchoredPosition.x + action.GetPreferredValues(word).x + ActionGap, plate.anchoredPosition.y);
-                plate.sizeDelta = new Vector2(actionKey.GetPreferredValues(key).x + KeyPadding, plate.sizeDelta.y);
-            }
-            SetAlpha(action, live ? 1f : dimAlpha);
-            SetAlpha(actionKeyPlate, live ? 1f : dimAlpha);
-
-            bool hasDoor = door != null;
-            if (doorLabel.gameObject.activeSelf != hasDoor)
-            {
-                doorLabel.gameObject.SetActive(hasDoor);
-                doorValue.gameObject.SetActive(hasDoor);
-            }
-            if (hasDoor)
-            {
-                string label = Loc.F("hud.door", door.i + 1);
-                if (label != shownDoor)
-                {
-                    shownDoor = label;
-                    doorLabel.text = label;
-                    doorValue.rectTransform.anchoredPosition = new Vector2(doorLabel.rectTransform.anchoredPosition.x + doorLabel.GetPreferredValues(label).x + DoorGap, doorValue.rectTransform.anchoredPosition.y);
-                }
-                doorValue.text = door.dolu + "/" + door.kapasite;
-                doorValue.color = door.Tasan > 0 ? UiPalette.Red : UiPalette.White;
-            }
-            pushProgress.sizeDelta = new Vector2(pushWidth * Mathf.Clamp01(push), pushProgress.sizeDelta.y);
-        }
-
-        void SetSkill(TMP_Text label, Image keyPlate, TMP_Text cooldown, GameObject readyBand, float wait, bool enoughEnergy)
-        {
-            bool cooling = wait > 0f;
-            bool ready = !cooling && enoughEnergy;
-            SetAlpha(label, ready ? 1f : dimAlpha);
-            SetAlpha(keyPlate, ready ? 1f : dimAlpha);
-            if (cooldown.gameObject.activeSelf != cooling) cooldown.gameObject.SetActive(cooling);
-            if (cooling) cooldown.text = Mathf.CeilToInt(wait).ToString();
-            if (readyBand.activeSelf != ready) readyBand.SetActive(ready);
-        }
-
-        static void SetAlpha(Graphic graphic, float alpha)
-        {
-            Color color = graphic.color;
-            if (Mathf.Approximately(color.a, alpha)) return;
-            color.a = alpha;
-            graphic.color = color;
+            string line = rescue ? Loc.T("action.rescue") : Loc.F("hud.door", door.i + 1) + "  " + door.dolu + "/" + door.kapasite;
+            if (line != chipShown) { chipShown = line; chipText.text = line; }
+            chipKey.SetActive(rescue);
+            chipBarTrack.SetActive(stuck);
+            if (stuck) chipBar.sizeDelta = new Vector2(chipBarWidth * Mathf.Clamp01(door.sikisan.itilme), chipBar.sizeDelta.y);
         }
     }
 }

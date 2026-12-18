@@ -15,8 +15,6 @@ namespace MetroKapisi.EditorAraclari
     {
         public const string SplashPath = "Assets/Scenes/Splash.unity";
         public const string MenuPath = "Assets/Scenes/MainMenu.unity";
-        /// <summary>Scale the settings box grows from when it opens.</summary>
-        public const float SettingsPopScale = 0.85f;
 
         /// <summary>Call UiStyleBuilder.Prepare() first.</summary>
         public static void BuildAll()
@@ -57,18 +55,17 @@ namespace MetroKapisi.EditorAraclari
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             BuildBackdrop();
             RectTransform canvas = UiStyleBuilder.NewCanvas("SplashCanvas");
-
-            // The rods of a board reach above it, so the boxes come before the title board and nothing is masked.
-            RectTransform loaderBox = UiStyleBuilder.Build(screen, "LoaderBox", canvas);
-            RectTransform titleBoard = UiStyleBuilder.Build(screen, "TitleBoard", canvas);
-            // The title board is the logo: it drops, grows and appears (LogoArrive in the motion table).
-            UiStyleBuilder.MakeBoard(titleBoard, true, 0f, popScale: 0.6f);
-            UiStyleBuilder.MakeBoard(loaderBox, true, 0.06f);
+            RectTransform logoBoard = UiStyleBuilder.Build(screen, "LogoBoard", canvas);
+            RectTransform loadingBoard = UiStyleBuilder.Build(screen, "LoadingBoard", canvas);
+            DoorWings doors = UiStyleBuilder.MakeDoors(canvas, false);
             CanvasGroup fader = UiStyleBuilder.MakeFader(canvas);
 
             var controller = new GameObject("SplashController").AddComponent<SplashController>();
-            UiStyleBuilder.Wire(controller, loaderBox, "bandTrack", "BandTrack", "bandFill", "BandTrack/BandFill",
-                "bandTip", "BandTrack/BandTip", "percentText", "Percent");
+            UiStyleBuilder.Wire(controller, logoBoard, "logoBoard", ".", "logo", "Screen/LogoArea", "logoGroup", "Screen/LogoArea");
+            UiStyleBuilder.Wire(controller, loadingBoard,
+                "loadingBoard", ".", "bandFill", "Screen/BandTrack/BandFill", "stations", "Screen/BandTrack/Station*",
+                "percentText", "Screen/Percent", "statusRow", "Screen/StatusRow", "statusText", "Screen/StatusRow/StatusText");
+            UiStyleBuilder.SetReference(controller, "doors", doors);
             UiStyleBuilder.SetReference(controller, "fader", fader);
 
             EditorSceneManager.SaveScene(scene, SplashPath);
@@ -81,26 +78,37 @@ namespace MetroKapisi.EditorAraclari
             BuildBackdrop();
             RectTransform canvas = UiStyleBuilder.NewCanvas("MenuCanvas");
 
-            RectTransform menuBox = UiStyleBuilder.Build(screen, "MenuBox", canvas);
-            RectTransform settingsBox = UiStyleBuilder.Build("Screen_Settings", "SettingsBox", canvas);
-            RectTransform titleBoard = UiStyleBuilder.Build(screen, "TitleBoard", canvas);
-            RectTransform versionTag = UiStyleBuilder.Build(screen, "VersionTag", canvas);
+            RectTransform menuBoard = UiStyleBuilder.Build(screen, "MenuBoard", canvas);
+            RectTransform corner = UiStyleBuilder.MakeSafeArea("CornerArea", canvas);
+            RectTransform versionTag = UiStyleBuilder.Build(screen, "VersionTag", corner);
+            RectTransform settingsBox = UiStyleBuilder.Build("Screen_Settings", "SettingsBoard", corner);
+            DoorWings doors = UiStyleBuilder.MakeDoors(canvas, true);
 
-            titleBoard.gameObject.AddComponent<TitleBreathing>();
-            UiStyleBuilder.MakeBoard(titleBoard, false, 0f);
-            UiStyleBuilder.MakeBoard(menuBox, false, 0f);
-            UiStyleBuilder.MakeBoard(settingsBox, false, 0f, popScale: SettingsPopScale);
-            CanvasGroup fader = UiStyleBuilder.MakeFader(canvas);
-
-            var play = menuBox.Find("BtnPlay").GetComponent<Button>();
-            var settings = menuBox.Find("BtnSettings").GetComponent<Button>();
-            var quit = menuBox.Find("BtnQuit").GetComponent<Button>();
-            var back = settingsBox.Find("BtnBack").GetComponent<Button>();
+            var play = menuBoard.Find("Screen/BtnPlay").GetComponent<Button>();
+            var settings = menuBoard.Find("Screen/BtnSettings").GetComponent<Button>();
+            var quit = menuBoard.Find("Screen/BtnQuit").GetComponent<Button>();
+            var back = settingsBox.Find("Screen/BtnBack").GetComponent<Button>();
             SettingsPanel panel = UiStyleBuilder.MakeSettingsPanel(settingsBox);
+            settingsBox.GetComponent<CanvasGroup>().alpha = 0f;
 
-            UiStyleBuilder.Navigate(play, null, settings, null, null);
-            UiStyleBuilder.Navigate(settings, play, null, null, quit);
-            UiStyleBuilder.Navigate(quit, play, null, settings, null);
+            // The stops of one line: left and right (or up and down) walk along it.
+            UiStyleBuilder.Navigate(play, quit, settings, quit, settings);
+            UiStyleBuilder.Navigate(settings, play, quit, play, quit);
+            UiStyleBuilder.Navigate(quit, settings, play, settings, play);
+
+            var line = menuBoard.Find("Screen/LineTrack");
+            var marker = line.gameObject.AddComponent<TrainMarker>();
+            UiStyleBuilder.SetReferences(marker, "stops", new Object[] { play, settings, quit });
+            UiStyleBuilder.Wire(marker, line, "train", "TrainMarker", "passed", "LinePassed");
+            // The train waits just before the ring of each stop.
+            var places = new SerializedObject(marker);
+            var list = places.FindProperty("places");
+            var stops = new[] { play, settings, quit };
+            list.arraySize = stops.Length;
+            float lineLeft = ((RectTransform)line).anchoredPosition.x;
+            for (int i = 0; i < stops.Length; i++)
+                list.GetArrayElementAtIndex(i).floatValue = ((RectTransform)stops[i].transform).anchoredPosition.x - lineLeft - 30f;
+            places.ApplyModifiedPropertiesWithoutUndo();
 
             UiStyleBuilder.NewEventSystem(play.gameObject);
             var controller = new GameObject("MenuController").AddComponent<MainMenuController>();
@@ -108,12 +116,11 @@ namespace MetroKapisi.EditorAraclari
             UiStyleBuilder.SetReference(controller, "settingsButton", settings);
             UiStyleBuilder.SetReference(controller, "quitButton", quit);
             UiStyleBuilder.SetReference(controller, "backButton", back);
-            UiStyleBuilder.SetReference(controller, "titleBoard", titleBoard.GetComponent<BoardDrop>());
-            UiStyleBuilder.SetReference(controller, "menuBox", menuBox.GetComponent<BoardDrop>());
-            UiStyleBuilder.SetReference(controller, "settingsBox", settingsBox.GetComponent<BoardDrop>());
+            UiStyleBuilder.SetReference(controller, "menuBoard", menuBoard.GetComponent<LcdBoard>());
+            UiStyleBuilder.SetReference(controller, "settingsBox", settingsBox.GetComponent<LcdBoard>());
+            UiStyleBuilder.SetReference(controller, "doors", doors);
             UiStyleBuilder.SetReference(controller, "versionText", versionTag.Find("Version").GetComponent<TMP_Text>());
             UiStyleBuilder.SetReference(controller, "settingsPanel", panel);
-            UiStyleBuilder.SetReference(controller, "fader", fader);
 
             EditorSceneManager.SaveScene(scene, MenuPath);
         }

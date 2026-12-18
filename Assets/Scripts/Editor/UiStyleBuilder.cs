@@ -13,7 +13,7 @@ using UnityEngine.UI;
 namespace MetroKapisi.EditorAraclari
 {
     /// <summary>
-    /// Reads the "Tabela" style guide (Docs/UiStyle.json) and turns its element lists into named UI objects.
+    /// Reads the style guide (Docs/UiStyle.json) and turns its element lists into named UI objects.
     /// Positions, sizes, colours, fonts and texts all come from that file, so the scenes follow the design frames.
     /// </summary>
     public static class UiStyleBuilder
@@ -22,7 +22,6 @@ namespace MetroKapisi.EditorAraclari
         public const string UiFolder = "Assets/Art/UI/";
         public const string ButtonPrefabPath = "Assets/Prefabs/UI/SignButton.prefab";
         public const string WorldLabelPrefabPath = "Assets/Prefabs/UI/WorldLabel.prefab";
-        const string MainButtonSprite = "UI_Button_Play_Normal.png";
         const string ClickSoundPath = "Assets/Audio/SFX_Tick.wav";
         static readonly Vector2 Centre = new Vector2(0.5f, 0.5f);
 
@@ -114,7 +113,8 @@ namespace MetroKapisi.EditorAraclari
                 importer.spritePixelsPerUnit = 100f;
                 importer.mipmapEnabled = false;
                 importer.alphaIsTransparency = true;
-                importer.wrapMode = TextureWrapMode.Clamp;
+                // A tiled pattern repeats on one quad only when its texture repeats.
+                importer.wrapMode = entry.ContainsKey("tekrar") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
                 importer.filterMode = (string)entry["filter"] == "Point" ? FilterMode.Point : FilterMode.Bilinear;
                 importer.maxTextureSize = (int)Number(entry["maxSize"]);
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
@@ -193,11 +193,14 @@ namespace MetroKapisi.EditorAraclari
         public static RectTransform Build(Dictionary<string, object> element, Transform parent)
         {
             string name = (string)element["ad"];
-            if (buttonPrefab != null && name.StartsWith("Btn")) return BuildButton(element, parent);
+            string type = (string)element["tur"];
+            if (type == "SignButton") return BuildSignButton(element, parent);
+            if (type == "LcdButton") return BuildStopButton(element, parent);
 
             RectTransform rect = Node(name, parent);
             ApplyRect(rect, element);
             ApplyGraphic(rect, element);
+            ApplyExtras(rect, element);
             BuildChildren(element, rect);
             return rect;
         }
@@ -239,6 +242,10 @@ namespace MetroKapisi.EditorAraclari
                 case "top-center": point = new Vector2(0.5f, 1f); break;
                 case "bottom-left": point = new Vector2(0f, 0f); break;
                 case "bottom-right": point = new Vector2(1f, 0f); break;
+                case "bottom-center": point = new Vector2(0.5f, 0f); break;
+                case "middle-left": point = new Vector2(0f, 0.5f); break;
+                case "middle-right": point = new Vector2(1f, 0.5f); break;
+                case "center": point = Centre; break;
                 default: throw new System.Exception("Unknown anchor in style guide: " + anchor);
             }
             rect.anchorMin = rect.anchorMax = point;
@@ -255,10 +262,21 @@ namespace MetroKapisi.EditorAraclari
                 ApplyText(rect.gameObject.AddComponent<TextMeshProUGUI>(), element);
                 return;
             }
+            if (type == "Frame")
+            {
+                Edges(rect, Hex((string)element["renk"]), Number(element["px"]));
+                return;
+            }
+            if (type == "Logo")
+            {
+                ApplyLogo(rect, element);
+                return;
+            }
             if (type == "Image (sprite)")
             {
                 var image = rect.gameObject.AddComponent<Image>();
                 ApplySprite(image, element, (string)element["sprite"]);
+                if (element.ContainsKey("alfa")) image.color = new Color(image.color.r, image.color.g, image.color.b, alpha);
                 image.raycastTarget = false;
                 return;
             }
@@ -284,10 +302,19 @@ namespace MetroKapisi.EditorAraclari
                 image.fillOrigin = (int)Image.OriginHorizontal.Left;
                 image.fillAmount = 0f;
             }
+            else if (kind == "Radial")
+            {
+                image.type = Image.Type.Filled;
+                image.fillMethod = Image.FillMethod.Radial360;
+                image.fillOrigin = (int)Image.Origin360.Top;
+                image.fillClockwise = true;
+                image.fillAmount = 0f;
+                image.preserveAspect = true;
+            }
             else
             {
-                image.type = kind == "Sliced" ? Image.Type.Sliced : Image.Type.Simple;
-                image.preserveAspect = kind != "Sliced" && kind != "Stretched";
+                image.type = kind == "Sliced" ? Image.Type.Sliced : kind == "Tiled" ? Image.Type.Tiled : Image.Type.Simple;
+                image.preserveAspect = kind != "Sliced" && kind != "Stretched" && kind != "Tiled";
             }
             image.pixelsPerUnitMultiplier = element.ContainsKey("pixelsPerUnitMultiplier") ? Number(element["pixelsPerUnitMultiplier"]) : 1f;
         }
@@ -317,86 +344,230 @@ namespace MetroKapisi.EditorAraclari
             text.overflowMode = TextOverflowModes.Overflow;
             text.extraPadding = true;
             text.raycastTarget = false;
+            if (element.ContainsKey("satirKaydir")) text.textWrappingMode = TextWrappingModes.Normal;
+            if (element.ContainsKey("puntoMin"))
+            {
+                // Long translations shrink down to this size instead of leaving their box.
+                text.fontSizeMin = Number(element["puntoMin"]);
+                text.fontSizeMax = text.fontSize;
+                text.enableAutoSizing = true;
+            }
 
             // A fixed label carries the key of its line, so it follows the chosen language.
             string key = Text(element, "anahtar");
             if (key == null) return;
             text.text = Loc.En(key);
-            var localized = text.gameObject.GetComponent<LocalizedText>() ?? text.gameObject.AddComponent<LocalizedText>();
+            var localized = GetOrAdd<LocalizedText>(text.gameObject);
             var serialized = new SerializedObject(localized);
             serialized.FindProperty("key").stringValue = key;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // ---------- button prefab ----------
+        /// <summary>Optional keys of an element: a frame line, clipping of its children and its own behaviours.</summary>
+        static void ApplyExtras(RectTransform rect, Dictionary<string, object> element)
+        {
+            if (element.TryGetValue("cerceve", out object frame))
+            {
+                var line = (Dictionary<string, object>)frame;
+                var outline = rect.gameObject.AddComponent<Outline>();
+                outline.effectColor = Hex((string)line["renk"]);
+                outline.effectDistance = new Vector2(Number(line["px"]), -Number(line["px"]));
+                outline.useGraphicAlpha = false;
+            }
+            if (element.ContainsKey("maske")) rect.gameObject.AddComponent<RectMask2D>();
+            if (element.ContainsKey("grup")) rect.gameObject.AddComponent<CanvasGroup>();
+            if (!element.TryGetValue("bilesenler", out object list)) return;
+            foreach (object item in (List<object>)list) AddBehaviour(rect, (Dictionary<string, object>)item);
+        }
 
-        /// <summary>The reusable lightbox button: sprite swap, punch, label tint and click sound. Built from the secondary button of the main menu.</summary>
+        /// <summary>
+        /// Adds one script of the UI namespace, named by "tip", and copies the other keys into its serialized fields.
+        /// This is how every element gets its own motion and timing from the style guide.
+        /// </summary>
+        static void AddBehaviour(RectTransform rect, Dictionary<string, object> entry)
+        {
+            string typeName = (string)entry["tip"];
+            System.Type type = typeof(LcdBoard).Assembly.GetType(typeof(LcdBoard).Namespace + "." + typeName);
+            if (type == null) throw new System.Exception("Unknown behaviour in style guide: " + typeName);
+            Component component = rect.gameObject.AddComponent(type);
+            var serialized = new SerializedObject(component);
+            foreach (var pair in entry)
+            {
+                if (pair.Key == "tip") continue;
+                SerializedProperty property = serialized.FindProperty(pair.Key);
+                if (property == null) throw new System.Exception("Unknown field in style guide: " + typeName + "." + pair.Key);
+                SetValue(property, pair.Value);
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetValue(SerializedProperty property, object value)
+        {
+            switch (property.propertyType)
+            {
+                case SerializedPropertyType.Float: property.floatValue = Number(value); break;
+                case SerializedPropertyType.Integer: property.intValue = (int)Number(value); break;
+                case SerializedPropertyType.Boolean: property.boolValue = (bool)value; break;
+                case SerializedPropertyType.String: property.stringValue = (string)value; break;
+                case SerializedPropertyType.Color: property.colorValue = Hex((string)value); break;
+                case SerializedPropertyType.Vector2: property.vector2Value = Pair(value); break;
+                case SerializedPropertyType.Enum:
+                    int index = System.Array.IndexOf(property.enumNames, (string)value);
+                    if (index < 0) throw new System.Exception("Unknown value in style guide: " + property.name + " = " + value);
+                    property.enumValueIndex = index;
+                    break;
+                default: throw new System.Exception("Field type not supported in style guide: " + property.name);
+            }
+        }
+
+        // ---------- frames and logo ----------
+
+        /// <summary>A frame line made of four thin images, so the middle stays see-through.</summary>
+        static void Edges(RectTransform rect, Color color, float px)
+        {
+            var sides = new[] { "EdgeTop", "EdgeBottom", "EdgeLeft", "EdgeRight" };
+            for (int i = 0; i < sides.Length; i++)
+            {
+                RectTransform edge = Node(sides[i], rect);
+                edge.anchorMin = i == 0 ? new Vector2(0f, 1f) : i == 3 ? new Vector2(1f, 0f) : Vector2.zero;
+                edge.anchorMax = i == 1 ? new Vector2(1f, 0f) : i == 2 ? new Vector2(0f, 1f) : Vector2.one;
+                edge.pivot = new Vector2(i == 2 ? 0f : i == 3 ? 1f : 0.5f, i == 1 ? 0f : i == 0 ? 1f : 0.5f);
+                edge.sizeDelta = i < 2 ? new Vector2(0f, px) : new Vector2(px, 0f);
+                edge.anchoredPosition = Vector2.zero;
+                var image = edge.gameObject.AddComponent<Image>();
+                image.color = color;
+                image.raycastTarget = false;
+            }
+        }
+
+        /// <summary>
+        /// The one place the logo comes from: "logo" in the style guide. Without a picture it is written with the
+        /// display font; a tall area gets the name on two lines.
+        /// </summary>
+        static void ApplyLogo(RectTransform rect, Dictionary<string, object> element)
+        {
+            var logo = (Dictionary<string, object>)Style["logo"];
+            string file = logo["sprite"] as string;
+            if (!string.IsNullOrEmpty(file))
+            {
+                var image = rect.gameObject.AddComponent<Image>();
+                image.sprite = LoadSprite(file);
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                return;
+            }
+            bool twoLines = rect.sizeDelta.y > 200f;
+            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = Fonts[(string)logo["font"]];
+            text.text = twoLines ? ((string)logo["text"]).Replace(" ", "\n") : (string)logo["text"];
+            text.fontSize = Number(element["punto"]);
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = 60f;
+            text.enableAutoSizing = true;
+            text.lineSpacing = -12f;
+            text.color = StyleColor("lcdWhite");
+            text.alignment = TextAlignmentOptions.Left;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.extraPadding = true;
+            text.raycastTarget = false;
+        }
+
+        // ---------- buttons ----------
+
+        /// <summary>
+        /// The reusable LCD button: a green block when selected, a steel frame otherwise. One prefab for the pause,
+        /// settings and result buttons; each placed button gets its own text, size and key.
+        /// </summary>
         static GameObject BuildButtonPrefab()
         {
-            RectTransform root = Build("Screen_MainMenu", "MenuBox/BtnSettings", null);
-            root.gameObject.name = "SignButton";
+            RectTransform root = Node("SignButton", null);
             root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
-            root.anchoredPosition = Vector2.zero;
-            SetPivot(root, Centre);   // the punch grows from the middle of the button
+            root.sizeDelta = new Vector2(320f, 84f);
+            Image hit = Plate("Plate", root, Color.clear);
+            Stretch(hit.rectTransform);
+            hit.raycastTarget = true;
+            Image fill = Plate("Fill", root, Color.clear);
+            Stretch(fill.rectTransform);
+            RectTransform frame = Node("Frame", root);
+            Stretch(frame);
+            Edges(frame, StyleColor("steelLo"), 3f);
 
-            var image = root.GetComponent<Image>();
-            image.raycastTarget = true;
+            RectTransform labelRect = Node("Label", root);
+            Stretch(labelRect);
+            var label = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
+            label.font = Fonts["BIZUDPGothic_Bold_SDF"];
+            label.fontSize = 32f;
+            label.text = "Button";
+            label.color = UiPalette.White;
+            label.alignment = TextAlignmentOptions.Left;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.extraPadding = true;
+            label.raycastTarget = false;
+
             var button = root.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            // The art carries every state, so Image.color stays white and only the sprite changes.
-            button.transition = Selectable.Transition.SpriteSwap;
-            button.spriteState = new SpriteState
-            {
-                highlightedSprite = LoadSprite("UI_Button_Sign_Hover.png"),
-                selectedSprite = LoadSprite("UI_Button_Sign_Hover.png"),
-                pressedSprite = LoadSprite("UI_Button_Sign_Pressed.png"),
-            };
-            var source = root.gameObject.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-
-            var label = root.Find("Label").GetComponent<TextMeshProUGUI>();
-            var punch = root.gameObject.AddComponent<ButtonPunch>();
-            SetReference(punch, "label", label);
-            var tint = root.gameObject.AddComponent<ButtonLabelTint>();
-            SetReferences(tint, "labels", new Object[] { label });
-            root.gameObject.AddComponent<ButtonHoverSelect>();
-            // Each button gets its own key when it is placed.
-            var localized = label.GetComponent<LocalizedText>();
-            if (localized != null) Object.DestroyImmediate(localized);
-            var click = root.gameObject.AddComponent<ButtonClickSound>();
-            SetReference(click, "clip", LoadClickSound());
+            button.targetGraphic = hit;
+            button.transition = Selectable.Transition.None;   // LcdButton draws the states
+            root.gameObject.AddComponent<AudioSource>().playOnAwake = false;
+            var lcd = root.gameObject.AddComponent<LcdButton>();
+            SetReference(lcd, "fill", fill);
+            SetReference(lcd, "frame", frame.gameObject);
+            SetReferences(lcd, "labels", new Object[] { label });
+            SetReference(lcd, "clip", LoadClickSound());
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, ButtonPrefabPath);
             Object.DestroyImmediate(root.gameObject);
             return prefab;
         }
 
-        static RectTransform BuildButton(Dictionary<string, object> element, Transform parent)
+        static RectTransform BuildSignButton(Dictionary<string, object> element, Transform parent)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(buttonPrefab, parent);
             instance.name = (string)element["ad"];
             var rect = (RectTransform)instance.transform;
             ApplyRect(rect, element);
-            SetPivot(rect, Centre);
-            // Frames may show a button in its hover state; in the scene every button starts from its normal sprite.
-            bool main = Text(element, "sprite") == MainButtonSprite;
-            ApplySprite(instance.GetComponent<Image>(), element, main ? MainButtonSprite : "UI_Button_Sign_Normal.png");
+            SetPivot(rect, Centre);   // the press shrinks towards the middle of the button
 
-            var used = new HashSet<string>();
-            if (element.TryGetValue("cocuklar", out object children))
-            {
-                foreach (object item in (List<object>)children)
-                {
-                    var child = (Dictionary<string, object>)item;
-                    string childName = (string)child["ad"];
-                    Transform existing = rect.Find(childName);
-                    if (existing == null) { Build(child, rect); continue; }
-                    used.Add(childName);
-                    ApplyRect((RectTransform)existing, child);
-                    ApplyText(existing.GetComponent<TextMeshProUGUI>(), child);
-                }
-            }
-            if (!used.Contains("Label")) rect.Find("Label").gameObject.SetActive(false);
+            // A button that lies on the scene needs its own dark ground.
+            rect.Find("Plate").GetComponent<Image>().color = element.ContainsKey("zemin") ? StyleColor("lcdBlack") : Color.clear;
+
+            var look = (Dictionary<string, object>)element["etiket"];
+            var label = rect.Find("Label").GetComponent<TextMeshProUGUI>();
+            look["renk"] = "#FFFFFF";
+            ApplyText(label, look);
+            float pad = Number(look["pay"]);
+            label.rectTransform.offsetMin = new Vector2(pad, 0f);
+            label.rectTransform.offsetMax = new Vector2(-pad, 0f);
+
+            var lcd = instance.GetComponent<LcdButton>();
+            SetReference(lcd, "lightInk", label.font.material);
+            SetReference(lcd, "darkInk", FontAssetBuilder.Ink(label.font, label.fontSize));
+            ApplyExtras(rect, element);
+            BuildChildren(element, rect);
+            return rect;
+        }
+
+        /// <summary>A stop of the menu's line map: two looks (selected chip, idle ring) over one invisible hit area.</summary>
+        static RectTransform BuildStopButton(Dictionary<string, object> element, Transform parent)
+        {
+            RectTransform rect = Node((string)element["ad"], parent);
+            ApplyRect(rect, element);
+            var hit = rect.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = hit;
+            button.transition = Selectable.Transition.None;
+            rect.gameObject.AddComponent<AudioSource>().playOnAwake = false;
+            BuildChildren(element, rect);
+
+            var lcd = rect.gameObject.AddComponent<LcdButton>();
+            Transform selected = rect.Find("Selected"), idle = rect.Find("Idle");
+            SetReferences(lcd, "onlySelected", new Object[] { selected.gameObject });
+            SetReferences(lcd, "onlyUnselected", new Object[] { idle.gameObject });
+            SetReference(lcd, "grow", selected.Find("Chip"));
+            SetReference(lcd, "clip", LoadClickSound());
+            selected.gameObject.SetActive(false);
+            ApplyExtras(rect, element);
             return rect;
         }
 
@@ -407,24 +578,13 @@ namespace MetroKapisi.EditorAraclari
             return clip;
         }
 
-        /// <summary>
-        /// Turns a flat plate (the pause row of the HUD) into a button: no sprite states, but the same punch and click sound.
-        /// It is used with the mouse or its own key, so it stays out of the keyboard navigation.
-        /// </summary>
-        public static Button MakeSimpleButton(RectTransform rect, TMP_Text label)
+        static Image Plate(string name, Transform parent, Color color)
         {
-            SetPivot(rect, Centre);
-            var image = rect.GetComponent<Image>();
-            image.raycastTarget = true;
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.transition = Selectable.Transition.None;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            var source = rect.gameObject.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            SetReference(rect.gameObject.AddComponent<ButtonPunch>(), "label", label);
-            SetReference(rect.gameObject.AddComponent<ButtonClickSound>(), "clip", LoadClickSound());
-            return button;
+            RectTransform rect = Node(name, parent);
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
         }
 
         /// <summary>A flat plate with one line of text. The game sets its colours, size and place.</summary>
@@ -471,7 +631,9 @@ namespace MetroKapisi.EditorAraclari
             var scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = Pair(Style["referenceResolution"]);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            // "Expand" keeps at least the whole reference frame on screen at every aspect ratio.
+            bool expand = Style.TryGetValue("screenMatchMode", out object mode) && (string)mode == "Expand";
+            scaler.screenMatchMode = expand ? CanvasScaler.ScreenMatchMode.Expand : CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = Number(Style["canvasScalerMatch"]);
             return (RectTransform)canvasObject.transform;
         }
@@ -481,21 +643,6 @@ namespace MetroKapisi.EditorAraclari
             var eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule), typeof(UiInputSetup)).GetComponent<EventSystem>();
             eventSystem.firstSelectedGameObject = firstSelected;
             return eventSystem;
-        }
-
-        /// <summary>A hanging board: gets the drop animation and the group that switches it on and off.</summary>
-        public static BoardDrop MakeBoard(RectTransform rect, bool openAtStart, float delay, float offset = 60f, float swing = 2.5f, float popScale = 0f)
-        {
-            rect.gameObject.AddComponent<CanvasGroup>();
-            var board = rect.gameObject.AddComponent<BoardDrop>();
-            var serialized = new SerializedObject(board);
-            serialized.FindProperty("openAtStart").boolValue = openAtStart;
-            serialized.FindProperty("startDelay").floatValue = delay;
-            serialized.FindProperty("offset").floatValue = offset;
-            serialized.FindProperty("swing").floatValue = swing;
-            serialized.FindProperty("popScale").floatValue = popScale;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            return board;
         }
 
         /// <summary>Explicit keyboard and gamepad navigation, as the style guide asks.</summary>
@@ -511,13 +658,13 @@ namespace MetroKapisi.EditorAraclari
             };
         }
 
-        /// <summary>The black sheet on top of a screen; the splash screen fades it in, the menu fades it out.</summary>
+        /// <summary>The black sheet on top of the splash screen.</summary>
         public static CanvasGroup MakeFader(RectTransform canvas)
         {
             RectTransform sheet = Node("ScreenFade", canvas);
             Stretch(sheet);
             var image = sheet.gameObject.AddComponent<Image>();
-            image.color = StyleColor("tabela_siyahi");
+            image.color = StyleColor("lcdBlack");
             image.raycastTarget = false;
             var group = sheet.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
@@ -526,12 +673,63 @@ namespace MetroKapisi.EditorAraclari
             return group;
         }
 
-        /// <summary>Turns a settings cell element (FocusBand and its control) into a working row.</summary>
-        static void MakeFocusBand(RectTransform cell)
+        /// <summary>The two steel door leaves of the screen change. Add it last, so it covers everything.</summary>
+        public static DoorWings MakeDoors(RectTransform canvas, bool closedAtStart)
         {
-            var band = cell.Find("FocusBand").GetComponent<Image>();
-            band.enabled = false;
-            SetReference(cell.gameObject.AddComponent<FocusBand>(), "band", band);
+            RectTransform root = Node("DoorWings", canvas);
+            Stretch(root);
+            var leaves = new RectTransform[2];
+            for (int i = 0; i < 2; i++)
+            {
+                RectTransform leaf = Node(i == 0 ? "LeftLeaf" : "RightLeaf", root);
+                leaf.anchorMin = new Vector2(i * 0.5f, 0f);
+                leaf.anchorMax = new Vector2(0.5f + i * 0.5f, 1f);
+                leaf.offsetMin = leaf.offsetMax = Vector2.zero;
+                var steel = leaf.gameObject.AddComponent<Image>();
+                steel.color = StyleColor("steelHi");
+                RectTransform seal = Plate("Seal", leaf, StyleColor("lcdBlack")).rectTransform;
+                seal.anchorMin = new Vector2(1f - i, 0f);
+                seal.anchorMax = new Vector2(1f - i, 1f);
+                seal.pivot = new Vector2(1f - i, 0.5f);
+                seal.sizeDelta = new Vector2(4f, 0f);
+                seal.anchoredPosition = Vector2.zero;
+                leaf.gameObject.SetActive(false);   // DoorWings switches the leaves on when it needs them
+                leaves[i] = leaf;
+            }
+            var doors = root.gameObject.AddComponent<DoorWings>();
+            SetReference(doors, "left", leaves[0]);
+            SetReference(doors, "right", leaves[1]);
+            var serialized = new SerializedObject(doors);
+            serialized.FindProperty("closedAtStart").boolValue = closedAtStart;
+            serialized.FindProperty("reducedMotion").boolValue = (bool)Style["reducedMotion"];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return doors;
+        }
+
+        /// <summary>The 16:9 box that the corner parts of a screen live in.</summary>
+        public static RectTransform MakeSafeArea(string name, Transform parent)
+        {
+            RectTransform rect = Node(name, parent);
+            Stretch(rect);
+            rect.gameObject.AddComponent<SafeArea16x9>();
+            return rect;
+        }
+
+        /// <summary>The component of this type, added when there is none. "??" must not be used here: in the editor
+        /// GetComponent returns an empty stand-in that is not a real null.</summary>
+        public static T GetOrAdd<T>(GameObject go) where T : Component
+        {
+            var found = go.GetComponent<T>();
+            return found != null ? found : go.AddComponent<T>();
+        }
+
+        /// <summary>The rows of a board that light up one after the other.</summary>
+        public static void SetRows(RectTransform board, params Transform[] rows)
+        {
+            var values = new List<Object>();
+            foreach (Transform row in rows)
+                values.Add(GetOrAdd<CanvasGroup>(row.gameObject));
+            SetReferences(board.GetComponent<LcdBoard>(), "rows", values.ToArray());
         }
 
         /// <summary>A transparent area around a thin control, so the mouse does not have to be exact.</summary>
@@ -546,61 +744,62 @@ namespace MetroKapisi.EditorAraclari
             image.color = Color.clear;
         }
 
-        /// <summary>Builds the working controls of a settings box and the panel script that connects them.</summary>
+        /// <summary>Builds the working controls of the settings box and the panel script that connects them.</summary>
         public static SettingsPanel MakeSettingsPanel(RectTransform box)
         {
-            foreach (string cell in new[] { "VolumeCell", "AmbienceCell", "QualityCell", "SensitivityCell", "FullscreenCell", "LanguageCell" })
-                MakeFocusBand((RectTransform)box.Find(cell));
+            var screen = (RectTransform)box.Find("Screen");
+            var rowNames = new[] { "VolumeRow", "AmbienceRow", "QualityRow", "FullscreenRow", "LanguageRow", "SensitivityRow" };
+            foreach (string name in rowNames)
+            {
+                Transform row = screen.Find(name);
+                var band = row.Find("Highlight").GetComponent<Image>();
+                SetReference(row.gameObject.AddComponent<FocusBand>(), "band", band);
+                band.gameObject.SetActive(false);
+            }
 
-            var volumeRect = (RectTransform)box.Find("VolumeCell/ValueSlider");
-            Slider volume = MakeSlider(volumeRect);
-            var sensitivityRect = (RectTransform)box.Find("SensitivityCell/ValueSlider");
-            Slider sensitivity = MakeSlider(sensitivityRect);
+            Slider volume = MakeSlider((RectTransform)screen.Find("VolumeRow/ValueSlider"));
+            Slider sensitivity = MakeSlider((RectTransform)screen.Find("SensitivityRow/ValueSlider"));
             sensitivity.wholeNumbers = true;
             sensitivity.minValue = 2f;
             sensitivity.maxValue = 20f;
             sensitivity.value = 10f;
-            foreach (var rect in new[] { volumeRect, sensitivityRect })
-            {
-                AddHitArea(rect, 10f);
-                rect.gameObject.AddComponent<ButtonHoverSelect>();
-            }
 
-            SwitchPlate ambience = MakeSwitch((RectTransform)box.Find("AmbienceCell/Switch"));
-            SwitchPlate fullscreen = MakeSwitch((RectTransform)box.Find("FullscreenCell/Switch"));
-            SwitchPlate language = MakeSwitch((RectTransform)box.Find("LanguageCell/Switch"), true);
-            TMP_Dropdown quality = MakeDropdown((RectTransform)box.Find("QualityCell/QualityList"), new[] { Loc.En("quality.low"), Loc.En("quality.medium"), Loc.En("quality.high") });
+            SwitchPlate ambience = MakeSwitch((RectTransform)screen.Find("AmbienceRow/Switch"));
+            SwitchPlate fullscreen = MakeSwitch((RectTransform)screen.Find("FullscreenRow/Switch"));
+            SwitchPlate language = MakeSwitch((RectTransform)screen.Find("LanguageRow/Switch"));
+            SegmentSelector quality = MakeSegments((RectTransform)screen.Find("QualityRow/QualitySelector"));
 
             var panel = box.gameObject.AddComponent<SettingsPanel>();
             SetReference(panel, "volumeSlider", volume);
-            SetReference(panel, "volumeValue", box.Find("VolumeCell/Value").GetComponent<TMP_Text>());
+            SetReference(panel, "volumeValue", screen.Find("VolumeRow/Value").GetComponent<TMP_Text>());
             SetReference(panel, "ambienceSwitch", ambience);
-            SetReference(panel, "qualityDropdown", quality);
+            SetReference(panel, "qualitySelector", quality);
             SetReference(panel, "sensitivitySlider", sensitivity);
-            SetReference(panel, "sensitivityValue", box.Find("SensitivityCell/Value").GetComponent<TMP_Text>());
+            SetReference(panel, "sensitivityValue", screen.Find("SensitivityRow/Value").GetComponent<TMP_Text>());
             SetReference(panel, "fullscreenSwitch", fullscreen);
             SetReference(panel, "languageSwitch", language);
 
-            // Up and down walk through all rows; left and right change columns, except on the sliders (their value).
-            var back = box.Find("BtnBack").GetComponent<Button>();
-            Toggle sound = ambience.Toggle, screen = fullscreen.Toggle, tongue = language.Toggle;
-            Navigate(volume, back, sound, null, null);
-            Navigate(sound, volume, quality, screen, screen);
-            Navigate(quality, sound, sensitivity, tongue, tongue);
-            Navigate(sensitivity, quality, screen, null, null);
-            Navigate(screen, sensitivity, tongue, sound, sound);
-            Navigate(tongue, screen, back, quality, quality);
-            Navigate(back, tongue, volume, null, null);
+            // One column: up and down walk in the order on the screen, left and right change the value.
+            var back = screen.Find("BtnBack").GetComponent<Button>();
+            var order = new Selectable[] { volume, ambience.Toggle, quality, fullscreen.Toggle, language.Toggle, sensitivity, back };
+            for (int i = 0; i < order.Length; i++)
+                Navigate(order[i], order[(i + order.Length - 1) % order.Length], order[(i + 1) % order.Length], null, null);
+
+            var rows = new List<Transform>();
+            foreach (string name in new[] { "SoundHeading", "DisplayHeading", "ControlsHeading" }) rows.Add(screen.Find(name));
+            foreach (string name in rowNames) rows.Add(screen.Find(name));
+            rows.Add(back.transform);
+            SetRows(box, rows.ToArray());
             return panel;
         }
 
-        static SwitchPlate MakeSwitch(RectTransform rect, bool alwaysLit = false)
+        static SwitchPlate MakeSwitch(RectTransform rect)
         {
-            var frame = rect.GetComponent<Image>();
-            frame.raycastTarget = true;
+            var hit = rect.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
             var toggle = rect.gameObject.AddComponent<Toggle>();
-            toggle.targetGraphic = frame;
-            toggle.transition = Selectable.Transition.None;   // the focus band of the cell shows the focus
+            toggle.targetGraphic = hit;
+            toggle.transition = Selectable.Transition.None;   // the focus band of the row shows the focus
             toggle.isOn = true;
             rect.gameObject.AddComponent<ButtonHoverSelect>();
             rect.gameObject.AddComponent<AudioSource>().playOnAwake = false;
@@ -617,116 +816,30 @@ namespace MetroKapisi.EditorAraclari
             var serialized = new SerializedObject(plate);
             serialized.FindProperty("offX").floatValue = off.rectTransform.anchoredPosition.x;
             serialized.FindProperty("onX").floatValue = on.rectTransform.anchoredPosition.x;
-            serialized.FindProperty("alwaysLit").boolValue = alwaysLit;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return plate;
         }
 
-        static TextMeshProUGUI Label(string name, Transform parent, float size)
+        static SegmentSelector MakeSegments(RectTransform rect)
         {
-            RectTransform rect = Node(name, parent);
-            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            text.font = Fonts["Murecho_ExtraBold_SDF"];
-            text.fontSize = size;
-            text.color = UiPalette.White;
-            text.alignment = TextAlignmentOptions.Left;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Overflow;
-            text.extraPadding = true;
-            text.raycastTarget = false;
-            return text;
+            var hit = rect.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            rect.gameObject.AddComponent<AudioSource>().playOnAwake = false;
+            var selector = rect.gameObject.AddComponent<SegmentSelector>();
+            selector.targetGraphic = hit;
+            selector.transition = Selectable.Transition.None;
+            var labels = new List<Object>();
+            for (int i = 1; rect.Find("Label" + i) != null; i++) labels.Add(rect.Find("Label" + i).GetComponent<TMP_Text>());
+            var first = (TMP_Text)labels[0];
+            SetReference(selector, "block", rect.Find("Block"));
+            SetReferences(selector, "labels", labels.ToArray());
+            SetReference(selector, "lightInk", first.font.material);
+            SetReference(selector, "darkInk", FontAssetBuilder.Ink(first.font, first.fontSize));
+            SetReference(selector, "clip", LoadClickSound());
+            return selector;
         }
 
-        static Image Plate(string name, Transform parent, Color color)
-        {
-            RectTransform rect = Node(name, parent);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
-            return image;
-        }
-
-        /// <summary>
-        /// A TMP_Dropdown drawn as a sign: the list opens upwards in a white frame, the row under the pointer lights
-        /// a green band and the current choice carries a white block. No default Unity sprite is used.
-        /// </summary>
-        static TMP_Dropdown MakeDropdown(RectTransform rect, string[] options)
-        {
-            const float row = 60f;
-            var frame = rect.GetComponent<Image>();
-            frame.raycastTarget = true;
-
-            RectTransform template = Node("Template", rect);
-            template.anchorMin = new Vector2(0f, 1f);
-            template.anchorMax = new Vector2(1f, 1f);
-            template.pivot = new Vector2(0.5f, 0f);
-            template.anchoredPosition = new Vector2(0f, 8f);
-            template.sizeDelta = new Vector2(0f, row * options.Length);
-
-            Image border = Plate("Frame", template, UiPalette.White);
-            Stretch(border.rectTransform);
-            border.rectTransform.offsetMin = new Vector2(-4f, -4f);
-            border.rectTransform.offsetMax = new Vector2(4f, 4f);
-            border.raycastTarget = true;
-
-            RectTransform content = Node("Content", template);
-            content.anchorMin = new Vector2(0f, 1f);
-            content.anchorMax = new Vector2(1f, 1f);
-            content.pivot = new Vector2(0.5f, 1f);
-            content.anchoredPosition = Vector2.zero;
-            content.sizeDelta = new Vector2(0f, row);
-
-            Image item = Plate("Item", content, UiPalette.Black);
-            item.raycastTarget = true;
-            RectTransform itemRect = item.rectTransform;
-            itemRect.anchorMin = new Vector2(0f, 0.5f);
-            itemRect.anchorMax = new Vector2(1f, 0.5f);
-            itemRect.sizeDelta = new Vector2(0f, row);
-
-            Image lit = Plate("ItemBand", itemRect, UiPalette.Green);
-            lit.rectTransform.anchorMin = Vector2.zero;
-            lit.rectTransform.anchorMax = new Vector2(1f, 0f);
-            lit.rectTransform.pivot = new Vector2(0.5f, 0f);
-            lit.rectTransform.sizeDelta = new Vector2(0f, 12f);
-
-            Image check = Plate("ItemCheck", itemRect, UiPalette.White);
-            check.rectTransform.anchorMin = check.rectTransform.anchorMax = new Vector2(1f, 0.5f);
-            check.rectTransform.pivot = new Vector2(1f, 0.5f);
-            check.rectTransform.anchoredPosition = new Vector2(-18f, 4f);
-            check.rectTransform.sizeDelta = new Vector2(20f, 28f);
-
-            TextMeshProUGUI itemLabel = Label("ItemLabel", itemRect, 30f);
-            Stretch(itemLabel.rectTransform);
-            itemLabel.rectTransform.offsetMin = new Vector2(18f, 8f);
-
-            var itemToggle = itemRect.gameObject.AddComponent<Toggle>();
-            itemToggle.targetGraphic = lit;
-            itemToggle.graphic = check;
-            itemToggle.transition = Selectable.Transition.ColorTint;
-            var hidden = new Color(1f, 1f, 1f, 0f);
-            itemToggle.colors = new ColorBlock
-            {
-                normalColor = hidden, highlightedColor = Color.white, selectedColor = Color.white, pressedColor = Color.white,
-                disabledColor = hidden, colorMultiplier = 1f, fadeDuration = 0f,
-            };
-
-            var dropdown = rect.gameObject.AddComponent<TMP_Dropdown>();
-            dropdown.targetGraphic = frame;
-            dropdown.transition = Selectable.Transition.None;
-            dropdown.template = template;
-            dropdown.captionText = rect.Find("Caption").GetComponent<TMP_Text>();
-            dropdown.itemText = itemLabel;
-            dropdown.alphaFadeSpeed = 0f;   // the list flips open like a sign, it does not dissolve
-            dropdown.options.Clear();
-            foreach (string option in options) dropdown.options.Add(new TMP_Dropdown.OptionData(option));
-            dropdown.value = options.Length - 1;
-            dropdown.RefreshShownValue();
-            template.gameObject.SetActive(false);
-            rect.gameObject.AddComponent<ButtonHoverSelect>();
-            return dropdown;
-        }
-
-        /// <summary>Turns the VolumeSlider element (Background, Fill, Handle) into a working Slider.</summary>
+        /// <summary>Turns the ValueSlider element (Background, Fill, Handle) into a working Slider.</summary>
         public static Slider MakeSlider(RectTransform sliderRect)
         {
             var background = (RectTransform)sliderRect.Find("Background");
@@ -734,38 +847,44 @@ namespace MetroKapisi.EditorAraclari
             var handle = (RectTransform)sliderRect.Find("Handle");
             background.GetComponent<Image>().raycastTarget = true;
             handle.GetComponent<Image>().raycastTarget = true;
-            float handleSize = handle.sizeDelta.x;
 
-            // The Slider drives these anchors itself: the fill ends and the handle is centred on the value.
+            // The Slider stretches the fill and the handle across their parents, so each gets a parent of its height.
+            RectTransform fillArea = Band("FillArea", sliderRect, fill.sizeDelta.y);
+            RectTransform handleArea = Band("HandleArea", sliderRect, handle.sizeDelta.y);
+            float width = handle.sizeDelta.x;
+            fill.SetParent(fillArea, false);
+            handle.SetParent(handleArea, false);
+            fill.pivot = handle.pivot = Centre;
             fill.anchorMin = Vector2.zero;
             fill.anchorMax = new Vector2(0.72f, 1f);
             fill.offsetMin = fill.offsetMax = Vector2.zero;
-            // It stretches the handle over the full track height, so the height is given as the part that sticks out.
             handle.anchorMin = new Vector2(0.72f, 0f);
             handle.anchorMax = new Vector2(0.72f, 1f);
-            handle.pivot = new Vector2(0.5f, 0.5f);
             handle.anchoredPosition = Vector2.zero;
-            handle.sizeDelta = new Vector2(handleSize, handleSize - sliderRect.rect.height);
+            handle.sizeDelta = new Vector2(width, 0f);
+            AddHitArea(sliderRect, 12f);
 
-            // Keyboard focus: the core of the handle turns line green. The tint multiplies a white image.
-            var core = handle.Find("HandleCore").GetComponent<Image>();
-            Color resting = core.color, lit = UiPalette.Green;
-            core.color = Color.white;
             var slider = sliderRect.gameObject.AddComponent<Slider>();
-            slider.transition = Selectable.Transition.ColorTint;
-            slider.targetGraphic = core;
-            slider.colors = new ColorBlock
-            {
-                normalColor = resting, highlightedColor = lit, pressedColor = lit, selectedColor = lit, disabledColor = resting,
-                colorMultiplier = 1f, fadeDuration = 0.05f,
-            };
+            slider.transition = Selectable.Transition.None;   // the focus band of the row shows the focus
+            slider.targetGraphic = handle.GetComponent<Image>();
             slider.fillRect = fill;
             slider.handleRect = handle;
             slider.direction = Slider.Direction.LeftToRight;
             slider.minValue = 0f;
             slider.maxValue = 1f;
             slider.value = 0.72f;
+            sliderRect.gameObject.AddComponent<ButtonHoverSelect>();
             return slider;
+        }
+
+        static RectTransform Band(string name, RectTransform parent, float height)
+        {
+            RectTransform area = Node(name, parent);
+            area.anchorMin = new Vector2(0f, 0.5f);
+            area.anchorMax = new Vector2(1f, 0.5f);
+            area.sizeDelta = new Vector2(0f, height);
+            area.anchoredPosition = Vector2.zero;
+            return area;
         }
 
         // ---------- inspector references ----------
