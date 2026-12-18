@@ -77,10 +77,11 @@ namespace MetroKapisi.UI
             bool red = !shiftBreak && !won;
 
             title.text = Loc.T(shiftBreak ? "result.shiftOver" : won ? "result.won" : "result.lost");
-            title.color = subline.color = red ? UiPalette.White : UiPalette.Black;
-            title.fontSharedMaterial = red ? lightInk : darkInk;
-            subline.fontSharedMaterial = red ? lightSmallInk : darkSmallInk;
-            colourFill.color = red ? UiPalette.Red : UiPalette.Green;
+            // Win and break boards are dark so the screen does not turn green; only the red board is a colour.
+            title.color = subline.color = UiPalette.White;
+            title.fontSharedMaterial = lightInk;
+            subline.fontSharedMaterial = lightSmallInk;
+            colourFill.color = red ? UiPalette.Red : UiPalette.Black;
             subline.text = Subline(sim, shiftBreak, won);
 
             Hedef[] list = sim.Sv.hedefler;

@@ -20,7 +20,7 @@
   },
   "reducedMotion": false,
   "logo": {
-    "sprite": null,
+    "sprite": "UI_Logo_Wide.png",
     "text": "Passenger Pusher",
     "font": "MPLUS2_ExtraBold_SDF",
     "note": "Logo PNG gelince yalnız \"sprite\" alanına dosya adı yazılır (sprites listesine de eklenir). Resim oranı korunur, sola yaslanır; yuva boyu Screen_Splash ve Screen_MainMenu içindeki LogoWords \"size\" alanından değişir."
@@ -54,6 +54,7 @@
   "tmpCharacterSet": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¥°·ÂÇÉÎÔÖ×ÛÜâçéîôöûüĞğİıŌŞş–—‘’“”…▶々いうおがくけさしじすせそただでなのまみもゅらりるれわんアィイギグジスッテデドニピプムメュリレロンー一上下久乗京代保側先内再出原口号合品回大完定宿屋川度延戻押新方時木東標次池混渋点璧番発白目秋秒終線葉袋見設谷車転込送遅運野量閉開降電音駆環境画質感全面",
   "tmpCharacterSetMurechoExtra": "←↑→↓♪✓✗",
   "sprites": {
+    "UI_Logo_Wide": {"file": "UI_Logo_Wide.png", "filter": "Bilinear", "maxSize": 2048, "nineSlice_LRTB_px": null},
     "UI_Fill_White": {"file": "UI_Fill_White.png", "filter": "Bilinear", "maxSize": 2048, "nineSlice_LRTB_px": null},
     "UI_Circle128": {"file": "UI_Circle128.png", "filter": "Bilinear", "maxSize": 2048, "nineSlice_LRTB_px": null},
     "UI_DoorButtonBody": {"file": "UI_DoorButtonBody.png", "filter": "Bilinear", "maxSize": 2048, "nineSlice_LRTB_px": null},
@@ -113,8 +114,9 @@
                   "pivot": [0, 1],
                   "anchoredPosition": [0, 0],
                   "size": [240, 376],
-                  "renk": "#9ACD32",
+                  "renk": "#151417",
                   "cocuklar": [
+                    {"ad": "LineStripe", "tur": "Image", "anchor": "top-right", "pivot": [1, 1], "anchoredPosition": [0, 0], "size": [10, 376], "renk": "#9ACD32"},
                     {
                       "ad": "StationBadge",
                       "tur": "Image",
@@ -164,7 +166,7 @@
                       "metin": "Yamanote Line",
                       "font": "BIZUDPGothic_Bold_SDF",
                       "punto": 26,
-                      "renk": "#151417",
+                      "renk": "#E8E8EE",
                       "hiza": "Left + Middle",
                       "anahtar": "sign.line"
                     }
@@ -206,7 +208,7 @@
                   "metin": "押し屋",
                   "font": "MPLUS2_ExtraBold_SDF",
                   "punto": 44,
-                  "renk": "#9ACD32",
+                  "renk": "#B9BCC2",
                   "hiza": "Right + Middle"
                 },
                 {
@@ -395,8 +397,9 @@
                   "pivot": [0, 1],
                   "anchoredPosition": [0, 0],
                   "size": [240, 366],
-                  "renk": "#9ACD32",
+                  "renk": "#151417",
                   "cocuklar": [
+                    {"ad": "LineStripe", "tur": "Image", "anchor": "top-right", "pivot": [1, 1], "anchoredPosition": [0, 0], "size": [10, 376], "renk": "#9ACD32"},
                     {
                       "ad": "StationBadge",
                       "tur": "Image",
@@ -446,7 +449,7 @@
                       "metin": "Yamanote Line",
                       "font": "BIZUDPGothic_Bold_SDF",
                       "punto": 26,
-                      "renk": "#151417",
+                      "renk": "#E8E8EE",
                       "hiza": "Left + Middle",
                       "anahtar": "sign.line"
                     }
@@ -488,7 +491,7 @@
                   "metin": "押し屋",
                   "font": "MPLUS2_ExtraBold_SDF",
                   "punto": 44,
-                  "renk": "#9ACD32",
+                  "renk": "#B9BCC2",
                   "hiza": "Right + Middle"
                 },
                 {
@@ -1034,9 +1037,10 @@
                   "pivot": [0, 1],
                   "anchoredPosition": [0, 0],
                   "size": [960, 96],
-                  "renk": "#9ACD32",
+                  "renk": "#26272B",
                   "grup": true,
                   "cocuklar": [
+                    {"ad": "TitleLine", "tur": "Image", "anchor": "bottom-left", "pivot": [0, 0], "anchoredPosition": [0, 0], "size": [960, 8], "renk": "#9ACD32"},
                     {
                       "ad": "Title",
                       "tur": "TextMeshProUGUI",
@@ -1047,7 +1051,7 @@
                       "metin": "Settings",
                       "font": "MPLUS2_ExtraBold_SDF",
                       "punto": 44,
-                      "renk": "#151417",
+                      "renk": "#E8E8EE",
                       "hiza": "Left + Middle",
                       "anahtar": "settings.title"
                     }
@@ -1768,7 +1772,7 @@
                   "pivot": [0, 1],
                   "anchoredPosition": [0, 0],
                   "size": [150, 152],
-                  "renk": "#9ACD32",
+                  "renk": "#26272B",
                   "cocuklar": [
                     {
                       "ad": "DepartLabel",
@@ -1782,7 +1786,7 @@
                       "metin": "Departs in",
                       "font": "BIZUDPGothic_Bold_SDF",
                       "punto": 26,
-                      "renk": "#151417",
+                      "renk": "#E8E8EE",
                       "hiza": "Left + Middle"
                     }
                   ]
@@ -2180,6 +2184,16 @@
               ],
               "cocuklar": [
                 {
+                  "ad": "EnergyDeck",
+                  "tur": "Image",
+                  "anchor": "top-left",
+                  "pivot": [0, 1],
+                  "anchoredPosition": [-7, -26],
+                  "size": [506, 30],
+                  "renk": "#151417",
+                  "cerceve": {"renk": "#8E9297", "px": 3}
+                },
+                {
                   "ad": "EnergyTrack",
                   "tur": "Image",
                   "anchor": "top-left",
@@ -2246,17 +2260,6 @@
                       ]
                     },
                     {
-                      "ad": "RingTrack",
-                      "tur": "Image (sprite)",
-                      "anchor": "center",
-                      "pivot": [0.5, 0.5],
-                      "anchoredPosition": [0, 0],
-                      "size": [188, 188],
-                      "sprite": "UI_Ring128.png",
-                      "renk": "#3A3C40",
-                      "imageType": "Simple"
-                    },
-                    {
                       "ad": "Ring",
                       "tur": "Image (sprite)",
                       "anchor": "center",
@@ -2266,6 +2269,17 @@
                       "sprite": "UI_Ring128.png",
                       "renk": "#9ACD32",
                       "imageType": "Radial"
+                    },
+                    {
+                      "ad": "RingTrack",
+                      "tur": "Image (sprite)",
+                      "anchor": "center",
+                      "pivot": [0.5, 0.5],
+                      "anchoredPosition": [0, 0],
+                      "size": [176, 176],
+                      "sprite": "UI_Ring128.png",
+                      "renk": "#C3C6CA",
+                      "imageType": "Simple"
                     },
                     {
                       "ad": "KeyPlate",
@@ -2350,17 +2364,6 @@
                       ]
                     },
                     {
-                      "ad": "RingTrack",
-                      "tur": "Image (sprite)",
-                      "anchor": "center",
-                      "pivot": [0.5, 0.5],
-                      "anchoredPosition": [0, 0],
-                      "size": [118, 118],
-                      "sprite": "UI_Ring128.png",
-                      "renk": "#3A3C40",
-                      "imageType": "Simple"
-                    },
-                    {
                       "ad": "Ring",
                       "tur": "Image (sprite)",
                       "anchor": "center",
@@ -2370,6 +2373,17 @@
                       "sprite": "UI_Ring128.png",
                       "renk": "#9ACD32",
                       "imageType": "Radial"
+                    },
+                    {
+                      "ad": "RingTrack",
+                      "tur": "Image (sprite)",
+                      "anchor": "center",
+                      "pivot": [0.5, 0.5],
+                      "anchoredPosition": [0, 0],
+                      "size": [106, 106],
+                      "sprite": "UI_Ring128.png",
+                      "renk": "#C3C6CA",
+                      "imageType": "Simple"
                     },
                     {
                       "ad": "KeyPlate",
@@ -2454,17 +2468,6 @@
                       ]
                     },
                     {
-                      "ad": "RingTrack",
-                      "tur": "Image (sprite)",
-                      "anchor": "center",
-                      "pivot": [0.5, 0.5],
-                      "anchoredPosition": [0, 0],
-                      "size": [118, 118],
-                      "sprite": "UI_Ring128.png",
-                      "renk": "#3A3C40",
-                      "imageType": "Simple"
-                    },
-                    {
                       "ad": "Ring",
                       "tur": "Image (sprite)",
                       "anchor": "center",
@@ -2474,6 +2477,17 @@
                       "sprite": "UI_Ring128.png",
                       "renk": "#9ACD32",
                       "imageType": "Radial"
+                    },
+                    {
+                      "ad": "RingTrack",
+                      "tur": "Image (sprite)",
+                      "anchor": "center",
+                      "pivot": [0.5, 0.5],
+                      "anchoredPosition": [0, 0],
+                      "size": [106, 106],
+                      "sprite": "UI_Ring128.png",
+                      "renk": "#C3C6CA",
+                      "imageType": "Simple"
                     },
                     {
                       "ad": "KeyPlate",
@@ -3484,6 +3498,40 @@
               "bottom": 0,
               "grup": true,
               "cocuklar": [
+                {
+                  "ad": "ButtonDeck",
+                  "tur": "Container",
+                  "anchor": "top-left",
+                  "pivot": [0, 1],
+                  "anchoredPosition": [536, -820],
+                  "size": [844, 144],
+                  "cocuklar": [
+                    {
+                      "ad": "Bezel",
+                      "tur": "Image (sprite)",
+                      "anchor": "stretch",
+                      "pivot": [0.5, 0.5],
+                      "left": 0,
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "sprite": "UI_LcdBezel.png",
+                      "renk": "#FFFFFF",
+                      "imageType": "Sliced"
+                    },
+                    {
+                      "ad": "Screen",
+                      "tur": "Image",
+                      "anchor": "stretch",
+                      "pivot": [0.5, 0.5],
+                      "left": 12,
+                      "top": 12,
+                      "right": 12,
+                      "bottom": 12,
+                      "renk": "#151417"
+                    }
+                  ]
+                },
                 {
                   "ad": "BtnPrimary",
                   "tur": "SignButton",

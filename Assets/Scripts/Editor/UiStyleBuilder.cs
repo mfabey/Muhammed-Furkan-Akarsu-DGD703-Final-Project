@@ -448,7 +448,7 @@ namespace MetroKapisi.EditorAraclari
         {
             var logo = (Dictionary<string, object>)Style["logo"];
             string file = logo["sprite"] as string;
-            if (!string.IsNullOrEmpty(file))
+            if (!string.IsNullOrEmpty(file) && System.IO.File.Exists(UiFolder + file))
             {
                 var image = rect.gameObject.AddComponent<Image>();
                 image.sprite = LoadSprite(file);
