@@ -752,12 +752,15 @@ namespace MetroKapisi
                 bool wentFull = Screen.fullScreen; string fullSize = Screen.width + "x" + Screen.height;
                 string before = "selected " + SelectedPlace + ", switch " + fullscreen.isOn + ", focused " + Application.isFocused;
                 yield return PressKey(Key.Enter);
-                yield return WaitRealtime(2.5f);
+                // macOS animates leaving full screen; on a busy machine that can take longer than a fixed wait.
+                float leftAt = 0f;
+                while (Screen.fullScreen && leftAt < 8f) { yield return WaitRealtime(0.25f); leftAt += 0.25f; }
+                yield return WaitRealtime(0.5f);
                 bool cameBack = !Screen.fullScreen;
                 string second = before + " > switch " + fullscreen.isOn + ", stored " + GameSettings.Fullscreen + ", mode " + Screen.fullScreenMode + ", focused " + Application.isFocused;
                 Screen.SetResolution(width, height, FullScreenMode.Windowed);
                 yield return WaitRealtime(2f);
-                Check("full screen switch works both ways", !startedFull && wentFull && cameBack, "full " + wentFull + " (" + fullSize + "), windowed again " + cameBack + ", window " + Screen.width + "x" + Screen.height + "; " + second);
+                Check("full screen switch works both ways", !startedFull && wentFull && cameBack, "full " + wentFull + " (" + fullSize + "), windowed again " + cameBack + " after " + F(leftAt) + " s" + ", window " + Screen.width + "x" + Screen.height + "; " + second);
             }
 
             // ---------- language, applied while the box is open ----------
