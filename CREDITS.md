@@ -42,8 +42,13 @@ Colours are reassigned in the game (suit, shirt, school uniform, hair, skin).
   Files: `Assets/Fonts/Murecho_ExtraBold.ttf`, `Murecho_SemiBold.ttf`, `MPLUS2_ExtraBold.ttf`, `MPLUS2_Bold.ttf`
   (static weights cut from the variable fonts), the licence texts beside them (`Murecho_License.txt`, `MPLUS2_License.txt`),
   and the TextMesh Pro font assets and ink materials generated from them (`*_SDF.asset`, `*_SDF_Ink*.mat`).
-- UI images in `Assets/Art/UI` (style "Tabela", station signage): drawn with code for this project by an AI design
-  assistant; flat shapes and real fonts, no generated images.
+- BIZ UDPGothic (Bold), Copyright 2022 The BIZ UDGothic Project Authors, SIL Open Font License 1.1, from Google Fonts.
+  Files: `Assets/Fonts/BIZUDPGothic_Bold.ttf`, `BIZUDPGothic_License.txt`, and its TextMesh Pro assets.
+- Logo wordmark `Assets/Art/UI/UI_Logo_Wide.png`: set in Archivo (Omnibus-Type, SIL Open Font License 1.1) and
+  composed for this project by an AI design assistant.
+- UI images in `Assets/Art/UI` (v3 "door-top LCD screen" style): bezel, dot grid, ring, circle and button face are drawn
+  with code for this project by an AI design assistant. The four button icons (`UI_IconPush`, `UI_IconKick`,
+  `UI_IconWhistle`, `UI_IconDoorLamp`) are AI-generated images made for this project and cut out with a colour key.
 - Every screen, the in-game HUD included, uses these fonts through TextMesh Pro.
 
 ## Made for this project (no third-party source)
